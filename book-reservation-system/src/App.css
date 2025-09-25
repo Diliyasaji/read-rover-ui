@@ -11,9 +11,11 @@
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.react:hover {
   filter: drop-shadow(0 0 2em #61dafbaa);
 }
@@ -22,6 +24,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -39,4 +42,211 @@
 
 .read-the-docs {
   color: #888;
+}
+
+/* General Layout Styles */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background-color: #f4f7f6;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease-in-out;
+}
+
+.auth-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Typography and Headings */
+.auth-card h2 {
+  font-size: 2.25rem;
+  /* 36px */
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.auth-card p {
+  text-align: center;
+  color: #6c757d;
+  margin-bottom: 25px;
+}
+
+/* Form Styles */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #343a40;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+  border-color: #007bff;
+  /* Default focus blue */
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+/* Button Styles */
+.btn {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.1s;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Specific Page Colors (Good Styling) */
+
+/* Signup - Indigo */
+.signup-card h2 {
+  color: #5b68df;
+  /* Indigo-like */
+}
+
+.btn-signup {
+  background-color: #5b68df;
+  color: white;
+}
+
+.btn-signup:hover {
+  background-color: #4a54c1;
+}
+
+/* Login - Teal/Green */
+.login-card h2 {
+  color: #199479;
+  /* Teal-like */
+}
+
+.btn-login {
+  background-color: #199479;
+  color: white;
+}
+
+.btn-login:hover {
+  background-color: #157963;
+}
+
+/* Redirection Link Style */
+.auth-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+
+.auth-link a {
+  color: #007bff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.auth-link a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* Dashboard Styles */
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #e6f7ff;
+  /* Light blue background */
+  padding: 40px;
+  text-align: center;
+}
+
+.dashboard-card {
+  max-width: 600px;
+  width: 100%;
+  padding: 50px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border-top: 5px solid #007bff;
+}
+
+.dashboard-card h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #0056b3;
+  margin-bottom: 20px;
+}
+
+.dashboard-info {
+  margin: 30px 0;
+  padding: 15px;
+  background-color: #f0f8ff;
+  border: 1px solid #b3d9ff;
+  border-radius: 8px;
+}
+
+.dashboard-info p {
+  text-align: left;
+  color: #343a40;
+  font-size: 1.1rem;
+  margin: 5px 0;
+}
+
+.dashboard-info strong {
+  color: #007bff;
+  font-weight: 700;
+}
+
+/* Sign Out Button */
+.btn-logout {
+  background-color: #dc3545;
+  /* Red */
+  color: white;
+  margin-top: 30px;
+  width: 50%;
+  max-width: 250px;
+}
+
+.btn-logout:hover {
+  background-color: #c82333;
 }
