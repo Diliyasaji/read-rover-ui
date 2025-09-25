@@ -1,6 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import ProtectedRoute from './components/ProtectedRoute'; // Import ProtectedRoute
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import './App.css';
 import Dashboard from './components/dashboard';
 import Login from './components/login';
@@ -16,18 +15,15 @@ const App: React.FC = () => {
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
 
-        {/* Protected Dashboard Route */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="*" element={
-          <div className="auth-container"><div className="auth-card" style={{ textAlign: 'center' }}><h2>404</h2><p>Page Not Found</p></div></div>
+          <div className="auth-container">
+            <div className="auth-card" style={{ textAlign: 'center' }}>
+              <h2>404 - Not Found</h2>
+              <p>The page you are looking for does not exist.</p>
+              <div className="auth-link"><Link to="/login">Go to Login</Link></div>
+            </div>
+          </div>
         } />
       </Routes>
     </Router>

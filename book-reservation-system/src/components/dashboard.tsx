@@ -1,20 +1,36 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signOut, onAuthStateChanged, type User } from 'firebase/auth'; // Real Firebase
+import { auth } from '../firebase/config';
 import '../App.css';
-import { useAuth } from '../context/MockAuthContext';
 
 const Dashboard: React.FC = () => {
-    const { currentUser, signOut } = useAuth(); 
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
     const navigate = useNavigate();
 
-    const handleSignOut = () => {
-        signOut();
-        navigate('/login');
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                setCurrentUser(user);
+            } else {
+                navigate('/login');
+            }
+        });
+        return () => unsubscribe(); 
+    }, [navigate]);
+
+    const handleSignOut = async () => {
+        try {
+            await signOut(auth);
+            navigate('/login');
+        } catch (error) {
+            console.error('Sign out error:', error);
+            alert('Failed to sign out. Check console.');
+        }
     };
 
     if (!currentUser) {
-        navigate('/login');
-        return <div className="dashboard-container"><h1>Redirecting...</h1></div>;
+        return <div className="dashboard-container"><h1>Loading session...</h1></div>;
     }
 
     return (

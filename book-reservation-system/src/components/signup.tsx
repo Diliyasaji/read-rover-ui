@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/MockAuthContext';
+import { createUserWithEmailAndPassword } from 'firebase/auth'; // Real Firebase
+import { auth } from '../firebase/config';
 import '../App.css';
 
 const Signup: React.FC = () => {
@@ -8,19 +9,18 @@ const Signup: React.FC = () => {
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
-    const { login } = useAuth(); // We still use login() here to simulate the *creation* of a session that the user would verify later
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
 
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters.');
-            return;
-        }
-        login(email);
+        try {
+            await createUserWithEmailAndPassword(auth, email, password);
 
-        navigate('/login');
+            navigate('/login');
+        } catch (err: any) {
+            setError(err.message);
+        }
     };
 
     return (
