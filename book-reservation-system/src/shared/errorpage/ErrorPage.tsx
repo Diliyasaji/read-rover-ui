@@ -3,7 +3,7 @@ export default function ErrorPage() {
     <div className="container">
       <h1>404</h1>
       <p>Nothing to see here yet. 🚧</p>
-      <a href="/catalog">Go to Catalog</a>
+      <a href="/">Go to Home</a>
     </div>
   );
 }
