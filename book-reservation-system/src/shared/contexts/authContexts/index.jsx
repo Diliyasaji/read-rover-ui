@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { auth } from "../../../features/admin/pages/login/components/firebase";
+import { auth } from "../../firebase/config";
 
 const AuthContext = React.createContext();
 
