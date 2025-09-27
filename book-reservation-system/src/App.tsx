@@ -1,35 +1,34 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Link, Routes, Route, Navigate } from "react-router-dom";
+import ErrorPage from "./errorpage/ErrorPage";
+import LoginPage from "./features/auth/pages/LoginPage";
+import AdminDashboard from "./features/admin/pages/AdminDashboard";
+import CatalogPage from "./features/catalog/pages/CatalogPage";
+import ReservationPage from "./features/reservation/pages/ReservationPage";
+import SuperAdminDashboard from "./features/super-admin/pages/SuperAdminDashboard";
+import Header from "./components/layout/header";
+import Footer from "./components/layout/footer";
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div>
+      <Header />
+      <nav style={{ padding: 12, borderBottom: "1px solid #eee" }}>
+        <Link to="/catalog">Catalog</Link>{" | "}
+        <Link to="/reservation">Reservation</Link>{" | "}
+        <Link to="/admin">Admin</Link>{" | "}
+        <Link to="/super-admin">Super Admin</Link>{" | "}
+        <Link to="/login">Login</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Navigate to="/catalog" replace />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/reservation" element={<ReservationPage />} />
+        <Route path="/super-admin" element={<SuperAdminDashboard />} />
+        <Route path="*" element={<ErrorPage />} />
+      </Routes>
+      <Footer />
+    </div>
+  );
 }
-
-export default App
