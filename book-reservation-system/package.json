@@ -13,14 +13,9 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.2",
-<<<<<<< HEAD
     "axios": "^1.12.2",
     "firebase": "^12.3.0",
-=======
-    "@reduxjs/toolkit": "^2.9.0",
-    "axios": "^1.12.2",
-    "loglevel": "^1.9.2",
->>>>>>> origin/US-8077-UI-Repo-setup
+
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-redux": "^9.2.0",
@@ -32,12 +27,8 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/react-hooks": "^8.0.1",
     "@testing-library/user-event": "^14.6.1",
-<<<<<<< HEAD
     "@types/jest": "^30.0.0",
     "@types/mocha": "^10.0.10",
-=======
-    "@types/node": "^24.5.2",
->>>>>>> origin/US-8077-UI-Repo-setup
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@typescript-eslint/eslint-plugin": "^8.44.1",

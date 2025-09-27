@@ -3,6 +3,8 @@ import "./login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { loginUser } from "../../../../shared/firebase/firebaseAuth";
+import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { setAuthToken, signinAdmin } from "../../services/admin.service";
 
 export const LoginPage = () => {
   const navigate = useNavigate()
@@ -11,21 +13,33 @@ export const LoginPage = () => {
   const [password,setPassword]=useState('')
   const [error, setError] = useState("");
 
-  const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setLoading(true);
-  setError("");
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-  try {
-    const user = await loginUser(email,password); 
-    console.log("User logged in:", user);
-    navigate("/dashboard");
-  } catch (err: any) {
-    setError(err.message);
-  }
+    try {
+      // 1️⃣ Sign in with Firebase
+      const auth = getAuth();
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-  setLoading(false);
-};
+      // 2️⃣ Get Firebase ID token
+      const token = await userCredential.user.getIdToken();
+      setAuthToken(token); // set token for Axios requests
+
+      // 3️⃣ Call backend signin API
+      const data = await signinAdmin();
+      console.log("Backend response:", data);
+
+      // 4️⃣ Navigate to dashboard
+      navigate("/dashboard");
+    } catch (err: any) {
+      setError(err.response?.data || err.message || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Box className="loginPage">
       {/* Title */}

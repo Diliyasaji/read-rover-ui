@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-export const LoginPage = () => {
+import { signUpAdmin,setAuthToken } from "../../../services/admin.service";
+export const Signup = () => {
     const navigate = useNavigate()
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
@@ -12,20 +13,28 @@ export const LoginPage = () => {
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
-    const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
         setError("");
 
         try {
-            const user = await createUserWithEmailAndPassword(Auth, email, password);
-            console.log     
-            console.log("User logged in:", user);
-            navigate("/"); 
+            // 1️⃣ Create user in Firebase
+            const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
+
+            // 2️⃣ Get Firebase ID token
+            const token = await userCredential.user.getIdToken();
+            setAuthToken(token); // set token for API calls
+
+            // 3️⃣ Call backend signup API
+            const data = await signUpAdmin(firstName, lastName);
+            console.log("Backend response:", data);
+
+            navigate("/dashboard");
         } catch (err: any) {
-            setError(err.message || "Login failed. Please try again."); 
+            setError(err.response?.data || err.message || "Signup failed. Please try again.");
         } finally {
-            setLoading(false); 
+            setLoading(false);
         }
     };
 
@@ -50,7 +59,7 @@ export const LoginPage = () => {
                     />
                     <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={e => setPassword(e.target.value)}
                     />
-                    <Button variant="contained" color="primary" type="button" className="loginButton" onClick={(e)=>handleSignIn(e as any)}
+                    <Button variant="contained" color="primary" type="button" className="loginButton" onClick={(e) => handleSignUp(e as any)}
                     >
                         Submit
                     </Button>
@@ -71,4 +80,4 @@ export const LoginPage = () => {
     );
 };
 
-export default LoginPage;
+export default Signup;
