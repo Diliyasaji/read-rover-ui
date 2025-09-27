@@ -4,35 +4,67 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { signUpAdmin,setAuthToken } from "../../../services/admin.service";
+import { signUpAdmin, setAuthToken } from "../../../services/admin.service";
+
 export const Signup = () => {
-    const navigate = useNavigate()
-    const [firstName, setFirstName] = useState('')
-    const [lastName, setLastName] = useState('')
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
-    const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
+    const navigate = useNavigate();
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const validateInputs = () => {
+        if (!firstName.trim()) return "First name is required.";
+        if (!lastName.trim()) return "Last name is required.";
+        if (!email) return "Email is required.";
+        if (email.length > 100) return "Email cannot exceed 100 characters.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+            return "Invalid email format.";
+        if (!password) return "Password is required.";
+        if (password.length < 6)
+            return "Password must be at least 6 characters long.";
+        return "";
+    };
+
+    const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true);
         setError("");
+        const validationError = validateInputs();
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
 
+        setLoading(true);
         try {
-            // 1️⃣ Create user in Firebase
-            const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
+            const userCredential = await createUserWithEmailAndPassword(
+                Auth,
+                email,
+                password
+            );
 
-            // 2️⃣ Get Firebase ID token
             const token = await userCredential.user.getIdToken();
-            setAuthToken(token); // set token for API calls
+            setAuthToken(token);
 
-            // 3️⃣ Call backend signup API
             const data = await signUpAdmin(firstName, lastName);
             console.log("Backend response:", data);
 
             navigate("/dashboard");
         } catch (err: any) {
-            setError(err.response?.data || err.message || "Signup failed. Please try again.");
+            console.log("eroror",err)
+            if (err.code === "auth/email-already-in-use") {
+                setError("This email is already registered.");
+            } else if (err.code === "auth/invalid-email") {
+                setError("Invalid email format.");
+            } else if (err.code === "auth/weak-password") {
+                setError("Password is too weak. Use a stronger one.");
+            } else if (err.response?.data) {
+                setError(err.response.data);
+            } else {
+                setError(err.message || "Signup failed. Please try again.");
+            }
         } finally {
             setLoading(false);
         }
@@ -40,40 +72,39 @@ export const Signup = () => {
 
     return (
         <Box className="loginPage">
-            {/* Title */}
             <Typography className="loginTitle" variant="h3">
                 Read Rover
             </Typography>
-
-            {/* Login Form Container */}
             <Box className="loginContainer">
                 <Typography variant="h5" className="formTitle">
                     Sign Up
                 </Typography>
-                <form className="loginForm">
-                    <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={e => setFirstName(e.target.value)}
+                <form className="loginForm" onSubmit={handleSignUp}>
+                    <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
                     />
-                    <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={e => setLastName(e.target.value)}
+                    <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
                     />
-                    <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={e => setEmail(e.target.value)}
+                    <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
                     />
-                    <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={e => setPassword(e.target.value)}
+                    <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
                     />
-                    <Button variant="contained" color="primary" type="button" className="loginButton" onClick={(e) => handleSignUp(e as any)}
+
+                    {error && (
+                        <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
+                            {error}
+                        </Typography>
+                    )}
+
+                    <Button variant="contained" color="primary" type="submit" className="loginButton" disabled={loading}
                     >
-                        Submit
+                        {loading ? "Signing up..." : "Submit"}
                     </Button>
-                    <Typography fontSize={'12px'} color="blue" sx={{
-                        cursor: "pointer",
-                        textDecoration: "none",
-                        "&:hover": {
-                            textDecoration: "underline",
-                        },
-                    }}
-                        onClick={() => navigate("/")}
+
+                    <Typography className="loginButton" onClick={() => navigate("/")}
                     >
                         Login
                     </Typography>
+
                 </form>
             </Box>
         </Box>
