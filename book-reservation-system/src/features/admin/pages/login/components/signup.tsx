@@ -2,7 +2,6 @@ import { Box, Typography, TextField, Button } from "@mui/material";
 import "../login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-// import { SignUpUser } from "../../../../../shared/firebase/firebaseAuth";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 export const LoginPage = () => {
@@ -16,17 +15,17 @@ export const LoginPage = () => {
     const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
-        setError(""); // reset error before login
+        setError("");
 
         try {
-            const user = await createUserWithEmailAndPassword(Auth, email, password);// call Firebase login
+            const user = await createUserWithEmailAndPassword(Auth, email, password);
             console.log     
             console.log("User logged in:", user);
-            navigate("/dashboard"); // navigate on success
+            navigate("/"); 
         } catch (err: any) {
-            setError(err.message || "Login failed. Please try again."); // show error to user
+            setError(err.message || "Login failed. Please try again."); 
         } finally {
-            setLoading(false); // always reset loading
+            setLoading(false); 
         }
     };
 
