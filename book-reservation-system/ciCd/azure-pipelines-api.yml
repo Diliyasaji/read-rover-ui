@@ -1,10 +1,13 @@
-trigger:
-  branches:
-    include:
-      - dev
-  paths:
-    include:
-      - frontend/**
+# trigger:
+#   branches:
+#     include:
+#       - dev
+
+trigger: none
+
+paths:
+  include:
+    - book-reservation-system/**
 
 variables:
 - group: Frontend-App-Variables
@@ -43,6 +46,6 @@ stages:
     - task: PublishBuildArtifacts@1
       displayName: 'Publish frontend artifact'
       inputs:
-        pathToPublish: 'dist'   # ✅ Vite outputs to dist (not build)
+        pathToPublish: 'dist'
         artifactName: 'frontend-app'
         publishLocation: 'Container'
