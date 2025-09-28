@@ -1,13 +1,10 @@
-# trigger:
-#   branches:
-#     include:
-#       - dev
-
-trigger: none
-
-paths:
-  include:
-    - book-reservation-system/**
+trigger:
+  branches:
+    include:
+      - dev
+  paths:
+    include:
+      - frontbook-reservation-system/**
 
 variables:
 - group: Frontend-App-Variables
