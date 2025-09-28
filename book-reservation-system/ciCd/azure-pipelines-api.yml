@@ -15,7 +15,7 @@ stages:
   jobs:
   - job: BuildAndTest
     displayName: "Frontend Build & Test"
-    timeoutInMinutes: 120   # Increase timeout for long builds
+    timeoutInMinutes: 120
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -25,20 +25,20 @@ stages:
       inputs:
         versionSpec: '18.x'
 
-    # Install dependencies
+    # Install dependencies with --force
     - script: |
         cd book-reservation-system
         echo "Working directory:"
         pwd
         echo "Listing files:"
         ls -la
-        npm install --verbose
+        npm install --force --verbose
       displayName: 'Install dependencies'
 
-    # Run unit tests
+    # Run unit tests with --force
     - script: |
         cd book-reservation-system
-        npm test -- --watchAll=false --verbose
+        npm test -- --watchAll=false --force --verbose
       displayName: 'Run unit tests'
 
     # Generate .env from pipeline variables
@@ -50,10 +50,10 @@ stages:
         cat .env
       displayName: 'Generate .env file from pipeline variables'
 
-    # Build frontend
+    # Build frontend with --force
     - script: |
         cd book-reservation-system
-        npm run build --verbose
+        npm run build -- --force --verbose
       displayName: 'Build frontend app'
 
     # Publish artifact
