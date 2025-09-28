@@ -23,26 +23,30 @@ stages:
         versionSpec: '18.x'
 
     - script: |
+        cd book-reservation-system
         npm install
       displayName: 'Install dependencies'
 
     - script: |
+        cd book-reservation-system
         npm test -- --watchAll=false
       displayName: 'Run unit tests'
 
     - script: |
+        cd book-reservation-system
         echo "VITE_API_BASE_URL=$(VITE_API_BASE_URL)" >> .env
         echo "VITE_ENV=$(VITE_ENV)" >> .env
         cat .env
       displayName: 'Generate .env file from pipeline variables'
 
     - script: |
+        cd book-reservation-system
         npm run build
       displayName: 'Build frontend app'
 
     - task: PublishBuildArtifacts@1
       displayName: 'Publish frontend artifact'
       inputs:
-        pathToPublish: 'dist'
+        pathToPublish: 'book-reservation-system/dist'
         artifactName: 'frontend-app'
         publishLocation: 'Container'
