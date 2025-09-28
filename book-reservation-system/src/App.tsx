@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { Link, Routes, Route, Navigate } from "react-router-dom";
 import ErrorPage from "./errorpage/ErrorPage";
 import LoginPage from "./features/auth/pages/LoginPage";
@@ -7,11 +8,17 @@ import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/super-admin/pages/SuperAdminDashboard";
 import Header from "./components/layout/header";
 import Footer from "./components/layout/footer";
-
+import Home from "./shared/Home";
+import { Signup } from "./features/admin/pages/login/components/signup";
 export default function App() {
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const drawerWidth = 240;
+
   return (
     <div>
       <Header />
+
       <nav style={{ padding: 12, borderBottom: "1px solid #eee" }}>
         <Link to="/catalog">Catalog</Link>{" | "}
         <Link to="/reservation">Reservation</Link>{" | "}
@@ -27,6 +34,10 @@ export default function App() {
         <Route path="/reservation" element={<ReservationPage />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="*" element={<ErrorPage />} />
+
+        <Route path="/dashboard" element={<Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} drawerWidth={drawerWidth} />} />
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/signup" element={<Signup />} />
       </Routes>
       <Footer />
     </div>

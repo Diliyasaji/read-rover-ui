@@ -3,12 +3,20 @@ import "./index.css";
 import LoginPage from "./features/admin/pages/login/loginPage";
 import Signup from "./features/admin/pages/login/components/signup";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import App from "./App";
+import { StrictMode } from "react";
+import { UserProvider } from "./shared/contexts/authContexts/UserContext";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<LoginPage />} />
-      <Route path="/signup" element={<Signup />} />
-    </Routes>
-  </BrowserRouter>
+
+  <StrictMode>
+    <BrowserRouter>
+      <UserProvider>
+        <App />
+      </UserProvider>
+
+    </BrowserRouter>
+
+
+  </StrictMode>
 );

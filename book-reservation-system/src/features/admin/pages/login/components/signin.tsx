@@ -70,7 +70,7 @@ export const SignIn = () => {
                 <Typography className="loginButton"
                     onClick={() => navigate("/signup")}
                 >
-                    Sign Up
+                    Sign Up 
                 </Typography>
             </form>
         </Box>
