@@ -4,6 +4,10 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 jest.mock("firebase/auth");
 
 describe("loginUser edge cases", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it("should login successfully with valid credentials", async () => {
     const mockUser = { uid: "123", email: "test@example.com" };
     (signInWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({ user: mockUser });
@@ -21,14 +25,10 @@ describe("loginUser edge cases", () => {
   });
 
   it("should throw if email or password is empty", async () => {
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValueOnce({ message: "Missing credentials" });
-
     await expect(loginUser("", "")).rejects.toThrow("Missing credentials");
   });
 
   it("should throw on null/undefined inputs", async () => {
-    (signInWithEmailAndPassword as jest.Mock).mockRejectedValue({ message: "Invalid input" });
-
     await expect(loginUser(null as any, "password")).rejects.toThrow("Invalid input");
     await expect(loginUser("email", undefined as any)).rejects.toThrow("Invalid input");
   });

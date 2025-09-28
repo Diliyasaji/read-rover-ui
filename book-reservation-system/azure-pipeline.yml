@@ -1,75 +1,48 @@
-# trigger:
-#  branches:
-#      include:
-#          - dev
-#          - US-8077-UI-Repo-setup
-
-trigger: none
-
-pool:
-  vmImage: 'ubuntu-latest'
+trigger:
+  branches:
+    include:
+      - dev
+  paths:
+    include:
+      - book-reservation-system/** 
 
 variables:
-  - group: StaticWebappsSecrets
-  - name: appDirectory
-    value: 'book-reservation-system'
-  - name: distFolder
-    value: 'dist'
-  - name: artifact
-    value: 'web_dist'
+- group: Frontend-App-Variables
 
 stages:
-  # 1) BUILD
-  - stage: Build
-    displayName: 'Build UI'
-    jobs:
-      - job: BuildJob
-        steps:
-          - task: UseNode@1
-            displayName: 'Use Node.js 20.x'
-            inputs:
-              version: '20.x'
+- stage: Build
+  displayName: "Build and Unit Test (Frontend)"
+  jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - task: NodeTool@0
+      displayName: 'Use Node.js'
+      inputs:
+        versionSpec: '18.x'
 
-          - script: npm install
-            displayName: 'Install deps'
-            workingDirectory: '$(appDirectory)'
+    - script: |
+        npm install
+      displayName: 'Install dependencies'
 
-          - script: npm run build
-            displayName: 'Build'
-            workingDirectory: '$(appDirectory)'
+    - script: |
+        npm test -- --watchAll=false
+      displayName: 'Run unit tests'
 
-          - task: PublishBuildArtifacts@1
-            displayName: 'Publish dist'
-            inputs:
-              PathtoPublish: '$(appDirectory)/$(distFolder)'
-              ArtifactName: '$(artifact)'
-              publishLocation: 'Container'
+    - script: |
+        echo "VITE_API_BASE_URL=$(VITE_API_BASE_URL)" >> .env
+        echo "VITE_ENV=$(VITE_ENV)" >> .env
+        cat .env
+      displayName: 'Generate .env file from pipeline variables'
 
-  # 2) DEPLOY
-  - stage: Deploy
-    displayName: 'Deploy to Azure Static Web Apps'
-    dependsOn: Build
-    jobs:
-      - deployment: DeployJob
-        environment: 'production'
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: DownloadBuildArtifacts@1
-                  displayName: 'Download artifact'
-                  inputs:
-                    buildType: 'current'
-                    downloadType: 'single'
-                    artifactName: '$(artifact)'
-                    downloadPath: '$(Pipeline.Workspace)'
+    - script: |
+        npm run build
+      displayName: 'Build frontend app'
 
-                - task: AzureStaticWebApp@0
-                  displayName: 'Deploy'
-                  inputs:
-                    workingDirectory: '$(Pipeline.Workspace)'
-                    app_location: '$(artifact)'
-                    output_location: ''
-                    skip_app_build: true
-                    skip_api_build: true
-                    azure_static_web_apps_api_token: $(StaticWebappToken)
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish frontend artifact'
+      inputs:
+        pathToPublish: 'dist'   # ✅ Vite outputs to dist (not build)
+        artifactName: 'frontend-app'
+        publishLocation: 'Container'
