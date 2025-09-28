@@ -49,27 +49,9 @@ export const SignIn = () => {
             <Typography variant="h5" className="formTitle">Login</Typography>
 
             <form className="loginForm" onSubmit={handleLogin}>
-                <TextField
-                    label="Email"
-                    type="email"
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    margin="normal"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    error={!!error && error.toLowerCase().includes("email")}
-                    helperText={error.toLowerCase().includes("email") ? error : ""}
+                <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} error={!!error && error.toLowerCase().includes("email")} helperText={error.toLowerCase().includes("email") ? error : ""}
                 />
-                <TextField
-                    label="Password"
-                    type="password"
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    margin="normal"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
                     error={!!error && error.toLowerCase().includes("password")}
                     helperText={error.toLowerCase().includes("password") ? error : ""}
                 />
@@ -80,26 +62,12 @@ export const SignIn = () => {
                     </Typography>
                 )}
 
-                <Button
-                    variant="contained"
-                    color="primary"
-                    type="submit"
-                    className="loginButton"
-                    disabled={loading}
-                    sx={{ mt: 2 }}
+                <Button variant="contained" color="primary" type="submit" className="loginButton" disabled={loading} sx={{ mt: 2 }}
                 >
                     {loading ? "Loading..." : "Submit"}
                 </Button>
 
-                <Typography
-                    fontSize="12px"
-                    color="blue"
-                    sx={{
-                        cursor: "pointer",
-                        textDecoration: "none",
-                        "&:hover": { textDecoration: "underline" },
-                        mt: 1,
-                    }}
+                <Typography className="loginButton"
                     onClick={() => navigate("/signup")}
                 >
                     Sign Up
