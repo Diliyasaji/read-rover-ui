@@ -14,7 +14,7 @@ export const setAuthToken = (token: string) => {
 };
 
 export const signUpAdmin = async (firstName: string, lastName: string) => {
-  const response = await API.post("/signup", { firstName, lastName });
+  const response = await API.post("/signup", { firstName, lastName});
   return response.data;
 };
 

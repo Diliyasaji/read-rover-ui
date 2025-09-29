@@ -14,7 +14,6 @@ export const Signup = () => {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-
     const validateInputs = () => {
         if (!firstName.trim()) return "First name is required.";
         if (!lastName.trim()) return "Last name is required.";
@@ -53,7 +52,7 @@ export const Signup = () => {
 
             navigate("/dashboard");
         } catch (err: any) {
-            console.log("eroror",err)
+            console.log("eroror", err)
             if (err.code === "auth/email-already-in-use") {
                 setError("This email is already registered.");
             } else if (err.code === "auth/invalid-email") {
@@ -73,7 +72,7 @@ export const Signup = () => {
     return (
         <Box className="loginPage">
             <Typography className="loginTitle" variant="h3">
-                Read Rover
+                ReadRover
             </Typography>
             <Box className="loginContainer">
                 <Typography variant="h5" className="formTitle">
@@ -95,16 +94,19 @@ export const Signup = () => {
                         </Typography>
                     )}
 
-                    <Button variant="contained" color="primary" type="submit" className="loginButton" disabled={loading}
+                    <Button className="signupSubmitButton" variant="contained" color="primary" type="submit" disabled={loading}
                     >
                         {loading ? "Signing up..." : "Submit"}
                     </Button>
-
-                    <Typography className="loginButton" onClick={() => navigate("/")}
-                    >
-                        Login
-                    </Typography>
-
+                    <Box display={'flex'} flexDirection={'row'} gap={3}>
+                        <Typography color="grey">
+                            Already have an account?
+                        </Typography>
+                        <Typography className="loginButton" onClick={() => navigate("/")}
+                        >
+                            Login
+                        </Typography>
+                    </Box>
                 </form>
             </Box>
         </Box>
