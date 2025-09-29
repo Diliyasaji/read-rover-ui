@@ -45,8 +45,7 @@ export const Signup = () => {
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-
-            const data = await signUpAdmin(firstName, lastName);
+            const data = await signUpAdmin({firstName, lastName,role:"user"});
             dispatch(setUser({
                 firstName: data.user.firstName,
                 lastName: data.user.lastName,

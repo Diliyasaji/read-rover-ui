@@ -13,9 +13,14 @@ const API = axiosInstance.create({
 export const setAuthToken = (token: string) => {
   API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 };
+export interface SignupPayload {
+  firstName: string;
+  lastName: string;
+  role: string;
+}
 
-export const signUpAdmin = async (firstName: string, lastName: string) => {
-  const response = await API.post("/signup", { firstName, lastName});
+export const signUpAdmin = async (payload: SignupPayload) => {
+  const response = await API.post("/signup", payload);
   return response.data;
 };
 
