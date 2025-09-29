@@ -1,9 +1,7 @@
 name: Azure Static Web Apps CICD
 
-pr:
-  branches: { include: [US-8077-UI-Repo-setup] }
 trigger:
-  branches: { include: [US-8077-UI-Repo-setup] }
+  branches: { include: [dev] }
 
 variables:
   - group: Azure-Static-Web-Apps-polite-bush-0b20e7c10-variable-group
