@@ -62,7 +62,6 @@ export const SignIn = () => {
       setLoading(false);
     }
   };
-
   return (
     <Box className="loginContainer">
       <Typography variant="h5" className="formTitle">Login</Typography>

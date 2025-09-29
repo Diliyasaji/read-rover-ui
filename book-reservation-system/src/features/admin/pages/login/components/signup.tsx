@@ -16,7 +16,6 @@ export const Signup = () => {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-
     const validateInputs = () => {
         if (!firstName.trim()) return "First name is required.";
         if (!lastName.trim()) return "Last name is required.";
@@ -57,8 +56,18 @@ export const Signup = () => {
 
             navigate("/dashboardAdmin");
         } catch (err: any) {
-            console.log("error", err);
-            setError(err.message || "Signup failed. Please try again.");
+            console.log("eroror", err)
+            if (err.code === "auth/email-already-in-use") {
+                setError("This email is already registered.");
+            } else if (err.code === "auth/invalid-email") {
+                setError("Invalid email format.");
+            } else if (err.code === "auth/weak-password") {
+                setError("Password is too weak. Use a stronger one.");
+            } else if (err.response?.data) {
+                setError(err.response.data);
+            } else {
+                setError(err.message || "Signup failed. Please try again.");
+            }
         } finally {
             setLoading(false);
         }
