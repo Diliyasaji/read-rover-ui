@@ -5,7 +5,7 @@ import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { setAuthToken, signinAdmin } from "../../../services/admin.service";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../../redux/slice/authSlice"; 
+import { setUser } from "../../../redux/slice/authSlice";
 
 export const SignIn = () => {
   const navigate = useNavigate();
@@ -35,8 +35,8 @@ export const SignIn = () => {
       // Call your backend to fetch user details
       const data = await signinAdmin();
 
-      const firstName = data.user.firstName || "Admin";
-      const lastName = data.user.lastName || "User";
+      const firstName = data.user.firstName ;
+      const lastName = data.user.lastName ;
 
       // Save user into redux
       dispatch(
@@ -45,12 +45,13 @@ export const SignIn = () => {
           lastName,
           email: data.user.email,
           token,
+          role: data.user.role || "User", // default to user if role is missing
         })
       );
 
       console.log("User logged in:", data);
 
-      navigate("/dashboardAdmin");
+      navigate("/dashboard");
     } catch (err: any) {
       console.log(err, "errorrr");
       if (err.code === "auth/invalid-credential") {
@@ -105,11 +106,10 @@ export const SignIn = () => {
 
         <Button
           variant="contained"
-          color="primary"
           type="submit"
           className="loginButton"
           disabled={loading}
-          sx={{ mt: 2 }}
+          sx={{ mt: 2, bgcolor: '#319795' }}
         >
           {loading ? "Loading..." : "Submit"}
         </Button>

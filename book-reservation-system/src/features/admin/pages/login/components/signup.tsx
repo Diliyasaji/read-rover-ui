@@ -7,7 +7,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { signUpAdmin, setAuthToken } from "../../../services/admin.service";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../../redux/slice/authSlice";
-
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");
@@ -53,9 +53,10 @@ export const Signup = () => {
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
+                role: data.user.role || "User", // default to user if role is missing
             }))
 
-            navigate("/dashboardAdmin");
+            navigate("/dashboard");
         } catch (err: any) {
             console.log("error", err);
             setError(err.message || "Signup failed. Please try again.");
@@ -65,43 +66,58 @@ export const Signup = () => {
     };
 
     return (
-        <Box className="loginPage">
-            <Typography className="loginTitle" variant="h3">
-                Read Rover
-            </Typography>
-            <Box className="loginContainer">
-                <Typography variant="h5" className="formTitle">
-                    Sign Up
+
+        <div className="mainBox">
+            <Box className="loginPage">
+                <Typography
+                    variant="h3"
+                    component="div"
+                    className="loginTitle"
+                    sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                    <AutoStoriesIcon sx={{ fontSize: 50, mr: 2 }} />
+                    ReadRover
                 </Typography>
-                <form className="loginForm" onSubmit={handleSignUp}>
-                    <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
-                    />
-                    <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
-                    />
-                    <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
-                    />
 
-                    {error && (
-                        <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
-                            {error}
-                        </Typography>
-                    )}
-
-                    <Button variant="contained" color="primary" type="submit" className="loginButton" disabled={loading}
-                    >
-                        {loading ? "Signing up..." : "Submit"}
-                    </Button>
-
-                    <Typography className="loginButton" onClick={() => navigate("/")}
-                    >
-                        Login
+                <Box className="loginContainer">
+                    <Typography variant="h5" className="formTitle">
+                        Sign Up
                     </Typography>
+                    <form className="loginForm" onSubmit={handleSignUp}>
+                        <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
+                        />
+                        <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
+                        />
+                        <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
+                        />
 
-                </form>
-            </Box>
-        </Box>
+                        {error && (
+                            <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
+                                {error}
+                            </Typography>
+                        )}
+
+                        <Button variant="contained" type="submit" className="loginButton" disabled={loading} sx={{ mt: 2, bgcolor: '#319795' }}
+                        >
+                            {loading ? "Signing up..." : "Submit"}
+                        </Button>
+
+                        <Typography className="loginButton" onClick={() => navigate("/")}
+                        >
+                            Login
+                        </Typography>
+
+                    </form>
+                </Box>
+
+
+            </Box >
+            <div className="imageContainer">
+
+            </div>
+        </div>
     );
 };
 

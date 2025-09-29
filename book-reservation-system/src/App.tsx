@@ -18,16 +18,16 @@ export default function App() {
   const drawerWidth = 240;
 
   return (
-    <div>
-      <Header />
-
+    <div style={{ height: "100vh", fontFamily: 'Poppins' }}>
+      {/* <Header /> */}
+      {/* 
       <nav style={{ padding: 12, borderBottom: "1px solid #eee" }}>
         <Link to="/catalog">Catalog</Link>{" | "}
         <Link to="/reservation">Reservation</Link>{" | "}
         <Link to="/admin">Admin</Link>{" | "}
         <Link to="/super-admin">Super Admin</Link>{" | "}
         <Link to="/login">Login</Link>
-      </nav>
+      </nav> */}
       <Routes>
         {/* <Route path="/" element={<Navigate to="/catalog" replace />} /> */}
         {/* <Route path="/login" element={<LoginPage />} /> */}
@@ -37,11 +37,11 @@ export default function App() {
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="*" element={<ErrorPage />} />
 
-        <Route path="/dashboardAdmin" element={<Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} drawerWidth={drawerWidth} />} />
+        <Route path="/dashboard" element={<Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} drawerWidth={drawerWidth} />} />
         <Route path="/" element={<LoginPage />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }
