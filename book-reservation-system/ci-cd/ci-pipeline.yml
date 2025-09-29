@@ -4,7 +4,7 @@ trigger:
   branches: { include: [dev] }
 
 variables:
-  - group: azure-static-web-apps-nice-island-0387c8710-variable-group
+  - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
   - name: appDirectory
     value: 'book-reservation-system'
   - name: distFolder
