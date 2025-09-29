@@ -101,7 +101,7 @@ export class Logger {
   }
 }
 
-export const log = new Logger("ui", defaultLevel);
+export const log = new Logger("ui", "info");
 
 
 if (typeof window !== "undefined") {
