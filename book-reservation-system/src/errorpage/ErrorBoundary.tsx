@@ -7,8 +7,7 @@ type State = { hasError: boolean };
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
-
-  // Create child logger when the boundary instance is created
+  
   private logger: Logger = log.child("errorBoundary");
 
   static getDerivedStateFromError(): State {
