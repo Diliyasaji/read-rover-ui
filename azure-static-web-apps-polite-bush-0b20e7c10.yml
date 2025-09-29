@@ -20,13 +20,23 @@ jobs:
   steps:
   - checkout: self
     submodules: true
+  # Build
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+    displayName: Use Node.js
+
+  - script: |
+      npm ci
+      npm run build
+    displayName: Build UI
+    workingDirectory: $(System.DefaultWorkingDirectory)/book-reservation-system
+
+  # Deploy
   - task: AzureStaticWebApp@0
+    displayName: Deploy to Static Web App
     inputs:
       azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_POLITE_BUSH_0B20E7C10)
-###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-# For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-      app_location: "/" # App source code path
-      api_location: "" # Api source code path - optional
-      output_location: "" # Built app content directory - optional
-###### End of Repository/Build Configurations ######
-
+      app_location: "book-reservation-system"
+      # api_location: ""
+      output_location: "book-reservation-system/dist"
