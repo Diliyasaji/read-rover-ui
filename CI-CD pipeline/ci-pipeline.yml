@@ -25,8 +25,8 @@ stages:
         inputs: { versionSpec: '20.x' }
       - script: |
           npm ci
-          npm run test
           npm run build
+          npm run test
         workingDirectory: '$(appDirectory)'
         displayName: Install, Test, Build
       - task: PublishBuildArtifacts@1
