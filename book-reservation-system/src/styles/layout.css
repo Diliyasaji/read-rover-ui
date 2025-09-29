@@ -30,13 +30,13 @@
 
 /* util + component classes used below */
 .admin-header { margin-bottom: 16px; }
-.admin-header__title { margin: 0; }
-.admin-header__subtitle { color: #6b7280; font-size: 12px; }
+.admin-header-title { margin: 0; }
+.admin-header-subtitle { color: #6b7280; font-size: 12px; }
 
 .card { padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; } /* you already had this */
 .text-muted { color: #6b7280; }
-.stats-card__label { color: #6b7280; font-size: 12px; }
-.stats-card__value { font-weight: 600; font-size: 20px; }
+.stats-card-label { color: #6b7280; font-size: 12px; }
+.stats-card-value { font-weight: 600; font-size: 20px; }
 
 .form-grid { display: grid; gap: 8px; max-width: 320px; }
 .btn { cursor: pointer; }
