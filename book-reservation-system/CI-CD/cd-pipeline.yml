@@ -1,44 +1,31 @@
-name: Azure Static Web Apps CICD
+name: Azure Static Web Apps CD
+
 
 trigger:
-  branches: { include: [dev] }
+ branches:
+   include:
+     - main
+
+
+resources:
+  pipelines:
+    - pipeline: ci
+      source: Azure Static Web Apps CI
+      branch: dev
 
 variables:
   - group: Azure-Static-Web-Apps-polite-bush-0b20e7c10-variable-group
-  - name: appDirectory
-    value: 'book-reservation-system'
-  - name: distFolder
-    value: 'dist'
   - name: artifactName
     value: 'swa-dist'
+  - name: downloadPath
+    value: '$(Pipeline.Workspace)/swa'
 
 pool:
   vmImage: ubuntu-latest
 
 stages:
-- stage: Build
-  jobs:
-  - job: BuildJob
-    steps:
-      - checkout: self
-      - task: NodeTool@0
-        inputs: { versionSpec: '20.x' }
-      - script: |
-          npm ci
-          npm run test
-          npm run build
-        workingDirectory: '$(appDirectory)'
-        displayName: Install, Test, Build
-      - task: PublishBuildArtifacts@1
-        displayName: Publish dist
-        inputs:
-          PathtoPublish: '$(appDirectory)/$(distFolder)'
-          ArtifactName: '$(artifactName)'
-          publishLocation: 'Container'
-
 - stage: Deploy
-  dependsOn: Build
-  condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+  dependsOn: []
   jobs:
   - deployment: DeployJob
     environment: 'production'
@@ -46,18 +33,19 @@ stages:
       runOnce:
         deploy:
           steps:
-            - task: DownloadBuildArtifacts@1
+            - task: DownloadPipelineArtifact@2
+              displayName: Download CI artifact
               inputs:
-                buildType: 'current'
-                downloadType: 'single'
-                artifactName: '$(artifactName)'
-                downloadPath: '$(Pipeline.Workspace)'
+                source: 'current'
+                artifact: '$(artifactName)'
+                path: '$(downloadPath)'
+
             - task: AzureStaticWebApp@0
-              displayName: Deploy from artifact
+              displayName: Deploy from downloaded artifact
               inputs:
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_POLITE_BUSH_0B20E7C10)
-                workingDirectory: '$(Pipeline.Workspace)'
-                app_location: '$(artifactName)'
-                output_location: ''
+                workingDirectory: '$(downloadPath)'
+                app_location: '.'
+                # output_location: ''
                 skip_app_build: true
                 skip_api_build: true
