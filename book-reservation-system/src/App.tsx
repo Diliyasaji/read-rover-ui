@@ -8,7 +8,7 @@ import AdminDashboard from "./features/admin/pages/AdminDashboard";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
-import ErrorPage from "./errorpage/ErrorPage";
+import FallbackUI from "./errorpage/FallbackUI";
 
 import "./App.css";
 import "./styles/layout.css";
@@ -33,7 +33,7 @@ export default function App() {
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/reservation" element={<ReservationPage />} />
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
-        <Route path="*" element={<ErrorPage />} />
+        <Route path="*" element={<FallbackUI />} />
       </Routes>
 
       <Footer />
