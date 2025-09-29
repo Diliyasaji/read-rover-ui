@@ -1,13 +1,10 @@
-# trigger:
-#   branches:
-#     include:
-#       - dev
-
-trigger: none
-
-paths:
-  include:
-    - book-reservation-system/**
+trigger:
+  branches:
+    include:
+      - dev
+  paths:
+    include:
+      - book-reservation-system/**
 
 variables:
 - group: Frontend-App-Variables
@@ -17,35 +14,52 @@ stages:
   displayName: "Build and Unit Test (Frontend)"
   jobs:
   - job: BuildAndTest
+    displayName: "Frontend Build & Test"
+    timeoutInMinutes: 120
     pool:
       vmImage: 'ubuntu-latest'
     steps:
+    # Install Node.js
     - task: NodeTool@0
-      displayName: 'Use Node.js'
+      displayName: 'Use Node.js 18.x'
       inputs:
         versionSpec: '18.x'
 
+    # Install dependencies with --force
     - script: |
-        npm install
+        cd book-reservation-system
+        echo "Working directory:"
+        pwd
+        echo "Listing files:"
+        ls -la
+        npm install --force --verbose
       displayName: 'Install dependencies'
 
+    # Run unit tests with --force
     - script: |
-        npm test -- --watchAll=false
+        cd book-reservation-system
+        npm test -- --watchAll=false --force --verbose
       displayName: 'Run unit tests'
 
+    # Generate .env from pipeline variables
     - script: |
-        echo "VITE_API_BASE_URL=$(VITE_API_BASE_URL)" >> .env
+        cd book-reservation-system
+        echo "VITE_API_BASE_URL=$(VITE_API_BASE_URL)" > .env
         echo "VITE_ENV=$(VITE_ENV)" >> .env
+        echo "Generated .env:"
         cat .env
       displayName: 'Generate .env file from pipeline variables'
 
+    # Build frontend with --force
     - script: |
-        npm run build
+        cd book-reservation-system
+        npm run build -- --force --verbose
       displayName: 'Build frontend app'
 
+    # Publish artifact
     - task: PublishBuildArtifacts@1
       displayName: 'Publish frontend artifact'
       inputs:
-        pathToPublish: 'dist'
+        pathToPublish: 'book-reservation-system/dist'
         artifactName: 'frontend-app'
         publishLocation: 'Container'
