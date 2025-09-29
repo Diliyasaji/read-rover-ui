@@ -1,7 +1,7 @@
 import { Link, Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
-import ErrorBoundary from "./errorpage/ErrorBoundary";
+import { ErrorBoundary } from "./errorpage/ErrorBoundary";
 
 import LoginPage from "./features/auth/pages/LoginPage";
 import AdminDashboard from "./features/admin/pages/AdminDashboard";

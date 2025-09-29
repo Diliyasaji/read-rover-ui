@@ -1,29 +1,27 @@
-import { Component, type ReactNode } from "react";
-import ErrorPage from "./ErrorPage";
+// src/errorpage/ErrorBoundary.tsx
+import { Component, type ReactNode, type ErrorInfo } from "react";
+import log from "../service/logger/logger";
+import FallbackUI from "./FallbackUI";
 
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
 
-export default class ErrorBoundary extends Component<Props, State> {
+const elog = log.child("errorBoundary");
+
+export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: unknown, info: unknown) {
-    // keep it minimal; wire to your logger later if you like
-    // e.g., import log from "../service/logger"; log.error("boundary", { error, info });
-    console.error("ErrorBoundary caught:", { error, info });
+  componentDidCatch(error: unknown, info: ErrorInfo): void {
+    elog.error("React error boundary caught an error", { error, info });
   }
 
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="container card">
-          <ErrorPage />
-        </div>
-      );
+      return <FallbackUI />;
     }
     return this.props.children;
   }
