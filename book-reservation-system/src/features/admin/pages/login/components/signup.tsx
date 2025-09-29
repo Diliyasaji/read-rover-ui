@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { signUpAdmin, setAuthToken } from "../../../services/admin.service";
+import { useDispatch } from "react-redux";
+import { setUser } from "../../../redux/slice/authSlice";
 
 export const Signup = () => {
     const navigate = useNavigate();
@@ -28,6 +30,8 @@ export const Signup = () => {
         return "";
     };
 
+    const dispatch = useDispatch();
+
     const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
@@ -39,32 +43,22 @@ export const Signup = () => {
 
         setLoading(true);
         try {
-            const userCredential = await createUserWithEmailAndPassword(
-                Auth,
-                email,
-                password
-            );
-
+            const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
 
             const data = await signUpAdmin(firstName, lastName);
-            console.log("Backend response:", data);
+            dispatch(setUser({
+                firstName: data.user.firstName,
+                lastName: data.user.lastName,
+                email: data.user.email,
+                token,
+            }))
 
-            navigate("/dashboard");
+            navigate("/dashboardAdmin");
         } catch (err: any) {
-            console.log("eroror",err)
-            if (err.code === "auth/email-already-in-use") {
-                setError("This email is already registered.");
-            } else if (err.code === "auth/invalid-email") {
-                setError("Invalid email format.");
-            } else if (err.code === "auth/weak-password") {
-                setError("Password is too weak. Use a stronger one.");
-            } else if (err.response?.data) {
-                setError(err.response.data);
-            } else {
-                setError(err.message || "Signup failed. Please try again.");
-            }
+            console.log("error", err);
+            setError(err.message || "Signup failed. Please try again.");
         } finally {
             setLoading(false);
         }

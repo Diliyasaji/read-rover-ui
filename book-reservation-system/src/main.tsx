@@ -6,13 +6,18 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import App from "./App";
 import { StrictMode } from "react";
 import { UserProvider } from "./shared/contexts/authContexts/UserContext";
+import { store } from "./features/admin/redux/store";
+import { Provider } from "react-redux";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
 
   <StrictMode>
     <BrowserRouter>
-      <UserProvider>
-        <App />
+      <UserProvider >
+        <Provider store={store}>
+          <App />
+        </Provider>
+        
       </UserProvider>
 
     </BrowserRouter>
