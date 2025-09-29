@@ -5,7 +5,7 @@ import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { setAuthToken, signinAdmin } from "../../../services/admin.service";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../../redux/slice/authSlice"; 
+import { setUser } from "../../../redux/slice/authSlice";
 
 export const SignIn = () => {
   const navigate = useNavigate();
@@ -32,13 +32,11 @@ export const SignIn = () => {
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
 
-      // Call your backend to fetch user details
       const data = await signinAdmin();
 
       const firstName = data.user.firstName || "Admin";
       const lastName = data.user.lastName || "User";
 
-      // Save user into redux
       dispatch(
         setUser({
           firstName,
@@ -70,59 +68,36 @@ export const SignIn = () => {
       <Typography variant="h5" className="formTitle">Login</Typography>
 
       <form className="loginForm" onSubmit={handleLogin}>
-        <TextField
-          label="Email"
-          type="email"
-          variant="outlined"
-          size="small"
-          fullWidth
-          margin="normal"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={!!error && error.toLowerCase().includes("email")}
-          helperText={error.toLowerCase().includes("email") ? error : ""}
+        <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} error={!!error && error.toLowerCase().includes("email")} helperText={error.toLowerCase().includes("email") ? error : ""}
         />
-        <TextField
-          label="Password"
-          type="password"
-          variant="outlined"
-          size="small"
-          fullWidth
-          margin="normal"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+        <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
           error={!!error && error.toLowerCase().includes("password")}
           helperText={error.toLowerCase().includes("password") ? error : ""}
         />
 
-        {error &&
-          !error.toLowerCase().includes("email") &&
-          !error.toLowerCase().includes("password") && (
-            <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
-              {error}
-            </Typography>
-          )}
+        {error && !error.toLowerCase().includes("email") && !error.toLowerCase().includes("password") && (
+          <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
+            {error}
+          </Typography>
+        )}
 
-        <Button
-          variant="contained"
-          color="primary"
-          type="submit"
-          className="loginButton"
-          disabled={loading}
-          sx={{ mt: 2 }}
+        <Button variant="contained" color="primary" type="submit" className="signupSubmitButton" disabled={loading} sx={{ mt: 2 }}
         >
           {loading ? "Loading..." : "Submit"}
         </Button>
 
-        <Typography
-          className="loginButton"
-          onClick={() => navigate("/signup")}
-        >
-          Sign Up
-        </Typography>
+        <Box display={'flex'} flexDirection={'row'} gap={3}>
+          <Typography color="grey">
+            Dont have an account?
+          </Typography>
+          <Typography className="loginButton" onClick={() => navigate("/signup")}
+          >
+            Create an account
+          </Typography>
+        </Box>
       </form>
     </Box>
-  );
+  )
 };
 
 export default SignIn;

@@ -63,11 +63,10 @@ export const Signup = () => {
             setLoading(false);
         }
     };
-
     return (
         <Box className="loginPage">
             <Typography className="loginTitle" variant="h3">
-                Read Rover
+                ReadRover
             </Typography>
             <Box className="loginContainer">
                 <Typography variant="h5" className="formTitle">
@@ -89,16 +88,19 @@ export const Signup = () => {
                         </Typography>
                     )}
 
-                    <Button variant="contained" color="primary" type="submit" className="loginButton" disabled={loading}
+                    <Button className="signupSubmitButton" variant="contained" color="primary" type="submit" disabled={loading}
                     >
                         {loading ? "Signing up..." : "Submit"}
                     </Button>
-
-                    <Typography className="loginButton" onClick={() => navigate("/")}
-                    >
-                        Login
-                    </Typography>
-
+                    <Box display={'flex'} flexDirection={'row'} gap={3}>
+                        <Typography color="grey">
+                            Already have an account?
+                        </Typography>
+                        <Typography className="loginButton" onClick={() => navigate("/")}
+                        >
+                            Login
+                        </Typography>
+                    </Box>
                 </form>
             </Box>
         </Box>
