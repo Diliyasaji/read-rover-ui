@@ -1,4 +1,4 @@
-name: Azure Static Web Apps CI/CD
+name: Azure Static Web Apps CICD
 
 pr:
   branches:
@@ -31,6 +31,13 @@ jobs:
       npm run build
     displayName: Build UI
     workingDirectory: $(System.DefaultWorkingDirectory)/book-reservation-system
+
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(System.DefaultWorkingDirectory)/book-reservation-system/dist'
+      ArtifactName: 'swa-dist'
+      publishLocation: 'Container'
 
   # Deploy
   - task: AzureStaticWebApp@0
