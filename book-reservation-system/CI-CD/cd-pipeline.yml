@@ -7,7 +7,7 @@ trigger:
       - main
 
 variables:
-  - group: Azure-Static-Web-Apps-polite-bush-0b20e7c10-variable-group
+  - group: azure-static-web-apps-nice-island-0387c8710-variable-group
   - name: appDirectory
     value: 'book-reservation-system'
   - name: distFolder
@@ -65,9 +65,9 @@ stages:
             - task: AzureStaticWebApp@0
               displayName: Deploy from artifact
               inputs:
-                azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_POLITE_BUSH_0B20E7C10)
+                azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_NICE_ISLAND_0387C8710)
                 app_location: '$(artifactName)'
-                output_location: ''     # already built
+                output_location: ''
                 skip_app_build: true
                 skip_api_build: true
 
