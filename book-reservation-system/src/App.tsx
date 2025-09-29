@@ -1,6 +1,7 @@
 import { Link, Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import ErrorBoundary from "./errorpage/ErrorBoundary";
 
 import LoginPage from "./features/auth/pages/LoginPage";
 import AdminDashboard from "./features/admin/pages/AdminDashboard";
@@ -9,11 +10,15 @@ import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import ErrorPage from "./errorpage/ErrorPage";
 
+import "./App.css";
+import "./styles/layout.css";
+
 export default function App() {
   return (
-    <div>
+    <ErrorBoundary>
       <Header />
-      <nav style={{ padding: 12, borderBottom: "1px solid #eee" }}>
+
+      <nav className="app-nav">
         <Link to="/catalog">Catalog</Link>{" | "}
         <Link to="/reservation">Reservation</Link>{" | "}
         <Link to="/admin">Admin</Link>{" | "}
@@ -32,6 +37,6 @@ export default function App() {
       </Routes>
 
       <Footer />
-    </div>
+    </ErrorBoundary>
   );
 }

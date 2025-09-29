@@ -13,13 +13,13 @@ export default function ReservationTabs() {
 
   return (
     <div>
-      <div>
-        <button onClick={() => setTab("Current")}>Current</button>
-        <button onClick={() => setTab("Due")}>Due</button>
-        <button onClick={() => setTab("Previous")}>Previous</button>
+      <div className="tab-buttons">
+        <button className="btn" onClick={() => setTab("Current")}>Current</button>
+        <button className="btn" onClick={() => setTab("Due")}>Due</button>
+        <button className="btn" onClick={() => setTab("Previous")}>Previous</button>
       </div>
 
-      <p style={{ marginTop: 12 }}>{text[tab]}</p>
+      <p className="mt-12">{text[tab]}</p>
     </div>
   );
 }
