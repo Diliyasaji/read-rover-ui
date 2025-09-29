@@ -32,8 +32,8 @@ stages:
 
       - script: |
           npm ci
-          npm run test
           npm run build
+          npm run test
         displayName: Install, Test, Build
         workingDirectory: '$(appDirectory)'
 
