@@ -1,22 +1,45 @@
+// at top of the file
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ErrorBoundary } from "../src/errorpage/ErrorBoundary";
 import type { FC } from "react";
+
+const errorSpy = vi.fn();
+
+vi.mock("../src/service/logger/logger", () => {
+  type LogLevel = "silent" | "error" | "warn" | "info" | "debug" | "trace";
+
+  const child = { error: (): void => { errorSpy(); } };
+
+  const log = {
+    child: (scope: string) => {
+      void scope;
+      return child;
+    },
+  };
+
+  class Logger {
+    constructor(
+      public scope: string = "test",
+      public level: LogLevel = "debug"
+    ) {}
+    child(scope: string) {
+      void scope;
+      return child;
+    }
+  }
+
+  return { default: log, log, Logger };
+});
+
+import { ErrorBoundary } from "../src/errorpage/ErrorBoundary";
 
 const Boom: FC = () => { throw new Error("boom"); };
 
-// minimal logger shape we care about
-type LoggerLike = { error: (...args: unknown[]) => void };
-
 let consoleSpy: ReturnType<typeof vi.spyOn>;
-let errorMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  
+  errorSpy.mockClear();
   consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  
-  errorMock = vi.fn();
-  (ErrorBoundary.prototype as unknown as { logger: LoggerLike }).logger = { error: errorMock };
 });
 
 afterEach(() => {
@@ -24,13 +47,13 @@ afterEach(() => {
 });
 
 describe("ErrorBoundary", () => {
-  it("renders FallbackUI and logs via injected logger", () => {
+  it("renders FallbackUI and logs via child logger", () => {
     render(
       <ErrorBoundary>
         <Boom />
       </ErrorBoundary>
     );
     expect(screen.getByText(/something went wrong/i)).toBeTruthy();
-    expect(errorMock).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 });
