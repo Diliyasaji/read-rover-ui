@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { clearUser, setUser } from "../slice/AuthSlice";
+import { clearUser, setUser } from '../slice/authSlice';
 import { getAuth, signInWithCustomToken,signOut} from "firebase/auth";
 import { Auth } from "../../../../shared/firebase/config";
 import { store } from "../../../../redux/store";

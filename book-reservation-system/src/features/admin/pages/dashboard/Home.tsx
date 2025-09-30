@@ -1,8 +1,6 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
 import Navbar from "../../../../components/layout/navbar/Navbar";
-
-// Import the CSS file
 import './styles/home.css';
 
 interface HomeProps {

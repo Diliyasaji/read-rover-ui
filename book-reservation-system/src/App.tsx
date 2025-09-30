@@ -1,32 +1,21 @@
 // App.tsx
-import { JSX, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
-
-// Pages
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
-import Home from "./shared/Home";
-import Signup from "./features/auth/components/signUp";
+import Home from "./features/admin/pages/dashboard/Home";
+import Signup from "./features/auth/pages/login/components/signup";
 import LoginPage from "./features/auth/pages/login/loginPage";
 import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardPage";
-
-// Redux
-import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
-
-// Other pages (from your bottom routes)
-import ManageBooks from "./features/admin/pages/dashboard/ManageBooks";
 import Reservations from "./features/admin/pages/dashboard/Reservations";
 import Reports from "./features/admin/pages/dashboard/Reports";
-
-// ✅ ProtectedRoute wrapper
-function ProtectedRoute({ isAuthenticated, children }: { isAuthenticated: boolean; children: JSX.Element }) {
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
-}
+import ManageBooks from "./features/admin/pages/dashboard/ManageBooks";
+import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
 
 export default function App() {
   const dispatch = useDispatch();
@@ -36,8 +25,10 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
+
       if (currentUser) {
         const token = await currentUser.getIdToken();
+
         dispatch(
           setUser({
             firstName: currentUser.displayName?.split(" ")[0] || "Admin",
@@ -56,86 +47,116 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<Signup />} />
-
-      {/* Protected */}
+      {/* Public Routes */}
       <Route
         path="/"
-        element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} drawerWidth={drawerWidth} />
-          </ProtectedRoute>
-        }
+        element={isAuthenticated ? <Navigate to="/home" replace /> : <Navigate to="/login" replace />}
       />
       <Route
-        path="/dashboardAdmin"
+        path="/login"
+        element={isAuthenticated ? <Navigate to="/home" replace /> : <LoginPage />}
+      />
+
+      <Route path="/signup" element={<Signup />} />
+
+
+      {/* Protected Routes */}
+      <Route
+        path="/home"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} drawerWidth={drawerWidth} />
-          </ProtectedRoute>
+          isAuthenticated ? (
+            <Home
+              sidebarOpen={sidebarOpen}
+              setSidebarOpen={setSidebarOpen}
+              drawerWidth={drawerWidth}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
         }
       />
       <Route
         path="/admin"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          isAuthenticated ? (
             <AdminDashboardPage />
-          </ProtectedRoute>
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/catalog"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          isAuthenticated ? (
             <CatalogPage />
-          </ProtectedRoute>
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/reservation"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          isAuthenticated ? (
             <ReservationPage />
-          </ProtectedRoute>
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/super-admin"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
+          isAuthenticated ? (
             <SuperAdminDashboard />
-          </ProtectedRoute>
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/ManageBooks"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <ManageBooks sidebarOpen={sidebarOpen} drawerWidth={drawerWidth} setSidebarOpen={setSidebarOpen} />
-          </ProtectedRoute>
+          isAuthenticated ? (
+            <ManageBooks
+              sidebarOpen={sidebarOpen}
+              drawerWidth={drawerWidth}
+              setSidebarOpen={setSidebarOpen}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/Reservations"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <Reservations sidebarOpen={sidebarOpen} drawerWidth={drawerWidth} setSidebarOpen={setSidebarOpen} />
-          </ProtectedRoute>
+          isAuthenticated ? (
+            <Reservations
+              sidebarOpen={sidebarOpen}
+              drawerWidth={drawerWidth}
+              setSidebarOpen={setSidebarOpen}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
       <Route
         path="/Reports"
         element={
-          <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <Reports sidebarOpen={sidebarOpen} drawerWidth={drawerWidth} setSidebarOpen={setSidebarOpen} />
-          </ProtectedRoute>
+          isAuthenticated ? (
+            <Reports
+              sidebarOpen={sidebarOpen}
+              drawerWidth={drawerWidth}
+              setSidebarOpen={setSidebarOpen}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )
         }
       />
-
-      {/* Catch-all */}
-      <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} replace />} />
     </Routes>
   );
 }

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from "react-redux";
@@ -13,8 +14,9 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useDispatch } from "react-redux";
 import { clearUser } from "../../../features/admin/redux/slice/authSlice";
 import AdminSidebar from "../sidebar-admin/SidebarAdmin";
-import './styles/Navbar.css';
-
+import '../navbar/Navbar.css'
+import { signOut } from "firebase/auth";
+import { Auth } from "../../../shared/firebase/config";
 const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }> = ({
     sidebarOpen,
     setSidebarOpen,
@@ -28,13 +30,14 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
         name.split(' ').map(n => n[0]).join('').toUpperCase();
 
     const toggleDrawer = () => {
-        if (user?.role === "Admin") {
+        if (localStorage.getItem("role") === "Admin") {
             setSidebarOpen(prev => !prev);
         }
     };
 
     const handleLogout = () => {
         dispatch(clearUser());
+        signOut(Auth);
         console.log("User logged out");
         setAnchorUser(null);
         navigate("/signup");
@@ -45,7 +48,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
             <AppBar className="navbar-appbar" position="relative" >
                 <Toolbar className="navbar-toolbar" >
                     <Box className="navbar-box" display="flex" alignItems="center" >
-                        {user?.role === "Admin" && (
+                        {localStorage.getItem("role") === "Admin" && (
                             <IconButton className="navbar-iconbtn" color="inherit" edge="start" onClick={toggleDrawer} >
                                 <MenuIcon />
                             </IconButton>
@@ -56,9 +59,9 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
 
 
                                 <Box className="title-box" >
-                                    <Typography variant="h5" className="title">ReadRover</Typography>
+                                    <Typography variant="h5" className="title" >ReadRover</Typography>
                                     <Typography variant="body2" color="text.secondary" >
-                                        {user?.role === "Admin" ? "Admin Portal" : "Reader Portal"}
+                                        {localStorage.getItem("role") === "Admin" ? "Admin Portal" : "Reader Portal"}
                                     </Typography>
                                 </Box>
                             </Box>
@@ -79,7 +82,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
 
                         <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit">
                             <Avatar className="avatar" >
-                                {getInitials(`${user?.firstName || ""} ${user?.lastName || ""}` || "U")}
+                                {getInitials(`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}` || "U")}
                             </Avatar>
                         </IconButton>
                         <Menu
@@ -89,7 +92,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                         >
                             <MenuItem>
                                 <ListItemText
-                                    primary={`${user?.firstName || ""} ${user?.lastName || ""}`}
+                                    primary={`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}`}
                                     secondary={user?.email}
                                 />
                             </MenuItem>
@@ -103,7 +106,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                 </Toolbar>
             </AppBar>
 
-            {user?.role === "Admin" && (
+            {localStorage.getItem("role") === "Admin" && (
                 <AdminSidebar open={sidebarOpen} setSidebarOpen={setSidebarOpen} />
             )}
         </>

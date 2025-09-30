@@ -1,14 +1,15 @@
-import { Box, Typography} from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import "./login.css";
-import SignIn from "../../components/SignIn";
+import SignIn from "./components/signIn";
 
 export const LoginPage = () => {
   return (
-    <Box className="loginPage">
-      <Typography className="loginTitle" variant="h3">ReadRover</Typography>
+    <Box display={'flex'} flexDirection={'row'}>
       <SignIn />
+      <Box className="imageContainer" ></Box>
     </Box>
   );
+
 };
 
 export default LoginPage;

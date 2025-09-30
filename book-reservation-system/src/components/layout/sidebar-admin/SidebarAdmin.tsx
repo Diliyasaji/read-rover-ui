@@ -5,7 +5,7 @@ import { Drawer, List, ListItemButton, ListItemText, Divider, Box } from "@mui/m
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
-import './styles/SidebarAdmin.css';
+import '../sidebar-admin/SidebarAdmin.css';
 import { styled } from '@mui/material/styles';
 
 const drawerWidth = 240;
