@@ -6,7 +6,7 @@ import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../types/authTypes";
 import { setAuthToken, signinAdmin } from "../../../service/user.service";
-import { setUser } from "../redux/slice/AuthSlice";
+import { setUser } from "../redux/slice/authSlice";
 export const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();

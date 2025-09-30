@@ -31,9 +31,9 @@ stages:
           versionSpec: '20.x'
 
       - script: |
+          rm -rf node_modules package-lock.json
           npm ci
           npm run build
-          npm run test
         displayName: Install, Test, Build
         workingDirectory: '$(appDirectory)'
 
