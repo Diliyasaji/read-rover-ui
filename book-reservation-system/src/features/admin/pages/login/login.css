@@ -6,7 +6,7 @@
   justify-content: center;
   align-items: center;
   height: 100%;
-  width: 65%;
+  width: 60%;
   height: 100vh;
 
   /* width: 100dvw; */
@@ -69,9 +69,9 @@ box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1p
 
 
 .imageContainer{
-  width: 35%;
+  width: 40%;
   height: 100vh;
-    background-image: url('https://imgmediagumlet.lbb.in/media/2025/08/68919feea32aab2b60df103e_1754374126595.jpg');
+  background-image: url("../../../../assets/liibs.jpg"); /* Replace with your image path */
   background-size: cover;       /* Make it cover the entire background */
   background-position: center;  /* Center the image */
   background-repeat: no-repeat; /* Prevent repeating */

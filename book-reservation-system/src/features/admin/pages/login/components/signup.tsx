@@ -56,7 +56,7 @@ export const Signup = () => {
                 role: data.user.role || "User", // default to user if role is missing
             }))
 
-            navigate("/dashboard");
+            navigate("/home");
         } catch (err: any) {
             console.log("error", err);
             setError(err.message || "Signup failed. Please try again.");
@@ -104,7 +104,7 @@ export const Signup = () => {
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
 
-                        <Typography className="loginButton" onClick={() => navigate("/")}
+                        <Typography className="loginButton" onClick={() => navigate("/login")}
                         >
                             Login
                         </Typography>

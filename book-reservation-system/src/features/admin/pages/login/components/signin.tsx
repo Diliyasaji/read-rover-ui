@@ -23,7 +23,9 @@ export const SignIn = () => {
 
     try {
       if (!email || !password) {
-        throw new Error("Please enter both email and password.");
+        setError("Email and password are required.");
+        setLoading(false);
+        return;
       }
 
       const auth = getAuth();
@@ -35,8 +37,8 @@ export const SignIn = () => {
       // Call your backend to fetch user details
       const data = await signinAdmin();
 
-      const firstName = data.user.firstName ;
-      const lastName = data.user.lastName ;
+      const firstName = data.user.firstName;
+      const lastName = data.user.lastName;
 
       // Save user into redux
       dispatch(
@@ -51,7 +53,7 @@ export const SignIn = () => {
 
       console.log("User logged in:", data);
 
-      navigate("/dashboard");
+      navigate("/home");
     } catch (err: any) {
       console.log(err, "errorrr");
       if (err.code === "auth/invalid-credential") {
