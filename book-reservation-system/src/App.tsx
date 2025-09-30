@@ -36,7 +36,7 @@ export default function App() {
 
         <Route
           path="/ManageBooks"
-          element={<ManageBooks sidebarOpen={sidebarOpen} drawerWidth={drawerWidth} setSidebarOpen={setSidebarOpen} />}
+          element={<ManageBooks sidebarOpen={sidebarOpen} drawerWidth={drawerWidth}  setSidebarOpen={setSidebarOpen} />}
         />
         <Route
           path="/Reservations"
