@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
 import './styles/reports.css';
-import Navbar from "../../../../components/layout/Navigation/Navbar";
+import Navbar from "../../../../components/layout/navbar/Navbar";
 interface ReportsProps {
     sidebarOpen: boolean;
     drawerWidth: number;

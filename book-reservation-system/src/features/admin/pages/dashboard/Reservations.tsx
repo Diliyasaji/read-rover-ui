@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
 import './styles/reservations.css';
-import Navbar from "../../../../components/layout/Navigation/NavBar";
+import Navbar from "../../../../components/layout/navbar/Navbar";
 
 interface ReservationsProps {
     sidebarOpen: boolean;

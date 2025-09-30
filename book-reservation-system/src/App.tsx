@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import LoginPage from "./features/admin/pages/login/loginPage";
-import AdminDashboard from "./features/admin/pages/AdminDashboard";
 import Home from "./features/admin/pages/dashboard/Home";
 import { Signup } from "./features/admin/pages/login/components/signup";
 import ManageBooks from "./features/admin/pages/dashboard/ManageBooks";
@@ -18,7 +17,6 @@ export default function App() {
 
       <Routes>
 
-        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/home" element={<Home sidebarOpen={sidebarOpen} drawerWidth={drawerWidth} setSidebarOpen={setSidebarOpen} />} />
         <Route path="/" element={<LoginPage />} />
         <Route path="/login" element={<LoginPage />} />

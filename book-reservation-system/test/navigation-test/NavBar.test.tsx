@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import Navbar from '../../src/components/layout/Navigation/NavBar';
+import Navbar from '../../src/components/layout/navbar/Navbar';
 
 const mockNavigate = jest.fn();
 

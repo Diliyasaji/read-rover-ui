@@ -12,7 +12,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from '@mui/icons-material/Menu';
 import { useDispatch } from "react-redux";
 import { clearUser } from "../../../features/admin/redux/slice/authSlice";
-import AdminSidebar from "./SidebarAdmin";
+import AdminSidebar from "../sidebar-admin/SidebarAdmin";
 import './styles/Navbar.css';
 
 const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }> = ({
