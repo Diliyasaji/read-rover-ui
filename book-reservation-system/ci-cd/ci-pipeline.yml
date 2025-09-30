@@ -24,6 +24,7 @@ stages:
       - task: NodeTool@0
         inputs: { versionSpec: '20.x' }
       - script: |
+          rm -rf node_modules package-lock.json
           npm i 
           npm run build
           npm run test
