@@ -24,7 +24,7 @@ stages:
       - task: NodeTool@0
         inputs: { versionSpec: '20.x' }
       - script: |
-          npm i --force
+          npm i 
           npm run build
           npm run test
         workingDirectory: '$(appDirectory)'
