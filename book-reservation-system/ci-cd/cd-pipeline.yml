@@ -32,7 +32,7 @@ stages:
 
       - script: |
           rm -rf node_modules package-lock.json
-          npm ci
+          npm i
           npm run build
         displayName: Install, Test, Build
         workingDirectory: '$(appDirectory)'
