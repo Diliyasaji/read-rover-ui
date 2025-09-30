@@ -1,4 +1,4 @@
-import { adminReducer } from "../features/admin/redux/adminSlice";
+import { adminReducer } from "../features/admin/redux/AdminSlice";
 import { catalogReducer } from "../features/catalog/redux/catalogSlice";
 import { reservationReducer } from "../features/reservation/redux/reservationSlice";
 import { superAdminReducer } from "../features/superAdmin/redux/superAdminSlice";
