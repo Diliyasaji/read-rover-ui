@@ -1,13 +1,13 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../../login/login.css";
+import "../../auth/pages/login/login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Auth } from "../../../../../shared/firebase/config";
+import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signUpAdmin } from "../../../../../service/user.service";
+import { setAuthToken, signUpAdmin } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
-import { AuthError } from "../../../types/authTypes";
-import { setUser } from "../../../redux/slice/authSlice";
+import { AuthError } from "../../../features/auth/types/authTypes";
+import { setUser } from "../../../features/auth/redux/slice/authSlice";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
 export const Signup = () => {

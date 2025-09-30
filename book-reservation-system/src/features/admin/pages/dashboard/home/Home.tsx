@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
-import Navbar from "../../../../components/layout/navbar/Navbar";
-import './styles/home.css';
+import Navbar from "../../../../../components/layout/navbar/Navbar";
+import '../home/home.css';
 
 interface HomeProps {
   sidebarOpen: boolean;

@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
-import './styles/managebooks.css';
-import Navbar from "../../../../components/layout/navbar/Navbar";
+import '../managebooks/managebooks.css';
+import Navbar from "../../../../../components/layout/navbar/Navbar";
 interface ManageBooksProps {
   sidebarOpen: boolean;
   drawerWidth: number;

@@ -1,4 +1,3 @@
-import '@testing-library/jest-dom';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -180,8 +179,7 @@ describe('Navbar', () => {
         const notifButton = screen.getByTestId('notif-button');
         const profileButton = screen.getByTestId('profile-button');
 
-        // Use userEvent to focus
-        await user.click(menuButton);
+        menuButton.focus();
         expect(menuButton).toHaveFocus();
 
         await user.tab();
@@ -195,7 +193,6 @@ describe('Navbar', () => {
 
         mockUser.user.role = 'user';
     });
-
     test('admin sidebar icon is visible for admin users', () => {
         mockUser.user.role = 'admin';
         renderNavbar();
