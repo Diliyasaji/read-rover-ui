@@ -3,9 +3,9 @@ import "../login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signinAdmin } from "../../../services/admin.service";
+import { setAuthToken, signinAdmin } from "../../../../../features/admin/services/adminService";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../../redux/slice/authSlice";
+import { setUser } from "../../../../../features/admin/redux/slice/authSlice";
 
 export const SignIn = () => {
   const navigate = useNavigate();

@@ -1,30 +1,25 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ReactNode, type ErrorInfo } from "react";
+import log, { Logger } from "../service/logger/logger";
+import FallbackUI from "./FallbackUI";
 
-type Props = { children: ReactNode; fallback?: ReactNode };
+type Props = { children: ReactNode };
 type State = { hasError: boolean };
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
+  
+  private logger: Logger = log.child("errorBoundary");
 
-  static getDerivedStateFromError() {
+  static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: unknown, info: ErrorInfo) {
-    // hook up logging later if you want
-    console.error('[ErrorBoundary]', error, info);
+  componentDidCatch(error: unknown, info: ErrorInfo): void {
+    this.logger.error("React error boundary caught an error", { error, info });
   }
 
   render() {
-    if (this.state.hasError) {
-      return this.props.fallback ?? (
-        <div style={{ padding: 16 }}>
-          <h1>Something went wrong.</h1>
-          <p>Please try again.</p>
-        </div>
-      );
-    }
+    if (this.state.hasError) return <FallbackUI />;
     return this.props.children;
   }
 }
-export default ErrorBoundary;

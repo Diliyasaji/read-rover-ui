@@ -16,7 +16,7 @@ const NAVBAR_HEIGHT = 64;
 const Home: React.FC<HomeProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen }) => {
   return (
     <>
-    <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Box
         component="main"
         className={`home-main ${sidebarOpen ? 'home-main-open' : ''}`}

@@ -6,29 +6,29 @@ import Navbar from "../../../../components/layout/Navigation/NavBar";
 interface ReservationsProps {
     sidebarOpen: boolean;
     drawerWidth: number;
-          setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    
-    
+    setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+
+
 }
 
 const NAVBAR_HEIGHT = 64;
 
-const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth ,setSidebarOpen}) => {
+const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen }) => {
     return (
         <>
-                    <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+            <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-        <Box
-            component="main"
-            className={`reservations-main ${sidebarOpen ? 'reservations-main-open' : ''}`}
+            <Box
+                component="main"
+                className={`reservations-main ${sidebarOpen ? 'reservations-main-open' : ''}`}
 
-        >
-            <Paper className="reservations-paper">
-                <h1 className="reservations-heading">Welcome to ReadRover!</h1>
-                <p className="reservations-paragraph">This is your admin Reservation Managment portal</p>
+            >
+                <Paper className="reservations-paper">
+                    <h1 className="reservations-heading">Welcome to ReadRover!</h1>
+                    <p className="reservations-paragraph">This is your admin Reservation Managment portal</p>
 
-            </Paper>
-        </Box>
+                </Paper>
+            </Box>
         </>
     );
 };

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { signUpAdmin, setAuthToken } from "../../../services/admin.service";
+import { signUpAdmin, setAuthToken } from "../../../../admin/services/adminService";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../../redux/slice/authSlice";
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
