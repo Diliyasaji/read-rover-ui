@@ -4,16 +4,16 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
-import { setUser, clearUser } from "./features/admin/redux/slice/authSlice";
 import { RootState } from "./redux/store";
 import ErrorPage from "./errorpage/ErrorPage";
-import LoginPage from "./features/admin/pages/login/loginPage";
-import { Signup } from "./features/admin/pages/login/components/signup";
-import AdminDashboard from "./features/admin/pages/AdminDashboard";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/super-admin/pages/SuperAdminDashboard";
 import Home from "./shared/Home";
+import Signup from "./features/auth/components/signUp";
+import LoginPage from "./features/auth/pages/login/loginPage";
+import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardPage";
+import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -59,21 +59,13 @@ export default function App() {
           <Navigate to="/" replace />
         )}
       />
-      <Route
-        path="/admin"
-        element={isAuthenticated ? <AdminDashboard /> : <Navigate to="/" replace />}
+      <Route path="/admin" element={isAuthenticated ? <AdminDashboardPage /> : <Navigate to="/" replace />}
       />
-      <Route
-        path="/catalog"
-        element={isAuthenticated ? <CatalogPage /> : <Navigate to="/" replace />}
+      <Route path="/catalog" element={isAuthenticated ? <CatalogPage /> : <Navigate to="/" replace />}
       />
-      <Route
-        path="/reservation"
-        element={isAuthenticated ? <ReservationPage /> : <Navigate to="/" replace />}
+      <Route path="/reservation" element={isAuthenticated ? <ReservationPage /> : <Navigate to="/" replace />}
       />
-      <Route
-        path="/super-admin"
-        element={isAuthenticated ? <SuperAdminDashboard /> : <Navigate to="/" replace />}
+      <Route path="/super-admin" element={isAuthenticated ? <SuperAdminDashboard /> : <Navigate to="/" replace />}
       />
 
       {/* Catch-all */}

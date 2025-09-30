@@ -15,7 +15,6 @@ useEffect(() => {
         const auth = getAuth();
         signInWithCustomToken(auth, token).catch(err => {
             console.error("Firebase auto-login failed:", err);
-            // Optionally clear localStorage on failure
         });
     }
 }, [dispatch]);

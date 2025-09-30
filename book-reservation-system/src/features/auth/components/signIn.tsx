@@ -1,12 +1,10 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../login.css";
+import "../pages/login/login.css"
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signinAdmin } from "../../../services/admin.service";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../../redux/slice/authSlice";
-
+import { AuthError } from "../types/auth.types";
 export const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -17,32 +15,31 @@ export const SignIn = () => {
   const [password, setPassword] = useState("");
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  setLoading(true);
-  setError("");
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      if (!email || !password) {
+        throw new Error("Please enter both email and password.");
+      }
 
-  try {
-    if (!email || !password) {
-      throw new Error("Please enter both email and password.");
+      const auth = getAuth();
+      await signInWithEmailAndPassword(auth, email, password);
+
+      navigate("/dashboardAdmin");
+    } catch (err: any) {
+      const error=err as AuthError
+      if (error.code === "auth/invalid-credential") {
+        setError("Either username or password is wrong");
+      } else if (error.response?.data) {
+        setError(error.response.data);
+      } else {
+        setError(error.message || "Login failed. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
-
-    const auth = getAuth();
-    await signInWithEmailAndPassword(auth, email, password);
-
-    // 👇 no need to dispatch here, App.jsx listener handles Redux
-    navigate("/dashboardAdmin");
-  } catch (err: any) {
-    if (err.code === "auth/invalid-credential") {
-      setError("Either username or password is wrong");
-    } else if (err.response?.data) {
-      setError(err.response.data);
-    } else {
-      setError(err.message || "Login failed. Please try again.");
-    }
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <Box className="loginContainer">

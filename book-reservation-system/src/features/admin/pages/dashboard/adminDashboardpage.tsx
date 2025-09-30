@@ -1,9 +1,9 @@
 import React from 'react'
 
-const adminDashboardpage = () => {
+const AdminDashboardPage = () => {
   return (
-    <div>adminDashboardpage</div>
+    <div>Coming soon</div>
   )
 }
 
-export default adminDashboardpage
+export default AdminDashboardPage

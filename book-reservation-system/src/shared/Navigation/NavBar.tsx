@@ -12,7 +12,6 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from '@mui/icons-material/Menu';
 
 import AdminSidebar from "./SidebarAdmin";
-import { clearUser } from "../../features/admin/redux/slice/authSlice";
 import { signOut } from "firebase/auth";
 import { Auth } from "../firebase/config";
 

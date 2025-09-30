@@ -4,10 +4,10 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { signUpAdmin, setAuthToken } from "../../../services/admin.service";
+import { setAuthToken,signUpAdmin } from "../../../../../service/user.service";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../../redux/slice/authSlice";
-
+import { setUser } from "../../../../admin/redux/slice/authSlice";
+import { AuthError } from "../../../types/auth.types";
 export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");
@@ -55,17 +55,18 @@ export const Signup = () => {
 
             navigate("/dashboardAdmin");
         } catch (err: any) {
+            const error=err as AuthError
             console.log("eroror", err)
-            if (err.code === "auth/email-already-in-use") {
+            if (error.code === "auth/email-already-in-use") {
                 setError("This email is already registered.");
-            } else if (err.code === "auth/invalid-email") {
+            } else if (error.code === "auth/invalid-email") {
                 setError("Invalid email format.");
-            } else if (err.code === "auth/weak-password") {
+            } else if (error.code === "auth/weak-password") {
                 setError("Password is too weak. Use a stronger one.");
-            } else if (err.response?.data) {
-                setError(err.response.data);
+            } else if (error.response?.data) {
+                setError(error.response.data);
             } else {
-                setError(err.message || "Signup failed. Please try again.");
+                setError(error.message || "Signup failed. Please try again.");
             }
         } finally {
             setLoading(false);
