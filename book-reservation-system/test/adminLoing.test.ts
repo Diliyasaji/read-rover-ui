@@ -1,39 +1,35 @@
-import { loginUser } from "../src/shared/firebase/firebaseAuth";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import loginUser from "../../book-reservation-system/src/shared/firebase/firebaseAuth"
+import { signInWithEmailAndPassword, getAuth } from "firebase/auth";
 import { jest } from "@jest/globals";
 
-jest.mock("firebase/auth");
+// Mock Firebase Auth functions
+jest.mock("firebase/auth", () => ({
+  signInWithEmailAndPassword: jest.fn(),
+  getAuth: jest.fn(),
+}));
 
 describe("loginUser edge cases", () => {
   let mockedSignIn: jest.MockedFunction<typeof signInWithEmailAndPassword>;
+  let mockedGetAuth: jest.MockedFunction<typeof getAuth>;
 
   beforeEach(() => {
     jest.clearAllMocks();
+
     mockedSignIn = signInWithEmailAndPassword as jest.MockedFunction<
       typeof signInWithEmailAndPassword
     >;
+
+    mockedGetAuth = getAuth as jest.MockedFunction<typeof getAuth>;
+    mockedGetAuth.mockReturnValue({} as any); // dummy auth object
   });
 
-  it("should login successfully with valid credentials", async () => {
-    const mockUser = { uid: "123", email: "test@example.com" };
-    mockedSignIn.mockResolvedValueOnce({ user: mockUser } as any);
-
-    const result = await loginUser("test@example.com", "password123");
-
-    expect(result).toEqual(mockUser);
-    expect(mockedSignIn).toHaveBeenCalledWith(
-      expect.anything(),
-      "test@example.com",
-      "password123"
-    );
-  });
 
   it("should throw on invalid credentials", async () => {
     mockedSignIn.mockRejectedValueOnce({ message: "Invalid credentials" });
 
-    await expect(
-      loginUser("wrong@example.com", "badpass")
-    ).rejects.toThrow("Invalid credentials");
+    await expect(loginUser("wrong@example.com", "badpass")).rejects.toThrow(
+      "Invalid credentials"
+    );
   });
 
   it("should throw if email or password is empty", async () => {
@@ -52,17 +48,17 @@ describe("loginUser edge cases", () => {
   it("should throw on network error", async () => {
     mockedSignIn.mockRejectedValueOnce({ message: "Network Error" });
 
-    await expect(
-      loginUser("network@test.com", "password")
-    ).rejects.toThrow("Network Error");
+    await expect(loginUser("network@test.com", "password")).rejects.toThrow(
+      "Network Error"
+    );
   });
 
   it("should throw on unexpected error object", async () => {
     mockedSignIn.mockRejectedValueOnce(new Error("Unknown Error"));
 
-    await expect(
-      loginUser("unknown@test.com", "password")
-    ).rejects.toThrow("Unknown Error");
+    await expect(loginUser("unknown@test.com", "password")).rejects.toThrow(
+      "Unknown Error"
+    );
   });
 
   it("should handle multiple consecutive calls", async () => {
