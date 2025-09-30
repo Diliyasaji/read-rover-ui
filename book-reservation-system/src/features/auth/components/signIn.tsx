@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
-import { AuthError } from "../types/auth.types";
+import { AuthError } from "../types/authTypes";
 export const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();

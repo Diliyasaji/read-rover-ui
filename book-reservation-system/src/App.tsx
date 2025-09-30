@@ -5,15 +5,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
-import ErrorPage from "./errorpage/ErrorPage";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
-import SuperAdminDashboard from "./features/super-admin/pages/SuperAdminDashboard";
+import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./shared/Home";
-import Signup from "./features/auth/components/signUp";
-import LoginPage from "./features/auth/pages/login/loginPage";
-import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardPage";
-import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
+import Signup from "./features/auth/components/SignUp";
+import LoginPage from "./features/auth/pages/login/LoginPage";
+import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
+import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -67,9 +66,6 @@ export default function App() {
       />
       <Route path="/super-admin" element={isAuthenticated ? <SuperAdminDashboard /> : <Navigate to="/" replace />}
       />
-
-      {/* Catch-all */}
-      <Route path="*" element={<ErrorPage />} />
     </Routes>
   );
 }
