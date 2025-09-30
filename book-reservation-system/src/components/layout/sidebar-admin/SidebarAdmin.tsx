@@ -1,11 +1,11 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import {Drawer,List,ListItemButton,ListItemText,Divider,Box} from "@mui/material";
+import { Drawer, List, ListItemButton, ListItemText, Divider, Box } from "@mui/material";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
-
+import '../sidebar-admin/SidebarAdmin.css';
 import { styled } from '@mui/material/styles';
 
 const drawerWidth = 240;
@@ -17,7 +17,7 @@ const StyledDrawer = styled(Drawer)(({ theme }) => ({
     '& .MuiDrawer-paper': {
         width: drawerWidth,
         boxSizing: 'border-box',
-        top: 100, 
+        top: 120,
         height: 'calc(100% - 100px)',
         zIndex: theme.zIndex.appBar - 1,
         borderTop: 'none',
@@ -26,6 +26,7 @@ const StyledDrawer = styled(Drawer)(({ theme }) => ({
 
 type AdminSidebarProps = {
     open: boolean;
+    setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
@@ -38,25 +39,25 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
             open={open}
             data-testid="sidebar"
         >
-            <Box sx={{ overflow: "auto" }}>
+            <Box className="sidebar-box" >
                 <List>
-                    <ListItemButton onClick={() => navigate("/")}>
-                        <DashboardIcon sx={{ mr: 3 }} />
+                    <ListItemButton onClick={() => navigate("/home")}>
+                        <DashboardIcon  className="home" />
                         <ListItemText primary="Home" />
                     </ListItemButton>
 
                     <ListItemButton onClick={() => navigate("/ManageBooks")}>
-                        <MenuBookIcon sx={{ mr: 3 }} />
+                        <MenuBookIcon className="home" />
                         <ListItemText primary="Manage Books" />
                     </ListItemButton>
 
                     <ListItemButton onClick={() => navigate("/Reports")}>
-                        <AssignmentIcon sx={{ mr: 3 }} />
+                        <AssignmentIcon className="home" />
                         <ListItemText primary="Reports & Analytics" />
                     </ListItemButton>
 
                     <ListItemButton onClick={() => navigate("/Reservations")}>
-                        <AssignmentIcon sx={{ mr: 3 }} />
+                        <AssignmentIcon className="home"  />
                         <ListItemText primary="Reservation Overview" />
                     </ListItemButton>
                 </List>

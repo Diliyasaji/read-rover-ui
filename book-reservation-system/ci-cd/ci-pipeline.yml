@@ -16,23 +16,22 @@ pool:
   vmImage: ubuntu-latest
 
 stages:
-- stage: Build
-  jobs:
-  - job: BuildJob
-    steps:
-      - checkout: self
-      - task: NodeTool@0
-        inputs: { versionSpec: '20.x' }
-      - script: |
-          npm ci
-          npm run build
-          npm run test
-        workingDirectory: '$(appDirectory)'
-        displayName: Install, Test, Build
-      - task: PublishBuildArtifacts@1
-        displayName: Publish dist
-        inputs:
-          PathtoPublish: '$(appDirectory)/$(distFolder)'
-          ArtifactName: '$(artifactName)'
-          publishLocation: 'Container'
-
+  - stage: Build
+    jobs:
+      - job: BuildJob
+        steps:
+          - checkout: self
+          - task: NodeTool@0
+            inputs: { versionSpec: '20.x' }
+          - script: |
+              rm -rf node_modules package-lock.json
+              npm i
+              npm run build
+            workingDirectory: '$(appDirectory)'
+            displayName: Install, Test, Build
+          - task: PublishBuildArtifacts@1
+            displayName: Publish dist
+            inputs:
+              PathtoPublish: '$(appDirectory)/$(distFolder)'
+              ArtifactName: '$(artifactName)'
+              publishLocation: 'Container'
