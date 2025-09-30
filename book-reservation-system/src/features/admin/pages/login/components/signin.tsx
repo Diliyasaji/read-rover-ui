@@ -17,51 +17,33 @@ export const SignIn = () => {
   const [password, setPassword] = useState("");
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
+  e.preventDefault();
+  setLoading(true);
+  setError("");
 
-    try {
-      if (!email || !password) {
-        throw new Error("Please enter both email and password.");
-      }
-
-      const auth = getAuth();
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-
-      const token = await userCredential.user.getIdToken();
-      setAuthToken(token);
-
-      const data = await signinAdmin();
-
-      const firstName = data.user.firstName || "Admin";
-      const lastName = data.user.lastName || "User";
-
-      dispatch(
-        setUser({
-          firstName,
-          lastName,
-          email: data.user.email,
-          token,
-        })
-      );
-
-      console.log("User logged in:", data);
-
-      navigate("/dashboardAdmin");
-    } catch (err: any) {
-      console.log(err, "errorrr");
-      if (err.code === "auth/invalid-credential") {
-        setError("Either username or password is wrong");
-      } else if (err.response?.data) {
-        setError(err.response.data);
-      } else {
-        setError(err.message || "Login failed. Please try again.");
-      }
-    } finally {
-      setLoading(false);
+  try {
+    if (!email || !password) {
+      throw new Error("Please enter both email and password.");
     }
-  };
+
+    const auth = getAuth();
+    await signInWithEmailAndPassword(auth, email, password);
+
+    // 👇 no need to dispatch here, App.jsx listener handles Redux
+    navigate("/dashboardAdmin");
+  } catch (err: any) {
+    if (err.code === "auth/invalid-credential") {
+      setError("Either username or password is wrong");
+    } else if (err.response?.data) {
+      setError(err.response.data);
+    } else {
+      setError(err.message || "Login failed. Please try again.");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
+
   return (
     <Box className="loginContainer">
       <Typography variant="h5" className="formTitle">Login</Typography>

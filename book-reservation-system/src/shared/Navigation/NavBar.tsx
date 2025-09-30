@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+import { RootState, store } from "../../redux/store";
 import {
   AppBar, Avatar, Toolbar, Typography, Box, IconButton,
   Menu, MenuItem, Divider, ListItemText, Button
@@ -12,6 +12,9 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from '@mui/icons-material/Menu';
 
 import AdminSidebar from "./SidebarAdmin";
+import { clearUser } from "../../features/admin/redux/slice/authSlice";
+import { signOut } from "firebase/auth";
+import { Auth } from "../firebase/config";
 
 const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }> = ({
   sidebarOpen,
@@ -34,6 +37,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
   const handleLogout = () => {
     console.log("User logged out");
     setAnchorUser(null);
+    signOut(Auth)
     navigate("/signup");
   };
 
