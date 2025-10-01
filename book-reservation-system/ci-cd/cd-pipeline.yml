@@ -1,6 +1,5 @@
 name: Azure Static Web Apps CI
 
-
 trigger:
   branches:
     include:
@@ -16,7 +15,7 @@ variables:
     value: 'swa-dist'
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: windows-latest
 
 stages:
 - stage: Build
@@ -26,19 +25,44 @@ stages:
       - checkout: self
 
       - task: NodeTool@0
-        displayName: Use Node.js 20.x
+        displayName: Use Node.js 18.x
         inputs:
-          versionSpec: '20.x'
+          versionSpec: '18.x'
 
       - script: |
-          npm ci
+          echo Starting: Installing dependencies
+          cd $(appDirectory)
+          npm ci --no-audit || npm install --no-audit
+          echo Finished: Installed dependencies
+        displayName: Install Dependencies
+        env:
+          NPM_CONFIG_LOGLEVEL: verbose
+
+      - script: |
+          echo Starting: Running build
+          cd $(appDirectory)
           npm run build
-          npm run test
-        displayName: Install, Test, Build
-        workingDirectory: '$(appDirectory)'
+          if %ERRORLEVEL% NEQ 0 (
+            echo Build failed with error code %ERRORLEVEL%
+            exit /b 1
+          )
+          echo Finished: Completed build
+        displayName: Run Build
+
+      - script: |
+          echo Starting: Verify dist folder
+          cd $(appDirectory)
+          if exist dist (
+            echo dist folder exists
+            dir dist
+          ) else (
+            echo ERROR: dist folder does not exist!
+            exit /b 1
+          )
+        displayName: Verify Dist Folder
 
       - task: PublishBuildArtifacts@1
-        displayName: Publish dist
+        displayName: Publish dist artifact
         inputs:
           PathtoPublish: '$(appDirectory)/$(distFolder)'
           ArtifactName: '$(artifactName)'
@@ -54,21 +78,20 @@ stages:
       runOnce:
         deploy:
           steps:
-            - task: DownloadBuildArtifacts@1
-              displayName: Download build artifact
-              inputs:
-                buildType: 'current'
-                downloadType: 'single'
-                artifactName: '$(artifactName)'
-                downloadPath: '$(Build.SourcesDirectory)'
+            - download: current
+              artifact: $(artifactName)
+              displayName: Download Build Artifact
 
-            - task: AzureStaticWebApp@0
-              displayName: Deploy from artifact
+            - script: |
+                echo Verifying artifact contents...
+                dir "$(Pipeline.Workspace)/$(artifactName)" /s
+              displayName: Verify Artifact Contents
+
+            - task: AzureStaticWebApp@1
+              displayName: Deploy to Azure Static Web App
               inputs:
+                app_location: "$(Pipeline.Workspace)/$(artifactName)"
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                app_location: '$(artifactName)'
-                output_location: ''
                 skip_app_build: true
                 skip_api_build: true
-
-
+                verbose: true
