@@ -11,7 +11,7 @@ import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard
 import Home from "./shared/Home";
 import Signup from "./features/auth/components/SignUp";
 import LoginPage from "./features/auth/pages/login/LoginPage";
-import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
+import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardpage";
 import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 import { setAuthToken, signinAdmin } from "./service/user.service";
 
