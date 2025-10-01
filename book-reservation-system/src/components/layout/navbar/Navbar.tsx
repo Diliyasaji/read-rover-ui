@@ -22,7 +22,6 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
     setSidebarOpen,
 }) => {
     const user = useSelector((state: RootState) => state.auth.user);
-    console.log(user, "useselector")
     const [anchorUser, setAnchorUser] = useState<null | HTMLElement>(null);
     const [anchorNotif, setAnchorNotif] = useState<null | HTMLElement>(null);
     const navigate = useNavigate();

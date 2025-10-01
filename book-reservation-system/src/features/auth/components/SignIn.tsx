@@ -34,7 +34,6 @@ export const SignIn = () => {
       setAuthToken(token);
      
       const response = await signinAdmin();
-      console.log("UserRsposn",response)
       if (response.success) {
         dispatch(
           setUser({

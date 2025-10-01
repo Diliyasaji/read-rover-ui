@@ -14,7 +14,7 @@ export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
-    const [role,setRole] = useState("");
+    const [role, setRole] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -48,8 +48,8 @@ export const Signup = () => {
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-            const role='User'
-            const data = await signUpAdmin({ firstName, lastName, role:role });
+            const role = 'User'
+            const data = await signUpAdmin({ firstName, lastName, role: role });
             dispatch(setUser({
                 firstName: data.user.firstName,
                 lastName: data.user.lastName,
@@ -60,7 +60,6 @@ export const Signup = () => {
             navigate("/home");
         } catch (err: any) {
             const error = err as AuthError;
-            console.log("error", err);
             if (error.code === "auth/email-already-in-use") {
                 setError("This email is already registered.");
             } else if (error.code === "auth/invalid-email") {
