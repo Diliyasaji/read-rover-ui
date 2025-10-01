@@ -10,7 +10,7 @@ variables:
   - name: appDirectory
     value: 'book-reservation-system'
   - name: distFolder
-    value: 'dist'  # Adjust if vite.config.ts specifies a different outDir
+    value: 'dist'
   - name: artifactName
     value: 'swa-dist'
 
@@ -29,25 +29,44 @@ stages:
         inputs:
           versionSpec: '18.x'
 
+      # Clear only if needed - sometimes this causes issues
       - script: |
-          echo Starting: Clearing existing node_modules and package-lock.json
-          if exist node_modules rd /s /q node_modules
-          if exist package-lock.json del /q package-lock.json
-          echo Finished: Cleared existing files
+          echo Starting: Checking for existing node_modules
+          if exist node_modules (
+            echo node_modules exists, clearing...
+            rd /s /q node_modules
+          )
+          if exist package-lock.json (
+            echo package-lock.json exists, clearing...
+            del package-lock.json
+          )
         displayName: Clear Existing Files
         workingDirectory: '$(appDirectory)'
 
       - script: |
-          echo Starting: Checking current directory
-          cd
+          echo Starting: Verify project structure
           dir
-          echo Finished: Checked current directory
-        displayName: Verify Working Directory
+          echo Checking for package.json...
+          if exist package.json (
+            echo package.json found
+          ) else (
+            echo ERROR: package.json not found!
+            exit /b 1
+          )
+        displayName: Verify Project Structure
         workingDirectory: '$(appDirectory)'
 
       - script: |
+          echo Starting: Check build script
+          npm run | findstr "build:"
+          echo Build script check completed
+        displayName: Check Build Script
+        workingDirectory: '$(appDirectory)'
+        continueOnError: true
+
+      - script: |
           echo Starting: Installing dependencies
-          npm i || exit /b 1
+          npm ci --no-audit --prefer-offline || npm install --no-audit
           echo Finished: Installed dependencies
         displayName: Install Dependencies
         workingDirectory: '$(appDirectory)'
@@ -55,46 +74,41 @@ stages:
           NPM_CONFIG_LOGLEVEL: verbose
 
       - script: |
-          echo Starting: Listing node_modules
-          dir node_modules
-          echo Finished: Listed node_modules
-        displayName: Verify Node Modules
-        workingDirectory: '$(appDirectory)'
-        continueOnError: true
-
-      - script: |
           echo Starting: Running build
-          npm run build || exit /b 1
-          echo Finished: Completed build
+          echo Current directory: %CD%
+          npm run build
+          if errorlevel 1 (
+            echo Build failed with error code !errorlevel!
+            echo Checking for build errors...
+            if exist npm-debug.log type npm-debug.log
+            exit /b 1
+          )
+          echo Build completed successfully
         displayName: Run Build
         workingDirectory: '$(appDirectory)'
-        env:
-          NPM_CONFIG_LOGLEVEL: verbose
 
       - script: |
-          echo Starting: Verifying dist contents
-          dir dist
-          echo Finished: Verified dist contents
-        displayName: Verify Dist Contents
+          echo Starting: Verify dist folder
+          if exist dist (
+            echo dist folder exists
+            dir dist
+            echo File count in dist: 
+            dir dist /b | find /c /v ""
+          ) else (
+            echo ERROR: dist folder does not exist after build!
+            echo Current directory contents:
+            dir
+            exit /b 1
+          )
+        displayName: Verify Dist Folder
         workingDirectory: '$(appDirectory)'
-        continueOnError: true
-
-      - script: |
-          echo Starting: Debugging file structure
-          dir /s
-          type npm-debug.log 2>nul
-          echo Finished: Debugged file structure
-        displayName: Debug File Structure
-        workingDirectory: '$(appDirectory)'
-        continueOnError: true
 
       - task: PublishBuildArtifacts@1
-        displayName: Publish dist
+        displayName: Publish dist artifact
         inputs:
           PathtoPublish: '$(appDirectory)/$(distFolder)'
           ArtifactName: '$(artifactName)'
           publishLocation: 'Container'
-        condition: succeededOrFailed()  # Run even if previous steps fail to capture artifacts
 
 - stage: Deploy
   dependsOn: Build
@@ -112,13 +126,18 @@ stages:
                 buildType: 'current'
                 downloadType: 'single'
                 artifactName: '$(artifactName)'
-                downloadPath: '$(Build.SourcesDirectory)'
+                downloadPath: '$(System.ArtifactsDirectory)'
+
+            - script: |
+                echo Artifact contents:
+                dir "$(System.ArtifactsDirectory)/$(artifactName)" /s
+              displayName: Verify Artifact Contents
 
             - task: AzureStaticWebApp@0
-              displayName: Deploy from artifact
+              displayName: Deploy to Azure Static Web App
               inputs:
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                app_location: '$(artifactName)/dist'
+                app_location: '$(System.ArtifactsDirectory)/$(artifactName)'
                 output_location: ''
                 skip_app_build: true
                 skip_api_build: true
