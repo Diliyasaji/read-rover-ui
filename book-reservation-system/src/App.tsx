@@ -10,36 +10,44 @@ import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Signup from "./features/auth/components/Signup";
-import LoginPage from "./features/auth/pages/login/LoginPage";
+import LoginPage from "./features/auth/pages/login/loginPage";
 import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
+import { setAuthToken, signinAdmin } from "./service/user.service";
 
 export default function App() {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
+  const [authChecked, setAuthChecked] = useState(false)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
-
       if (currentUser) {
         const token = await currentUser.getIdToken();
-
-        dispatch(
-          setUser({
-            firstName: currentUser.displayName?.split(" ")[0] || "Admin",
-            lastName: currentUser.displayName?.split(" ")[1] || "User",
-            email: currentUser.email!,
-            token,
-          })
-        );
+        setAuthToken(token); // set header for API
+        const data = await signinAdmin(); // token handled automatically
+        if (data.user) {
+          dispatch(
+            setUser({
+              firstName: data.user.firstName || "Admin",
+              lastName: data.user.lastName || "User",
+              email: data.user.email,
+              token,
+              role: data.user.role,
+            })
+          );
+        } else {
+          dispatch(clearUser());
+        }
       } else {
         dispatch(clearUser());
       }
+      setAuthChecked(true);
     });
 
     return () => unsubscribe();

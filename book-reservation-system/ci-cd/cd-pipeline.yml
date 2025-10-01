@@ -8,14 +8,14 @@ trigger:
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
   - name: appDirectory
-    value: 'book-reservation-system'
+    value: "book-reservation-system"
   - name: distFolder
-    value: 'dist'
+    value: "dist"
   - name: artifactName
-    value: 'swa-dist'
+    value: "swa-dist"
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: windows-latest
 
 stages:
   - stage: Build
@@ -25,47 +25,59 @@ stages:
           - checkout: self
 
           - task: NodeTool@0
-            displayName: Use Node.js 20.x
+            displayName: Use Node.js 18.x
             inputs:
-              versionSpec: '20.x'
+              versionSpec: "18.x"
 
           - script: |
-              rm -rf node_modules package-lock.json
-              npm i
-              npm run build
-            displayName: Install, Test, Build
-            workingDirectory: '$(appDirectory)'
+              echo Installing dependencies...
+              cd $(appDirectory)
+              npm ci
+            displayName: Install Dependencies
 
-          - task: PublishBuildArtifacts@1
-            displayName: Publish dist
-            inputs:
-              PathtoPublish: '$(appDirectory)/$(distFolder)'
-              ArtifactName: '$(artifactName)'
-              publishLocation: 'Container'
+          - script: |
+              echo Building application...
+              cd $(appDirectory)
+              npm run build
+            displayName: Build Application
+
+          - script: |
+              echo Verifying build output...
+              cd $(appDirectory)
+              if not exist dist (
+                echo ERROR: dist folder was not created!
+                exit 1
+              )
+              dir dist
+            displayName: Verify Build Output
+
+          - publish: "$(appDirectory)/$(distFolder)"
+            artifact: "$(artifactName)"
+            displayName: Publish Artifact
 
   - stage: Deploy
     dependsOn: Build
     condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    pool:
+      vmImage: ubuntu-latest
+
     jobs:
       - deployment: DeployJob
-        environment: 'production'
+        environment: "production"
         strategy:
           runOnce:
             deploy:
               steps:
-                - task: DownloadBuildArtifacts@1
-                  displayName: Download build artifact
-                  inputs:
-                    buildType: 'current'
-                    downloadType: 'single'
-                    artifactName: '$(artifactName)'
-                    downloadPath: '$(Build.SourcesDirectory)'
+                - download: current
+                  artifact: "$(artifactName)"
+                  displayName: Download Artifact
 
                 - task: AzureStaticWebApp@0
-                  displayName: Deploy from artifact
+                  displayName: Deploy to Azure Static Web Apps
                   inputs:
                     azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                    app_location: '$(artifactName)'
-                    output_location: ''
+                    workingDirectory: "$(Pipeline.Workspace)/$(artifactName)"
+                    app_location: "."
+                    output_location: ""
                     skip_app_build: true
                     skip_api_build: true
