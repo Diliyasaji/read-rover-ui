@@ -10,7 +10,7 @@ variables:
   - name: appDirectory
     value: 'book-reservation-system'
   - name: distFolder
-    value: 'dist'
+    value: 'dist'  # Adjust if vite.config.ts specifies a different outDir
   - name: artifactName
     value: 'swa-dist'
 
@@ -25,16 +25,68 @@ stages:
       - checkout: self
 
       - task: NodeTool@0
-        displayName: Use Node.js 20.x
+        displayName: Use Node.js 18.x
         inputs:
-          versionSpec: '20.x'
+          versionSpec: '18.x'
 
       - script: |
-          rm -rf node_modules package-lock.json
-          npm i
-          npm run build
-        displayName: Install, Test, Build
+          echo Starting: Clearing existing node_modules and package-lock.json
+          if exist node_modules rd /s /q node_modules
+          if exist package-lock.json del /q package-lock.json
+          echo Finished: Cleared existing files
+        displayName: Clear Existing Files
         workingDirectory: '$(appDirectory)'
+
+      - script: |
+          echo Starting: Checking current directory
+          cd
+          dir
+          echo Finished: Checked current directory
+        displayName: Verify Working Directory
+        workingDirectory: '$(appDirectory)'
+
+      - script: |
+          echo Starting: Installing dependencies
+          npm i || exit /b 1
+          echo Finished: Installed dependencies
+        displayName: Install Dependencies
+        workingDirectory: '$(appDirectory)'
+        env:
+          NPM_CONFIG_LOGLEVEL: verbose
+
+      - script: |
+          echo Starting: Listing node_modules
+          dir node_modules
+          echo Finished: Listed node_modules
+        displayName: Verify Node Modules
+        workingDirectory: '$(appDirectory)'
+        continueOnError: true
+
+      - script: |
+          echo Starting: Running build
+          npm run build || exit /b 1
+          echo Finished: Completed build
+        displayName: Run Build
+        workingDirectory: '$(appDirectory)'
+        env:
+          NPM_CONFIG_LOGLEVEL: verbose
+
+      - script: |
+          echo Starting: Verifying dist contents
+          dir dist
+          echo Finished: Verified dist contents
+        displayName: Verify Dist Contents
+        workingDirectory: '$(appDirectory)'
+        continueOnError: true
+
+      - script: |
+          echo Starting: Debugging file structure
+          dir /s
+          type npm-debug.log 2>nul
+          echo Finished: Debugged file structure
+        displayName: Debug File Structure
+        workingDirectory: '$(appDirectory)'
+        continueOnError: true
 
       - task: PublishBuildArtifacts@1
         displayName: Publish dist
@@ -42,6 +94,7 @@ stages:
           PathtoPublish: '$(appDirectory)/$(distFolder)'
           ArtifactName: '$(artifactName)'
           publishLocation: 'Container'
+        condition: succeededOrFailed()  # Run even if previous steps fail to capture artifacts
 
 - stage: Deploy
   dependsOn: Build
@@ -61,17 +114,11 @@ stages:
                 artifactName: '$(artifactName)'
                 downloadPath: '$(Build.SourcesDirectory)'
 
-            - script: |
-                dir $(Build.SourcesDirectory)\$(artifactName)
-                dir $(Build.SourcesDirectory)\$(artifactName)\dist
-              displayName: Verify downloaded artifact contents
-              continueOnError: true
-
             - task: AzureStaticWebApp@0
               displayName: Deploy from artifact
               inputs:
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                app_location: '$(artifactName)/dist'  
+                app_location: '$(artifactName)/dist'
                 output_location: ''
                 skip_app_build: true
                 skip_api_build: true
