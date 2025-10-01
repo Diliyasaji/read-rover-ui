@@ -25,8 +25,8 @@ export default function App() {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
-        setAuthToken(token); // set header for API
-        const data = await signinAdmin(); // token handled automatically
+        setAuthToken(token);
+        const data = await signinAdmin(); 
         if (data.user) {
           dispatch(
             setUser({
@@ -43,21 +43,19 @@ export default function App() {
       } else {
         dispatch(clearUser());
       }
-      setAuthChecked(true); // done checking auth
+      setAuthChecked(true);
     });
 
     return () => unsubscribe();
   }, [dispatch]);
   return (
     <Routes>
-      {/* Public */}
       <Route
         path="/"
         element={isAuthenticated ? <Navigate to="/dashboardAdmin" replace /> : <LoginPage />}
       />
       <Route path="/signup" element={<Signup />} />
 
-      {/* Conditional routes based on login */}
       <Route
         path="/dashboardAdmin"
         element={isAuthenticated ? (
