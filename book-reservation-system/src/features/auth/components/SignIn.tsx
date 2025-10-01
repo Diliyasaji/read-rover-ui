@@ -24,7 +24,7 @@ export const SignIn = () => {
 
     try {
       if (!email || !password) {
-        setError("Please enter both email and password.");
+        throw new Error("Please enter both email and password.");
       }
 
       const auth = getAuth();
@@ -32,35 +32,24 @@ export const SignIn = () => {
 
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
-
-      // Call your backend to fetch user details
-      const data = await signinAdmin();
-
-      const firstName = data.user.firstName;
-      const lastName = data.user.lastName;
-      const role = data.user.role;
-      localStorage.setItem("firstName", firstName);
-      localStorage.setItem("lastName", lastName);
-      localStorage.setItem("role", role);
-
-      console.log("role", role);
-
-
-      // Save user into redux
-      dispatch(
-        setUser({
-          firstName: data.user.firstName,
-          lastName: data.user.lastName,
-          email: data.user.email,
-          token,
-          role: data.user.role || "User", // default to user if role is missing
-        })
-      );
-
-
-      navigate("/home");
+     
+      const response = await signinAdmin();
+      console.log("UserRsposn",response)
+      if (response.success) {
+        dispatch(
+          setUser({
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            email: response.user.email,
+            token,
+            role: response.user.role,
+          })
+        );
+        navigate("/home");
+      } else {
+        setError(response.message || "Login failed.");
+      }
     } catch (err: any) {
-      console.log(err, "errorrr");
       if (err.code === "auth/invalid-credential") {
         setError("Either username or password is wrong");
       } else if (err.response?.data) {

@@ -47,24 +47,13 @@ export const Signup = () => {
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-
-            // Send additional user info to your backend
             const data = await signUpAdmin({ firstName, lastName, role: "user" });
-
-            // ✅ Store data in localStorage
-            localStorage.setItem("firstName", data.user.firstName);
-            localStorage.setItem("lastName", data.user.lastName);
-            localStorage.setItem("role", data.user.role);
-            localStorage.setItem("authToken", token); // optional, if you use it
-
-            // ✅ Store user in Redux
             dispatch(setUser({
                 firstName: data.user.firstName,
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
-                role: data.user.role || "user",
-            }));
+            }))
 
             navigate("/home");
         } catch (err: any) {
