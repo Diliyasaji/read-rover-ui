@@ -1,7 +1,4 @@
-// setupTests.ts
-
-import '@testing-library/jest-dom';  // Adds custom jest matchers like toBeInTheDocument
-
+import '@testing-library/jest-dom';
 import { TextEncoder, TextDecoder } from 'util';
 
 // Assign TextEncoder/TextDecoder to globalThis to fix "TextEncoder is not defined" in Jest environment

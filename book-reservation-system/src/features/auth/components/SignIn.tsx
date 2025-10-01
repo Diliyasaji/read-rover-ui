@@ -41,8 +41,9 @@ export const SignIn = () => {
       const role = data.user.role;
       localStorage.setItem("firstName", firstName);
       localStorage.setItem("lastName", lastName);
-      localStorage.setItem("role", role)
-      console.log("role", role)
+      localStorage.setItem("role", role);
+
+      console.log("role", role);
 
 
       // Save user into redux

@@ -35,12 +35,19 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
         }
     };
 
-    const handleLogout = () => {
-        dispatch(clearUser());
-        signOut(Auth);
-        console.log("User logged out");
-        setAnchorUser(null);
-        navigate("/signup");
+    const handleLogout = async () => {
+        try {
+            await signOut(Auth);
+            dispatch(clearUser());
+            localStorage.removeItem("firstName");
+            localStorage.removeItem("lastName");
+            localStorage.removeItem("role");
+            console.log("User logged out");
+            setAnchorUser(null);
+            navigate("/login");
+        } catch (error) {
+            console.error("Logout failed", error);
+        }
     };
 
     return (
@@ -49,7 +56,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                 <Toolbar className="navbar-toolbar" >
                     <Box className="navbar-box" display="flex" alignItems="center" >
                         {localStorage.getItem("role") === "Admin" && (
-                            <IconButton className="navbar-iconbtn" color="inherit" edge="start" onClick={toggleDrawer} >
+                            <IconButton className="navbar-iconbtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
                                 <MenuIcon />
                             </IconButton>
                         )}
@@ -59,7 +66,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
 
 
                                 <Box className="title-box" >
-                                    <Typography variant="h5" className="title" >ReadRover</Typography>
+                                    <Typography variant="h5" className="title" data-testid="title-button" >ReadRover</Typography>
                                     <Typography variant="body2" color="text.secondary" >
                                         {localStorage.getItem("role") === "Admin" ? "Admin Portal" : "Reader Portal"}
                                     </Typography>
@@ -69,7 +76,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                     </Box>
 
                     <Box display="flex" alignItems="center" gap={2}>
-                        <IconButton onClick={(e) => setAnchorNotif(e.currentTarget)} color="inherit">
+                        <IconButton onClick={(e) => setAnchorNotif(e.currentTarget)} color="inherit" data-testid="notif-button">
                             <NotificationsNoneIcon />
                         </IconButton>
                         <Menu
@@ -80,9 +87,9 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                             <MenuItem>No new notifications</MenuItem>
                         </Menu>
 
-                        <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit">
+                        <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit" data-testid="profile-button">
                             <Avatar className="avatar" >
-                                {getInitials(`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}` || "U")}
+                                {getInitials(`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}` || "N")}
                             </Avatar>
                         </IconButton>
                         <Menu
@@ -92,7 +99,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                         >
                             <MenuItem>
                                 <ListItemText
-                                    primary={`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}`}
+                                    primary={`${localStorage.getItem("firstName") || ""} ${localStorage.getItem("lastName")}` || "null"}
                                     secondary={user?.email}
                                 />
                             </MenuItem>

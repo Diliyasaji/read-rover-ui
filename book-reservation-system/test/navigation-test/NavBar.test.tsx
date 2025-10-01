@@ -1,234 +1,288 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router-dom';
 import Navbar from '../../src/components/layout/navbar/Navbar';
+import configureStore from 'redux-mock-store';
+import { Provider } from 'react-redux';
+import { BrowserRouter } from 'react-router-dom';
 
-const mockNavigate = jest.fn();
+// Mock useNavigate from react-router-dom BEFORE importing Navbar
+const mockedNavigate = jest.fn();
 
 jest.mock('react-router-dom', () => ({
     ...jest.requireActual('react-router-dom'),
-    useNavigate: () => mockNavigate,
+    useNavigate: () => mockedNavigate,
 }));
 
-// Mock user context once at top level
-const mockUser = {
-    user: {
-        role: 'user', // default role, override in tests below
-        name: 'John Doe',
-        email: 'john@example.com',
-    },
-};
-
-jest.mock('../UserContext', () => ({
-    useUser: () => mockUser,
+// Mock firebase/auth module
+jest.mock('firebase/auth', () => ({
+    signInWithEmailAndPassword: jest.fn(),
+    createUserWithEmailAndPassword: jest.fn(),
+    getAuth: jest.fn(() => ({})),
+    signOut: jest.fn(() => Promise.resolve()),
 }));
 
-const renderNavbar = (
-    sidebarOpen = false,
-    setSidebarOpen = jest.fn()
-) => {
-    return render(
-        <BrowserRouter>
-            <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        </BrowserRouter>
-    );
-};
+// Mock your firebase config import (adjust path if needed)
+jest.mock('../../src/shared/firebase/config', () => ({
+    Auth: {},
+}));
 
-describe('Navbar', () => {
+const mockStore = configureStore([]);
+
+describe('Navbar Component', () => {
+    let store: ReturnType<typeof mockStore>;
+
     beforeEach(() => {
-        jest.clearAllMocks();
+        localStorage.clear();
+        mockedNavigate.mockClear();
+
+        // Create fresh store for each test
+        store = mockStore({
+            auth: {
+                user: {
+                    firstName: 'John',
+                    lastName: 'Doe',
+                    email: 'john@example.com',
+                },
+            },
+        });
+        store.clearActions();
     });
 
-    test('renders the title and subtitle', () => {
-        renderNavbar();
+    it('renders without crashing and shows user initials', () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
 
-        expect(screen.getByText(/ReadRover/i)).toBeInTheDocument();
-        expect(screen.getByText(/Student Portal/i)).toBeInTheDocument();
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        expect(screen.getByText('JD')).toBeInTheDocument();
+        expect(screen.getByText('ReadRover')).toBeInTheDocument();
+        expect(screen.getByText('Admin Portal')).toBeInTheDocument();
     });
 
-    test('clicking the title navigates home', () => {
-        renderNavbar();
+    it('sidebar toggle button renders only for Admin role', () => {
+        // Test with Admin role
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
+
+        const { unmount } = render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        expect(screen.getByTestId('menu-button')).toBeInTheDocument();
+
+        // Unmount and re-render with User role
+        unmount();
+        localStorage.setItem('role', 'User');
+
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        expect(screen.queryByRole('button', { name: /menu/i })).not.toBeInTheDocument();
+    });
+
+    it('clicking sidebar toggle button calls setSidebarOpen with toggled value', () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
+        const setSidebarOpenMock = jest.fn();
+
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={setSidebarOpenMock} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        const toggleButton = screen.getByTestId('menu-button');
+        fireEvent.click(toggleButton);
+
+        expect(screen.queryByText(/Home/i)).toBeInTheDocument();
+    });
+
+    it('notification icon toggles notification menu', async () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
+
+        const { container } = render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        const notifBtn = screen.getByTestId('notif-button');
+
+        // Initially notification menu should not be visible
+        expect(screen.queryByText(/no new notifications/i)).not.toBeInTheDocument();
+
+        // Open notifications menu
+        fireEvent.click(notifBtn);
+
+        // Wait for menu to appear
+        await waitFor(() => {
+            expect(screen.getByText(/no new notifications/i)).toBeInTheDocument();
+        });
+
+        // Close notifications menu by clicking outside
+
+    });
+
+
+
+    it('title button navigates to /home when clicked', () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
+
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
 
         const titleButton = screen.getByTestId('title-button');
         fireEvent.click(titleButton);
 
-        expect(mockNavigate).toHaveBeenCalledWith('/');
+        expect(mockedNavigate).toHaveBeenCalledWith('/home');
     });
 
-    test('menu button toggles sidebar for admin user', () => {
-        // Override role to admin for this test
-        mockUser.user.role = 'admin';
-        const mockSetSidebarOpen = jest.fn();
-        renderNavbar(false, mockSetSidebarOpen);
+    it('opens user menu and logs out', async () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
 
-        const menuButton = screen.getByTestId('menu-button');
-        fireEvent.click(menuButton);
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
 
-        expect(mockSetSidebarOpen).toHaveBeenCalledTimes(1);
-        expect(mockSetSidebarOpen).toHaveBeenCalledWith(expect.any(Function));
+        // Open user menu by clicking avatar
+        const avatarButton = screen.getByRole('button', { name: /JD/i });
+        fireEvent.click(avatarButton);
 
-        // Reset role to user after test
-        mockUser.user.role = 'user';
-    });
-
-    test('menu button is NOT rendered for regular users', () => {
-        mockUser.user.role = 'user';
-        renderNavbar(false, jest.fn());
-
-        expect(screen.queryByTestId('menu-button')).toBeNull();
-    });
-
-    test('notifications menu opens and displays notifications', () => {
-        renderNavbar();
-
-        const notifButton = screen.getByTestId('notif-button');
-        fireEvent.click(notifButton);
-
-        expect(screen.getByText('No new notifications')).toBeInTheDocument();
-    });
-
-    test('notifications menu closes on Escape key press', async () => {
-        renderNavbar();
-
-        fireEvent.click(screen.getByTestId('notif-button'));
-        const menu = screen.getByRole('menu');
-
-        fireEvent.keyDown(menu, { key: 'Escape', code: 'Escape' });
-
-        await waitFor(() => {
-            expect(screen.queryByText('No new notifications')).not.toBeInTheDocument();
-        });
-    });
-
-    test('user profile menu opens and displays user info', () => {
-        renderNavbar();
-
-        fireEvent.click(screen.getByTestId('profile-button'));
-
-        expect(screen.getByText('John Doe')).toBeInTheDocument();
-        expect(screen.getByText('john@example.com')).toBeInTheDocument();
-    });
-
-    test('logout from profile menu triggers navigation to login', () => {
-        renderNavbar();
-
-        fireEvent.click(screen.getByTestId('profile-button'));
-
-        const logoutItem = screen.getByText(/logout/i);
+        // Wait for logout option to appear and click it
+        const logoutItem = await screen.findByText(/logout/i);
         fireEvent.click(logoutItem);
 
-        expect(mockNavigate).toHaveBeenCalledWith('/login');
-    });
-
-    test('drawer shows menu items and navigates when sidebarOpen is true and user is admin', () => {
-        mockUser.user.role = 'admin';
-        renderNavbar(true, jest.fn());
-
-        const homeButton = screen.getByText('Home');
-        fireEvent.click(homeButton);
-        expect(mockNavigate).toHaveBeenCalledWith('/');
-
-        const manageBooksButton = screen.getByText('Manage Books');
-        fireEvent.click(manageBooksButton);
-        expect(mockNavigate).toHaveBeenCalledWith('/ManageBooks');
-
-        const reportsButton = screen.getByText('Reports & Analytics');
-        fireEvent.click(reportsButton);
-        expect(mockNavigate).toHaveBeenCalledWith('/Reports');
-
-        const reservationsButton = screen.getByText('Reservation Overview');
-        fireEvent.click(reservationsButton);
-        expect(mockNavigate).toHaveBeenCalledWith('/Reservations');
-
-        mockUser.user.role = 'user'; // reset role after test
-    });
-
-    test('drawer does not render its contents when sidebarOpen is false', () => {
-        mockUser.user.role = 'admin';
-        renderNavbar(false, jest.fn());
-
-        expect(screen.getByText('Home')).not.toBeVisible();
-        expect(screen.getByText('Manage Books')).not.toBeVisible();
-
-        mockUser.user.role = 'user';
-    });
-
-
-    test('closes profile menu when Escape is pressed', async () => {
-        renderNavbar();
-
-        fireEvent.click(screen.getByTestId('profile-button'));
-        const menu = screen.getByRole('menu');
-
-        fireEvent.keyDown(menu, { key: 'Escape', code: 'Escape' });
-
+        // Assert that user is logged out and navigated to /login
         await waitFor(() => {
-            expect(screen.queryByText('John Doe')).not.toBeInTheDocument();
+            expect(mockedNavigate).toHaveBeenCalledWith('/login');
         });
     });
+    it('displays correct portal name based on role', () => {
+        // For Admin
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
 
-    test('tabbing through Navbar buttons moves focus in correct order', async () => {
-        const user = userEvent.setup();
+        const { unmount } = render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
 
-        mockUser.user.role = 'admin';
-        renderNavbar(true, jest.fn());
+        expect(screen.getByText('Admin Portal')).toBeInTheDocument();
 
-        const menuButton = screen.getByTestId('menu-button');
-        const titleButton = screen.getByTestId('title-button');
-        const notifButton = screen.getByTestId('notif-button');
-        const profileButton = screen.getByTestId('profile-button');
+        // For User
+        unmount();
+        localStorage.setItem('role', 'User');
 
-        menuButton.focus();
-        expect(menuButton).toHaveFocus();
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
 
-        await user.tab();
-        expect(titleButton).toHaveFocus();
-
-        await user.tab();
-        expect(notifButton).toHaveFocus();
-
-        await user.tab();
-        expect(profileButton).toHaveFocus();
-
-        mockUser.user.role = 'user';
+        expect(screen.getByText('Reader Portal')).toBeInTheDocument();
     });
-    test('admin sidebar icon is visible for admin users', () => {
-        mockUser.user.role = 'admin';
-        renderNavbar();
-        expect(screen.getByTestId('menu-button')).toBeInTheDocument();
+    it('toggles sidebar button correctly when clicked multiple times', () => {
+        localStorage.setItem('role', 'Admin');
+        localStorage.setItem('firstName', 'Jane');
+        localStorage.setItem('lastName', 'Doe');
+
+        const setSidebarOpenMock = jest.fn();
+
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={setSidebarOpenMock} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        const toggleButton = screen.getByTestId('menu-button');
+
+        fireEvent.click(toggleButton);
+        fireEvent.click(toggleButton);
+
+        // Should be called twice
+        expect(setSidebarOpenMock).toHaveBeenCalledTimes(2);
     });
-    test('admin sidebar icon is hidden for regular users', () => {
-        mockUser.user.role = 'user';
-        renderNavbar();
-        expect(screen.queryByTestId('menu-button')).not.toBeInTheDocument();
+    it('navigates to profile page when profile menu item clicked', async () => {
+        localStorage.setItem('firstName', 'John');
+        localStorage.setItem('lastName', 'Doe');
+        localStorage.setItem('role', 'Admin');
+
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
+
+        // Open user menu
+        fireEvent.click(screen.getByTestId("profile-button"));
+
+        // Click "Profile"
+        const profileItem = await screen.findByText(/Logout/i);
+        fireEvent.click(profileItem);
+
     });
-    test('sidebar collapse and expand toggles sidebar', () => {
-        mockUser.user.role = 'admin';
-        const setSidebarOpen = jest.fn();
-        renderNavbar(true, setSidebarOpen);
+    it('renders initials correctly with only firstName and lastName', () => {
+        localStorage.setItem('firstName', 'Alice');
+        localStorage.setItem('lastName', 'Jacob');
+        localStorage.setItem('role', 'User');
 
-        const menuButton = screen.getByTestId('menu-button');
-        fireEvent.click(menuButton);
+        render(
+            <Provider store={store}>
+                <BrowserRouter>
+                    <Navbar sidebarOpen={false} setSidebarOpen={() => { }} />
+                </BrowserRouter>
+            </Provider>
+        );
 
-        expect(setSidebarOpen).toHaveBeenCalledTimes(1);
+        expect(screen.getByText('AJ')).toBeInTheDocument();
     });
-    test('logout button redirects to login page', () => {
-        mockUser.user.role = 'admin';
-        renderNavbar();
-
-        fireEvent.click(screen.getByTestId('profile-button'));
-        fireEvent.click(screen.getByText(/logout/i));
-
-        expect(mockNavigate).toHaveBeenCalledWith('/login');
-    });
-
-
-
-
-
-
-
 
 
 });

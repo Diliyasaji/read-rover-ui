@@ -39,7 +39,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
             open={open}
             data-testid="sidebar"
         >
-            <Box className="sidebar-box" >
+            <Box className="sidebar" >
                 <List>
                     <ListItemButton onClick={() => navigate("/home")}>
                         <DashboardIcon  className="home" />

@@ -1,6 +1,11 @@
 module.exports = {
-  preset: "ts-jest",
-  testEnvironment: "jest-environment-jsdom",
-  setupFilesAfterEnv: ['<rootDir>/src/shared/Navigation/test/setupTests.ts'],
-
+  preset: 'ts-jest',
+  testEnvironment: 'jsdom',
+  setupFilesAfterEnv: ['<rootDir>/test/setupTests.ts'],
+  moduleNameMapper: {
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+  },
+  transformIgnorePatterns: [
+    "/node_modules/(?!firebase|@firebase)/"
+  ],
 };

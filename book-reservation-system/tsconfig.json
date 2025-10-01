@@ -10,10 +10,9 @@
     "strict": true,
     "skipLibCheck": true,
     "types": ["jest", "node"],
-    "skipLibCheck": true,
-    "types": ["jest", "node"],
+
   },
-  "include": ["src","test", "setupTests.ts", "test/navigation-test"],
+  "include": ["src","test"],
   "exclude": ["node_modules"]
 }
     
