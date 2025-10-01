@@ -14,11 +14,11 @@ export const setAuthToken = (token: string) => {
 };
 
 export const signUpAdmin = async (firstName: string, lastName: string) => {
-  const response = await API.post("/user/signup", { firstName, lastName });
+  const response = await API.post("/users/signup", { firstName, lastName });
   return response.data;
 };
 
 export const signinAdmin = async () => {
-  const response = await API.post("/user/signin");
+  const response = await API.post("/users/signin");
   return response.data;
 };
