@@ -58,6 +58,9 @@ stages:
 - stage: Deploy
   dependsOn: Build
   condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+  pool:
+   vmImage: ubuntu-latest
+   
   jobs:
   - deployment: DeployJob
     environment: 'production'
