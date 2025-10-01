@@ -7,7 +7,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { setAuthToken,signUpAdmin } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../types/authTypes";
-import { setUser } from "../redux/slice/authSlice";
+import { setUser } from "../redux/slice/AuthSlice";
 export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");

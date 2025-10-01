@@ -12,7 +12,7 @@ import Home from "./shared/Home";
 import Signup from "./features/auth/components/SignUp";
 import LoginPage from "./features/auth/pages/login/LoginPage";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
-import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
+import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 
 export default function App() {
   const dispatch = useDispatch();

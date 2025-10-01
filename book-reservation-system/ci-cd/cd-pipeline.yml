@@ -1,6 +1,5 @@
 name: Azure Static Web Apps CI
 
-
 trigger:
   branches:
     include:
@@ -62,13 +61,17 @@ stages:
                 artifactName: '$(artifactName)'
                 downloadPath: '$(Build.SourcesDirectory)'
 
+            - script: |
+                dir $(Build.SourcesDirectory)\$(artifactName)
+                dir $(Build.SourcesDirectory)\$(artifactName)\dist
+              displayName: Verify downloaded artifact contents
+              continueOnError: true
+
             - task: AzureStaticWebApp@0
               displayName: Deploy from artifact
               inputs:
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                app_location: '$(artifactName)'
-                output_location: '$(appDirectory)/dist'
+                app_location: '$(artifactName)/dist'  
+                output_location: ''
                 skip_app_build: true
                 skip_api_build: true
-
-
