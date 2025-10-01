@@ -10,7 +10,7 @@ variables:
   - name: appDirectory
     value: 'book-reservation-system'
   - name: distFolder
-    value: 'dist'
+    value: 'dist'  # Adjust if vite.config.ts specifies a different outDir
   - name: artifactName
     value: 'swa-dist'
 
@@ -32,8 +32,8 @@ stages:
       - script: |
           if exist node_modules rd /s /q node_modules
           if exist package-lock.json del /q package-lock.json
-          npm i
-          npm run build
+          npm i || exit /b 1
+          npm run build || exit /b 1
         displayName: Install, Test, Build
         workingDirectory: '$(appDirectory)'
 
