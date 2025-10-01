@@ -19,12 +19,12 @@ import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
 import { setAuthToken, signinAdmin } from "./service/user.service";
 
 export default function App() {
-   const dispatch = useDispatch();
+  const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
-  const [authChecked,setAuthChecked]=useState(false)
- 
+  const [authChecked, setAuthChecked] = useState(false)
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
@@ -38,7 +38,7 @@ export default function App() {
               lastName: data.user.lastName || "User",
               email: data.user.email,
               token,
-              role: "Admin",
+              role: data.user.role,
             })
           );
         } else {
@@ -47,9 +47,9 @@ export default function App() {
       } else {
         dispatch(clearUser());
       }
-      setAuthChecked(true); 
+      setAuthChecked(true);
     });
- 
+
     return () => unsubscribe();
   }, [dispatch]);
 
