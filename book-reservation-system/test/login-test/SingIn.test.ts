@@ -1,4 +1,4 @@
-import { loginUser } from "../src/shared/firebase/firebaseAuth";
+import { loginUser } from "../../src/shared/firebase/firebaseAuth";
 import { signInWithEmailAndPassword } from "firebase/auth";
 
 jest.mock("firebase/auth");

@@ -1,18 +1,20 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../pages/login/login.css";
+import "../../auth/pages/login/login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken,signUpAdmin } from "../../../service/user.service";
+import { setAuthToken, signUpAdmin } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
+import { AuthError } from "../../../features/auth/types/authTypes";
+import { setUser } from "../redux/slice/AuthSlice";
+import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
-import { AuthError } from "../types/authTypes";
-import { setUser } from "../redux/slice/authSlice";
 export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [role, setRole] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -46,7 +48,8 @@ export const Signup = () => {
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-            const data = await signUpAdmin({firstName, lastName,role:"user"});
+            const role = 'User'
+            const data = await signUpAdmin({ firstName, lastName, role: role });
             dispatch(setUser({
                 firstName: data.user.firstName,
                 lastName: data.user.lastName,
@@ -55,10 +58,9 @@ export const Signup = () => {
                 role:data.user.role,
             }))
 
-            navigate("/dashboardAdmin");
+            navigate("/home");
         } catch (err: any) {
-            const error=err as AuthError
-            console.log("eroror", err)
+            const error = err as AuthError;
             if (error.code === "auth/email-already-in-use") {
                 setError("This email is already registered.");
             } else if (error.code === "auth/invalid-email") {
@@ -75,46 +77,54 @@ export const Signup = () => {
         }
     };
     return (
-        <Box className="loginPage">
-            <Typography className="loginTitle" variant="h3">
-                ReadRover
-            </Typography>
-            <Box className="loginContainer">
-                <Typography variant="h5" className="formTitle">
-                    Sign Up
-                </Typography>
-                <form className="loginForm" onSubmit={handleSignUp}>
-                    <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
-                    />
-                    <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
-                    />
-                    <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
-                    />
-                    <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
-                    />
+        <Box display={"flex"} flexDirection={"row"}>
+            <Box className="loginPage">
+                <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
+                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
+                    <Typography className="loginTitle" variant="h3">
+                        ReadRover
+                    </Typography>
+                </Box>
+                <Box className="loginContainer">
+                    <Typography variant="h5" className="formTitle">
+                        Sign Up
+                    </Typography>
+                    <form className="loginForm" onSubmit={handleSignUp}>
+                        <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
+                        />
+                        <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
+                        />
+                        <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
+                        />
+                        <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
+                        />
 
-                    {error && (
-                        <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
-                            {error}
-                        </Typography>
-                    )}
+                        {error && (
+                            <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
+                                {error}
+                            </Typography>
+                        )}
 
-                    <Button className="signupSubmitButton" variant="contained" color="primary" type="submit" disabled={loading}
-                    >
-                        {loading ? "Signing up..." : "Submit"}
-                    </Button>
-                    <Box display={'flex'} flexDirection={'row'} gap={3}>
-                        <Typography color="grey">
-                            Already have an account?
-                        </Typography>
-                        <Typography className="loginButton" onClick={() => navigate("/")}
+                        <Button sx={{ mt: 2, bgcolor: '#319795' }} variant="contained" color="primary" type="submit" disabled={loading}
                         >
-                            Login
-                        </Typography>
-                    </Box>
-                </form>
-            </Box>
-        </Box>
+                            {loading ? "Signing up..." : "Submit"}
+                        </Button>
+                        <Box display={'flex'} flexDirection={'row'} gap={1} marginTop={2}>
+                            <Typography color="grey">
+                                Already have an account?
+                            </Typography>
+                            <Typography className="loginButton" onClick={() => navigate("/login")}
+                            >
+                                Login
+                            </Typography>
+                        </Box>
+                    </form>
+                </Box>
+            </Box >
+            <Box className="imageContainer" ></Box>
+
+        </Box >
+
     );
 };
 

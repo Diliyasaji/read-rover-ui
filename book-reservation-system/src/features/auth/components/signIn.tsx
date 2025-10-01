@@ -1,10 +1,13 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../pages/login/login.css"
+import "../../auth/pages/login/login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { setAuthToken, signinAdmin } from "../../admin/services/adminService";
 import { useDispatch } from "react-redux";
-import { AuthError } from "../types/authTypes";
+import { setUser } from "../../admin/redux/slice/authSlice";
+import AutoStoriesIcon from "@mui/icons-material/AutoStories";
+
 export const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -18,23 +21,40 @@ export const SignIn = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
+
     try {
       if (!email || !password) {
         throw new Error("Please enter both email and password.");
       }
 
       const auth = getAuth();
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-      navigate("/dashboardAdmin");
-    } catch (err: any) {
-      const error=err as AuthError
-      if (error.code === "auth/invalid-credential") {
-        setError("Either username or password is wrong");
-      } else if (error.response?.data) {
-        setError(error.response.data);
+      const token = await userCredential.user.getIdToken();
+      setAuthToken(token);
+     
+      const response = await signinAdmin();
+      if (response.success) {
+        dispatch(
+          setUser({
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            email: response.user.email,
+            token,
+            role: response.user.role,
+          })
+        );
+        navigate("/home");
       } else {
-        setError(error.message || "Login failed. Please try again.");
+        setError(response.message || "Login failed.");
+      }
+    } catch (err: any) {
+      if (err.code === "auth/invalid-credential") {
+        setError("Either username or password is wrong");
+      } else if (err.response?.data) {
+        setError(err.response.data);
+      } else {
+        setError(err.message || "Login failed. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -42,40 +62,77 @@ export const SignIn = () => {
   };
 
   return (
-    <Box className="loginContainer">
-      <Typography variant="h5" className="formTitle">Login</Typography>
+    <Box className="loginPage">
+      <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
+        <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
+        <Typography className="loginTitle" variant="h3">
+          ReadRover
+        </Typography>
+      </Box>
 
-      <form className="loginForm" onSubmit={handleLogin}>
-        <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} error={!!error && error.toLowerCase().includes("email")} helperText={error.toLowerCase().includes("email") ? error : ""}
-        />
-        <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
-          error={!!error && error.toLowerCase().includes("password")}
-          helperText={error.toLowerCase().includes("password") ? error : ""}
-        />
+      <Box className="loginContainer">
+        <Typography variant="h5" className="formTitle">Login</Typography>
 
-        {error && !error.toLowerCase().includes("email") && !error.toLowerCase().includes("password") && (
-          <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
-            {error}
-          </Typography>
-        )}
+        <form className="loginForm" onSubmit={handleLogin}>
+          <TextField
+            label="Email"
+            type="email"
+            variant="outlined"
+            size="small"
+            fullWidth
+            margin="normal"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={!!error && error.toLowerCase().includes("email")}
+            helperText={error.toLowerCase().includes("email") ? error : ""}
+          />
+          <TextField
+            label="Password"
+            type="password"
+            variant="outlined"
+            size="small"
+            fullWidth
+            margin="normal"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={!!error && error.toLowerCase().includes("password")}
+            helperText={error.toLowerCase().includes("password") ? error : ""}
+          />
 
-        <Button variant="contained" color="primary" type="submit" className="signupSubmitButton" disabled={loading} sx={{ mt: 2 }}
-        >
-          {loading ? "Loading..." : "Submit"}
-        </Button>
+          {error &&
+            !error.toLowerCase().includes("email") &&
+            !error.toLowerCase().includes("password") && (
+              <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
+                {error}
+              </Typography>
+            )}
 
-        <Box display={'flex'} flexDirection={'row'} gap={3}>
-          <Typography color="grey">
-            Dont have an account?
-          </Typography>
-          <Typography className="loginButton" onClick={() => navigate("/signup")}
+          <Button
+            variant="contained"
+            type="submit"
+            className="loginButton"
+            disabled={loading}
+            sx={{ mt: 2, bgcolor: '#319795' }}
           >
-            Create an account
-          </Typography>
-        </Box>
-      </form>
+            {loading ? "Loading..." : "Submit"}
+          </Button>
+
+          <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
+            <Typography>Dont Have an Account?</Typography>
+
+            <Typography
+              className="loginButton"
+              onClick={() => navigate("/signup")}
+            >
+              Sign Up
+            </Typography>
+          </Box>
+        </form>
+      </Box>
+
     </Box>
-  )
+
+  );
 };
 
 export default SignIn;

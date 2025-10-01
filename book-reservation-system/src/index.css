@@ -1,10 +1,8 @@
-html, body, #root {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
+
+.mainContainer {
+  margin: 0px !important;
 }
 
-body {
-  overflow: hidden; 
+:root body{
+  margin: 0px !important;
 }

@@ -2,9 +2,12 @@ import { Auth } from "./config";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 
 export const SignUpUser = async (email: string, password: string) => {
-  if (email == null || password == null) {
+  // Check null/undefined and type
+  if (email == null || password == null || typeof email !== "string" || typeof password !== "string") {
     throw new Error("Invalid input");
   }
+
+  // Now safe to call trim
   if (!email.trim() || !password.trim()) {
     throw new Error("Missing credentials");
   }
@@ -18,6 +21,7 @@ export const SignUpUser = async (email: string, password: string) => {
     throw new Error(error?.message || "Unknown Error");
   }
 };
+
 
 export const loginUser = async (email: string, password: string) => {
   if (email == null || password == null) {
