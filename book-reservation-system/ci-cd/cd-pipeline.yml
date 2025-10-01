@@ -30,43 +30,30 @@ stages:
           versionSpec: '18.x'
 
       - script: |
-          echo Starting: Installing dependencies
+          echo Installing dependencies...
           cd $(appDirectory)
-          npm ci --no-audit || npm install --no-audit
-          echo Finished: Installed dependencies
+          npm ci
         displayName: Install Dependencies
-        env:
-          NPM_CONFIG_LOGLEVEL: verbose
 
       - script: |
-          echo Starting: Running build
+          echo Building application...
           cd $(appDirectory)
           npm run build
-          if %ERRORLEVEL% NEQ 0 (
-            echo Build failed with error code %ERRORLEVEL%
-            exit /b 1
-          )
-          echo Finished: Completed build
-        displayName: Run Build
+        displayName: Build Application
 
       - script: |
-          echo Starting: Verify dist folder
+          echo Verifying build output...
           cd $(appDirectory)
-          if exist dist (
-            echo dist folder exists
-            dir dist
-          ) else (
-            echo ERROR: dist folder does not exist!
-            exit /b 1
+          if not exist dist (
+            echo ERROR: dist folder was not created!
+            exit 1
           )
-        displayName: Verify Dist Folder
+          dir dist
+        displayName: Verify Build Output
 
-      - task: PublishBuildArtifacts@1
-        displayName: Publish dist artifact
-        inputs:
-          PathtoPublish: '$(appDirectory)/$(distFolder)'
-          ArtifactName: '$(artifactName)'
-          publishLocation: 'Container'
+      - publish: '$(appDirectory)/dist'
+        artifact: '$(artifactName)'
+        displayName: Publish Artifact
 
 - stage: Deploy
   dependsOn: Build
@@ -79,19 +66,14 @@ stages:
         deploy:
           steps:
             - download: current
-              artifact: $(artifactName)
-              displayName: Download Build Artifact
+              artifact: '$(artifactName)'
+              displayName: Download Artifact
 
-            - script: |
-                echo Verifying artifact contents...
-                dir "$(Pipeline.Workspace)/$(artifactName)" /s
-              displayName: Verify Artifact Contents
-
-            - task: AzureStaticWebApp@1
-              displayName: Deploy to Azure Static Web App
+            # Try version 0 (the original version)
+            - task: AzureStaticWebApp@0
+              displayName: Deploy to Azure Static Web Apps
               inputs:
-                app_location: "$(Pipeline.Workspace)/$(artifactName)"
+                app_location: '$(Pipeline.Workspace)/$(artifactName)'
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
                 skip_app_build: true
                 skip_api_build: true
-                verbose: true
