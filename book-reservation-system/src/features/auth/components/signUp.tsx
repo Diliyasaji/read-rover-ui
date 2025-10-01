@@ -52,6 +52,7 @@ export const Signup = () => {
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
+                role:data.user.role,
             }))
 
             navigate("/dashboardAdmin");

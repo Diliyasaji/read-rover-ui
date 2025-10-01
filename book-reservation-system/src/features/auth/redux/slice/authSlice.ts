@@ -5,6 +5,7 @@ interface User {
   lastName: string;
   email: string;
   token?: string;
+  role:string;
 }
 
 interface AuthState {
