@@ -51,7 +51,7 @@ stages:
           dir dist
         displayName: Verify Build Output
 
-      - publish: '$(appDirectory)/dist'
+      - publish: '$(appDirectory)/$(distFolder)'
         artifact: '$(artifactName)'
         displayName: Publish Artifact
 
@@ -69,11 +69,12 @@ stages:
               artifact: '$(artifactName)'
               displayName: Download Artifact
 
-            # Try version 0 (the original version)
             - task: AzureStaticWebApp@0
               displayName: Deploy to Azure Static Web Apps
               inputs:
-                app_location: '$(Pipeline.Workspace)/$(artifactName)'
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
+                workingDirectory: '$(Pipeline.Workspace)/$(artifactName)'  # downloaded artifact folder
+                app_location: '.'                                         # deploy its contents
+                output_location: ''
                 skip_app_build: true
                 skip_api_build: true
