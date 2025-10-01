@@ -1,5 +1,6 @@
 name: Azure Static Web Apps CI
 
+
 trigger:
   branches:
     include:
@@ -15,7 +16,7 @@ variables:
     value: 'swa-dist'
 
 pool:
-  vmImage: windows-latest
+  vmImage: ubuntu-latest
 
 stages:
 - stage: Build
@@ -25,86 +26,19 @@ stages:
       - checkout: self
 
       - task: NodeTool@0
-        displayName: Use Node.js 18.x
+        displayName: Use Node.js 20.x
         inputs:
-          versionSpec: '18.x'
-
-      # Clear only if needed - sometimes this causes issues
-      - script: |
-          echo Starting: Checking for existing node_modules
-          if exist node_modules (
-            echo node_modules exists, clearing...
-            rd /s /q node_modules
-          )
-          if exist package-lock.json (
-            echo package-lock.json exists, clearing...
-            del package-lock.json
-          )
-        displayName: Clear Existing Files
-        workingDirectory: '$(appDirectory)'
+          versionSpec: '20.x'
 
       - script: |
-          echo Starting: Verify project structure
-          dir
-          echo Checking for package.json...
-          if exist package.json (
-            echo package.json found
-          ) else (
-            echo ERROR: package.json not found!
-            exit /b 1
-          )
-        displayName: Verify Project Structure
-        workingDirectory: '$(appDirectory)'
-
-      - script: |
-          echo Starting: Check build script
-          npm run | findstr "build:"
-          echo Build script check completed
-        displayName: Check Build Script
-        workingDirectory: '$(appDirectory)'
-        continueOnError: true
-
-      - script: |
-          echo Starting: Installing dependencies
-          npm ci --no-audit --prefer-offline || npm install --no-audit
-          echo Finished: Installed dependencies
-        displayName: Install Dependencies
-        workingDirectory: '$(appDirectory)'
-        env:
-          NPM_CONFIG_LOGLEVEL: verbose
-
-      - script: |
-          echo Starting: Running build
-          echo Current directory: %CD%
+          npm ci
           npm run build
-          if errorlevel 1 (
-            echo Build failed with error code !errorlevel!
-            echo Checking for build errors...
-            if exist npm-debug.log type npm-debug.log
-            exit /b 1
-          )
-          echo Build completed successfully
-        displayName: Run Build
-        workingDirectory: '$(appDirectory)'
-
-      - script: |
-          echo Starting: Verify dist folder
-          if exist dist (
-            echo dist folder exists
-            dir dist
-            echo File count in dist: 
-            dir dist /b | find /c /v ""
-          ) else (
-            echo ERROR: dist folder does not exist after build!
-            echo Current directory contents:
-            dir
-            exit /b 1
-          )
-        displayName: Verify Dist Folder
+          npm run test
+        displayName: Install, Test, Build
         workingDirectory: '$(appDirectory)'
 
       - task: PublishBuildArtifacts@1
-        displayName: Publish dist artifact
+        displayName: Publish dist
         inputs:
           PathtoPublish: '$(appDirectory)/$(distFolder)'
           ArtifactName: '$(artifactName)'
@@ -126,18 +60,15 @@ stages:
                 buildType: 'current'
                 downloadType: 'single'
                 artifactName: '$(artifactName)'
-                downloadPath: '$(System.ArtifactsDirectory)'
-
-            - script: |
-                echo Artifact contents:
-                dir "$(System.ArtifactsDirectory)/$(artifactName)" /s
-              displayName: Verify Artifact Contents
+                downloadPath: '$(Build.SourcesDirectory)'
 
             - task: AzureStaticWebApp@0
-              displayName: Deploy to Azure Static Web App
+              displayName: Deploy from artifact
               inputs:
                 azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_THANKFUL_SMOKE_0AF398800)
-                app_location: '$(System.ArtifactsDirectory)/$(artifactName)'
+                app_location: '$(artifactName)'
                 output_location: ''
                 skip_app_build: true
                 skip_api_build: true
+
+

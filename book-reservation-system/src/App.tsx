@@ -9,37 +9,45 @@ import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./shared/Home";
-import Signup from "./features/auth/components/SignUp";
+import Signup from "./features/auth/components/signUp";
 import LoginPage from "./features/auth/pages/login/LoginPage";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
+import { setAuthToken, signinAdmin } from "./service/user.service";
 
 export default function App() {
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
-
+  const [authChecked,setAuthChecked]=useState(false)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
-        dispatch(
-          setUser({
-            firstName: currentUser.displayName?.split(" ")[0] || "Admin",
-            lastName: currentUser.displayName?.split(" ")[1] || "User",
-            email: currentUser.email!,
-            token,
-          })
-        );
+        setAuthToken(token); // set header for API
+        const data = await signinAdmin(); // token handled automatically
+        if (data.user) {
+          dispatch(
+            setUser({
+              firstName: data.user.firstName || "Admin",
+              lastName: data.user.lastName || "User",
+              email: data.user.email,
+              token,
+              role: "Admin",
+            })
+          );
+        } else {
+          dispatch(clearUser());
+        }
       } else {
         dispatch(clearUser());
       }
+      setAuthChecked(true); // done checking auth
     });
 
     return () => unsubscribe();
   }, [dispatch]);
-
   return (
     <Routes>
       {/* Public */}

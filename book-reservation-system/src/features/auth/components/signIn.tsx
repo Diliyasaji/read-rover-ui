@@ -33,7 +33,6 @@ export const SignIn = () => {
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
 
-      // call backend
       const response = await signinAdmin();
       if (response.success) {
         dispatch(
@@ -41,7 +40,8 @@ export const SignIn = () => {
             firstName: response.user.firstName,
             lastName: response.user.lastName,
             email: response.user.email,
-            token, // optional
+            token,
+            role:response.user.role,
           })
         );
         navigate("/dashboardAdmin");

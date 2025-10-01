@@ -28,7 +28,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
     name.split(' ').map(n => n[0]).join('').toUpperCase();
 
   const toggleDrawer = () => {
-    if (user?.role === "admin") {
+    if (user?.role === "Admin") {
       setSidebarOpen(prev => !prev);
     }
   };
@@ -55,7 +55,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
       >
         <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
           <Box display="flex" alignItems="center" sx={{ gap: 1 }}>
-            {user?.role === "admin" && (
+            {user?.role === "Admin" && (
               <IconButton color="inherit" edge="start" onClick={toggleDrawer} sx={{ mr: 2 }}>
                 <MenuIcon />
               </IconButton>
@@ -111,7 +111,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
         </Toolbar>
       </AppBar>
 
-      {user?.role === "admin" && <AdminSidebar open={sidebarOpen} />}
+      {user?.role === "Admin" && <AdminSidebar open={sidebarOpen} />}
     </>
   );
 };
