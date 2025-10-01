@@ -24,6 +24,7 @@ describe("loginUser edge cases", () => {
     await expect(loginUser("wrong@example.com", "badpass")).rejects.toThrow("Invalid credentials");
   });
 
+
   it("should throw if email or password is empty", async () => {
     await expect(loginUser("", "")).rejects.toThrow("Missing credentials");
   });
