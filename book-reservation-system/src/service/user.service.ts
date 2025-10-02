@@ -1,7 +1,6 @@
 import { axiosInstance } from "./interceptor/Interceptor";
 
-const API_BASE_URL = "https://localhost:44370/api/users"
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const API = axiosInstance.create({
   baseURL: API_BASE_URL,
