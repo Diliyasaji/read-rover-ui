@@ -14,8 +14,9 @@
     align-items: center;
     gap: 1;
 }
-.navbar-iconbtn{
+.navbar-menubtn{
     margin-right: 10px!important;
+    
 }
 .title-button{
     text-transform: none;
