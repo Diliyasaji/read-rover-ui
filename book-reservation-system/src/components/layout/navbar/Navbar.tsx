@@ -75,8 +75,10 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                             anchorEl={anchorNotif}
                             open={Boolean(anchorNotif)}
                             onClose={() => setAnchorNotif(null)}
+                            className="notification-menu"
+
                         >
-                            <MenuItem>No new notifications</MenuItem>
+                            <MenuItem >No new notifications</MenuItem>
                         </Menu>
 
                         <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit" data-testid="profile-button">

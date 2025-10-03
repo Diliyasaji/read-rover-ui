@@ -118,11 +118,12 @@ export const SignIn = () => {
           </Button>
 
           <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
-            <Typography>Dont Have an Account?</Typography>
+            <Typography>Don't have an account?</Typography>
 
             <Typography
               className="loginButton"
               onClick={() => navigate("/signup")}
+              
             >
               Sign Up
             </Typography>
