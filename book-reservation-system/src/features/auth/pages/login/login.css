@@ -1,22 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+:root {
+  --primary-bg-color: #17262E;
+  --primary-orange-color: #f54a05;
+  --primary-Dblue-color: #0f4259;
+  --bg-colour-white: #ffebdb;
+}
 .loginPage {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   height: 100%;
-  width: 65%;
+  width: 100%;
   height: 100vh;
   overflow: hidden;
-  background: #f0e7db;
+  /* background: var(--primary-bg-color); */
+  background: url('mainbg.png');
   background-size: cover;
 }
  
 .loginTitle {
   padding-bottom: 22px;
-  color: #000;
+  color: #fff;
   font-family: "Poppins", sans-serif !important;
-  font-weight: 700 !important;
+  font-weight: 500 !important;
   font-style: normal;
   text-align: center;
   font-weight: bolder;
@@ -26,11 +33,10 @@
 .loginContainer {
   width: 40vw;
   max-width: 400px;
-  /* background: #eef5f5; */
-  background: #f5f0e8;
+  background: var(--bg-colour-white);
   border-radius: 5px;
   padding: 30px;
-box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -49,7 +55,7 @@ box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1p
 .loginButton {
   font-weight: bold;
   size: 13px;
-  color: #319795;
+  color: var(--primary-orange-color);
 }
 
 .loginButton:hover {
@@ -59,7 +65,7 @@ box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1p
 .imageContainer{
   width: 35%;
   height: 100vh;
-  background-image: url('https://images.unsplash.com/photo-1588580000645-4562a6d2c839?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+  background-image: url('https://i.pinimg.com/736x/7d/dd/4a/7ddd4ad144ee9f249314082935c504b5.jpg');
   background-size: cover;       /* Make it cover the entire background */
   background-position: center;  /* Center the image */
   background-repeat: no-repeat; /* Prevent repeating */

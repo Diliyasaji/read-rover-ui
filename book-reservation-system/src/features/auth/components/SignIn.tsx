@@ -64,7 +64,7 @@ export const SignIn = () => {
   return (
     <Box className="loginPage">
       <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-        <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
+        <AutoStoriesIcon sx={{ fontSize: 60, mr: 1, color: "#fff" }} />
         <Typography className="loginTitle" variant="h3">
           ReadRover
         </Typography>
@@ -112,7 +112,7 @@ export const SignIn = () => {
             type="submit"
             className="loginButton"
             disabled={loading}
-            sx={{ mt: 2, bgcolor: '#319795' }}
+            sx={{ mt: 2 }}
           >
             {loading ? "Loading..." : "Submit"}
           </Button>

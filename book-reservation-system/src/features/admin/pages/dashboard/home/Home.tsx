@@ -1,23 +1,26 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
+import { getSidebarWidth } from "../../../../../components/layout/sidebar-admin/SidebarAdmin"; 
 import '../home/home.css';
 
 interface HomeProps {
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  drawerWidth: number;
 }
 
-const NAVBAR_HEIGHT = 64;
-
-const Home: React.FC<HomeProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen }) => {
+const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
   return (
     <>
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Box
         component="main"
-        className={`home-main ${sidebarOpen ? 'home-main-open' : ''}`}
+        className="home-main"
+        sx={{
+          transition: "margin-left 0.3s",
+          marginLeft: `${getSidebarWidth(sidebarOpen)}px`, 
+          padding: 2,
+        }}
       >
         <Paper className="home-paper">
           <h1 className="home-heading">Welcome to ReadRover!</h1>

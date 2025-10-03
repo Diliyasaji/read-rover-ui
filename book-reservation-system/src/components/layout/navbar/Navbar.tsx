@@ -60,7 +60,7 @@ const Navbar = ({
 
                                 <Box className="title-box" >
                                     <Typography variant="h5" className="title" data-testid="title-button" >ReadRover</Typography>
-                                    <Typography variant="body2" color="text.secondary" >
+                                    <Typography variant="body2" color="text.light" sx={{ mt: -0.5 }} >
                                         {user?.role === "Admin" ? "Admin Portal" : "Reader Portal"}
                                     </Typography>
                                 </Box>
@@ -70,19 +70,19 @@ const Navbar = ({
 
                     <Box display="flex" alignItems="center" gap={2}>
                         <IconButton onClick={(e) => setAnchorNotif(e.currentTarget)} color="inherit" data-testid="notif-button">
-                            <NotificationsNoneIcon />
+                            <NotificationsNoneIcon sx={{ fontSize: 38 }} />
                         </IconButton>
                         <Menu
                             anchorEl={anchorNotif}
                             open={Boolean(anchorNotif)}
                             onClose={() => setAnchorNotif(null)}
                             className="notification-menu"
-
+                            sx={{ color: "#ffebdb" }}
                         >
-                            <MenuItem >No new notifications</MenuItem>
+                            <MenuItem sx={{ color: "#ffebdb" }} >No new notifications</MenuItem>
                         </Menu>
 
-                        <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit" data-testid="profile-button">
+                        <IconButton  onClick={(e) => setAnchorUser(e.currentTarget)} data-testid="profile-button">
                             <Avatar className="avatar" >
                                 {getInitials(`${user?.firstName || ""} ${user?.lastName || ""}` || "U")}
                             </Avatar>
@@ -96,18 +96,26 @@ const Navbar = ({
                                 <ListItemText
                                     primary={`${user?.firstName || ""} ${user?.lastName || ""}`}
                                     secondary={user?.email}
+                                    slotProps={{
+                                        primary: {
+                                            sx: { color: "#ffebdb" },
+                                        },
+                                        secondary: {
+                                            sx: { color: "#ffebdb" },
+                                        },
+                                    }}
                                 />
                             </MenuItem>
+
                             <Divider />
-                            <MenuItem onClick={handleLogout}>
-                                <LogoutIcon className="logout" fontSize="small" />
+                            <MenuItem onClick={handleLogout}  sx={{ color: "#ffebdb" }  }>
+                                <LogoutIcon  className="logout" fontSize="small" />
                                 Logout
                             </MenuItem>
                         </Menu>
                     </Box>
                 </Toolbar>
             </AppBar>
-
             {user?.role === "Admin" && (
                 <AdminSidebar open={sidebarOpen} setSidebarOpen={setSidebarOpen} />
             )}

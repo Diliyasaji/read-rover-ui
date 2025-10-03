@@ -79,7 +79,7 @@ export const Signup = () => {
         <Box display={"flex"} flexDirection={"row"}>
             <Box className="loginPage">
                 <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
+                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1  , color:"#fff" , } } />
                     <Typography className="loginTitle" variant="h3">
                         ReadRover
                     </Typography>
@@ -104,7 +104,7 @@ export const Signup = () => {
                             </Typography>
                         )}
 
-                        <Button sx={{ mt: 2, bgcolor: '#319795' }} variant="contained" color="primary" type="submit" disabled={loading}
+                        <Button sx={{ mt: 2 }} variant="contained" color="primary" type="submit" disabled={loading}
                         >
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
@@ -120,7 +120,7 @@ export const Signup = () => {
                     </form>
                 </Box>
             </Box >
-            <Box className="imageContainer" ></Box>
+            {/* <Box className="imageContainer" ></Box> */}
 
         </Box >
 

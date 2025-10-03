@@ -5,7 +5,6 @@ export const LoginPage = () => {
   return (
     <Box display={'flex'} flexDirection={'row'}>
       <SignIn />
-      <Box className="imageContainer" ></Box>
     </Box>
   );
 
