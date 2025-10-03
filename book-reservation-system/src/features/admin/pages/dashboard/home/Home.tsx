@@ -3,6 +3,9 @@ import { Box, Paper } from "@mui/material";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
 import { getSidebarWidth } from "../../../../../components/layout/sidebar-admin/SidebarAdmin"; 
 import '../home/home.css';
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
+
 
 interface HomeProps {
   sidebarOpen: boolean;
@@ -10,6 +13,7 @@ interface HomeProps {
 }
 
 const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
+    const user = useSelector((state: RootState) => state.auth.user);
   return (
     <>
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
@@ -18,7 +22,7 @@ const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
         className="home-main"
         sx={{
           transition: "margin-left 0.3s",
-          marginLeft: `${getSidebarWidth(sidebarOpen)}px`, 
+          marginLeft: user.role === "Admin" ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
           padding: 2,
         }}
       >

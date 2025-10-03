@@ -4,6 +4,10 @@
   --primary-orange-color: #f54a05;
   --primary-Dblue-color: #0f4259;
   --bg-colour-white: #ffebdb;
+
+  --max-width-for-logincontainer: 400px;
+  --vw-for-logincontainer: 40vw;  
+  --title-font-size: 55px;
 }
 .loginPage {
   display: flex;
@@ -18,7 +22,10 @@
   background: url('mainbg.png');
   background-size: cover;
 }
- 
+
+.fonttitle{
+  font-size: var(--title-font-size) !important;
+}
 .loginTitle {
   padding-bottom: 22px;
   color: #fff;
@@ -31,8 +38,8 @@
  
  
 .loginContainer {
-  width: 40vw;
-  max-width: 400px;
+  width: var(--vw-for-logincontainer);
+  max-width: var(--max-width-for-logincontainer);
   background: var(--bg-colour-white);
   border-radius: 5px;
   padding: 30px;
@@ -62,16 +69,29 @@
   text-decoration: underline;
 }
  
-.imageContainer{
-  width: 35%;
-  height: 100vh;
-  background-image: url('https://i.pinimg.com/736x/7d/dd/4a/7ddd4ad144ee9f249314082935c504b5.jpg');
-  background-size: cover;       /* Make it cover the entire background */
-  background-position: center;  /* Center the image */
-  background-repeat: no-repeat; /* Prevent repeating */
-}
- 
 .mainBox{
   display: flex;
 }
  
+
+/* media queries */
+
+
+
+@media (max-width: 1024px) { 
+ :root{
+    --max-width-for-logincontainer: 400px;
+    --vw-for-logincontainer: 60vw;
+    --title-font-size: 45px;
+ }
+}
+@media (max-width: 768px) { 
+  :root{
+    --max-width-for-logincontainer: 1000px;
+    --vw-for-logincontainer: 80vw;
+    --title-font-size: 35px;
+ }
+
+}
+
+

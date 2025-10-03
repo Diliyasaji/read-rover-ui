@@ -9,9 +9,8 @@ import { styled } from '@mui/material/styles';
 import '../sidebar-admin/SidebarAdmin.css';
 
 const drawerWidth = 240;
-const collapsedWidth = 70; // 👈 collapsed width
+const collapsedWidth = 70; 
 
-// Expose widths so Home can use them
 export const getSidebarWidth = (open: boolean) =>
     open ? drawerWidth : collapsedWidth;
 

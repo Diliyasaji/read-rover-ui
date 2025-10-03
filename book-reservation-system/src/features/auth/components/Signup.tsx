@@ -80,7 +80,7 @@ export const Signup = () => {
             <Box className="loginPage">
                 <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
                     <AutoStoriesIcon sx={{ fontSize: 60, mr: 1  , color:"#fff" , } } />
-                    <Typography className="loginTitle" variant="h3">
+                    <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
                 </Box>
