@@ -17,10 +17,10 @@ import AdminSidebar from "../sidebar-admin/SidebarAdmin";
 import '../navbar/Navbar.css'
 import { signOut } from "firebase/auth";
 import { Auth } from "../../../shared/firebase/config";
-const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }> = ({
+const Navbar = ({
     sidebarOpen,
     setSidebarOpen,
-}) => {
+}: { sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }) => {
     const user = useSelector((state: RootState) => state.auth.user);
     const [anchorUser, setAnchorUser] = useState<null | HTMLElement>(null);
     const [anchorNotif, setAnchorNotif] = useState<null | HTMLElement>(null);
@@ -30,7 +30,6 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
         name.split(' ').map(n => n[0]).join('').toUpperCase();
 
     const toggleDrawer = () => {
-        if (user?.role === "Admin") {
         if (user?.role === "Admin") {
             setSidebarOpen(prev => !prev);
         }
