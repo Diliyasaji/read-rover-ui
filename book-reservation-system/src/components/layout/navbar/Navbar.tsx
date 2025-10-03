@@ -31,6 +31,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
 
     const toggleDrawer = () => {
         if (user?.role === "Admin") {
+        if (user?.role === "Admin") {
             setSidebarOpen(prev => !prev);
         }
     };
