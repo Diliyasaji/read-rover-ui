@@ -19,11 +19,11 @@ export interface SignupPayload {
 }
 
 export const signUpAdmin = async (payload: SignupPayload) => {
-  const response = await API.post("/signup", payload);
+  const response = await API.post("/users/signup", payload);
   return response.data;
 };
 
 export const signinAdmin = async () => {
-  const response = await API.post("/signin");
+  const response = await API.post("/users/signin");
   return response.data;
 };
