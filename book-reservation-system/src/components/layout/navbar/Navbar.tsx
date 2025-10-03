@@ -49,7 +49,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                     <Box className="navbar-box" display="flex" alignItems="center" >
                         {user?.role === "Admin" && (
                             <IconButton className="navbar-menubtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
-                                <MenuIcon />
+                                <MenuIcon fontSize="large" />
                             </IconButton>
                         )}
                         <Button className="title-button" onClick={() => navigate("/home")} color="inherit" >

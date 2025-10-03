@@ -32,7 +32,7 @@ export const SignIn = () => {
 
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
-     
+
       const response = await signinAdmin();
       if (response.success) {
         dispatch(
@@ -118,14 +118,14 @@ export const SignIn = () => {
           </Button>
 
           <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
-            <Typography>Don't have an account?</Typography>
+            <Typography color="grey">Don't have an account?</Typography>
 
             <Typography
               className="loginButton"
               onClick={() => navigate("/signup")}
-              
+
             >
-              Sign Up
+              Register
             </Typography>
           </Box>
         </form>
