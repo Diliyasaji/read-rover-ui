@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signUpAdmin } from "../../../service/user.service";
+import { setAuthToken, signUpAdmin, setSkipNextAuthEffect } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../../../features/auth/types/authTypes";
 import { setUser } from "../../../features/auth/redux/slice/authSlice";
@@ -45,8 +45,7 @@ export const Signup = () => {
 
         setLoading(true);
         try {
-            (window as any).__skipNextSignin?.();
-
+            setSkipNextAuthEffect();
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);

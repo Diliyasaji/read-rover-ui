@@ -1,5 +1,4 @@
-// App.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
@@ -15,7 +14,7 @@ import Reservations from "./features/admin/pages/dashboard/reservations/Reservat
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
-import { setAuthToken, signinAdmin } from "./service/user.service";
+import { setAuthToken, signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
 export default function App() {
@@ -23,16 +22,15 @@ export default function App() {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
-  const [authChecked, setAuthChecked] = useState(false)
-  const skipSigninRef = useRef(false); // Add this ref
+  const [authChecked, setAuthChecked] = useState(false);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
         setAuthToken(token);
 
-        if (skipSigninRef.current) {
-          skipSigninRef.current = false; 
+        if (consumeSkipNextAuthEffect()) {
           setAuthChecked(true);
           return;
         }
@@ -59,11 +57,8 @@ export default function App() {
 
     return () => unsubscribe();
   }, [dispatch]);
-  useEffect(() => {
-    (window as any).__skipNextSignin = () => {
-      skipSigninRef.current = true;
-    };
-  }, []);
+
+  // No need for the window assignment useEffect
 
   return (
     <Routes>
@@ -76,9 +71,7 @@ export default function App() {
         path="/login"
         element={isAuthenticated ? <Navigate to="/home" replace /> : <LoginPage />}
       />
-
       <Route path="/signup" element={<Signup />} />
-
 
       {/* Protected Routes */}
       <Route
