@@ -28,15 +28,15 @@ export const signinAdmin = async () => {
   return response.data;
 };
 
-let skipNextAuthEffect = false;
+let canSkipSignIn = false;
 
-export function setSkipNextAuthEffect() {
-  skipNextAuthEffect = true;
+export function setSkipSignIn() {
+  canSkipSignIn = true;
 }
 
 export function consumeSkipNextAuthEffect() {
-  if (skipNextAuthEffect) {
-    skipNextAuthEffect = false;
+  if (canSkipSignIn) {
+    canSkipSignIn = false;
     return true;
   }
   return false;

@@ -58,7 +58,6 @@ export default function App() {
     return () => unsubscribe();
   }, [dispatch]);
 
-  // No need for the window assignment useEffect
 
   return (
     <Routes>
