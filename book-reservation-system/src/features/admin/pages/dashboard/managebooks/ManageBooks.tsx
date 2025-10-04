@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
-import '../managebooks/managebooks.css';
+import '../managebooks/ManageBooks.css';
 import Navbar from "../../../../../components/layout/navbar/Navbar";
 interface ManageBooksProps {
   sidebarOpen: boolean;
