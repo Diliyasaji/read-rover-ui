@@ -1,5 +1,5 @@
 // App.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { onAuthStateChanged } from "firebase/auth";
@@ -14,7 +14,7 @@ import LoginPage from "./features/auth/pages/login/LoginPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
-import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
+import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
 import { setAuthToken, signinAdmin } from "./service/user.service";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
@@ -24,13 +24,20 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
   const [authChecked, setAuthChecked] = useState(false)
-
+  const skipSigninRef = useRef(false); // Add this ref
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
-        setAuthToken(token); // set header for API
-        const data = await signinAdmin(); // token handled automatically
+        setAuthToken(token);
+
+        if (skipSigninRef.current) {
+          skipSigninRef.current = false; 
+          setAuthChecked(true);
+          return;
+        }
+
+        const data = await signinAdmin();
         if (data.user) {
           dispatch(
             setUser({
@@ -52,6 +59,11 @@ export default function App() {
 
     return () => unsubscribe();
   }, [dispatch]);
+  useEffect(() => {
+    (window as any).__skipNextSignin = () => {
+      skipSigninRef.current = true;
+    };
+  }, []);
 
   return (
     <Routes>

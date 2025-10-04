@@ -1,5 +1,5 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../../auth/pages/login/Login.css";
+import "../../auth/pages/login/LoginPage.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";
@@ -45,6 +45,8 @@ export const Signup = () => {
 
         setLoading(true);
         try {
+            (window as any).__skipNextSignin?.();
+
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
@@ -55,7 +57,8 @@ export const Signup = () => {
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
-            }))
+                role: data.user.role,
+            }));
 
             navigate("/home");
         } catch (err: any) {
@@ -79,7 +82,7 @@ export const Signup = () => {
         <Box display={"flex"} flexDirection={"row"}>
             <Box className="loginPage">
                 <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1  , color:"#fff" , } } />
+                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1, color: "#fff", }} />
                     <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
