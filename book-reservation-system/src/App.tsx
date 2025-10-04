@@ -1,4 +1,3 @@
-// App.tsx
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,12 +9,12 @@ import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Signup from "./features/auth/components/Signup";
-import LoginPage from "./features/auth/pages/login/loginPage";
+import LoginPage from "./features/auth/pages/login/LoginPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
-import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
-import { setAuthToken, signinAdmin } from "./service/user.service";
+import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
+import { setAuthToken, signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
 export default function App() {
@@ -23,14 +22,20 @@ export default function App() {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
-  const [authChecked, setAuthChecked] = useState(false)
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
-        setAuthToken(token); // set header for API
-        const data = await signinAdmin(); // token handled automatically
+        setAuthToken(token);
+
+        if (consumeSkipNextAuthEffect()) {
+          setAuthChecked(true);
+          return;
+        }
+
+        const data = await signinAdmin();
         if (data.user) {
           dispatch(
             setUser({
@@ -53,6 +58,7 @@ export default function App() {
     return () => unsubscribe();
   }, [dispatch]);
 
+
   return (
     <Routes>
       {/* Public Routes */}
@@ -64,9 +70,7 @@ export default function App() {
         path="/login"
         element={isAuthenticated ? <Navigate to="/home" replace /> : <LoginPage />}
       />
-
       <Route path="/signup" element={<Signup />} />
-
 
       {/* Protected Routes */}
       <Route
@@ -76,7 +80,6 @@ export default function App() {
             <Home
               sidebarOpen={sidebarOpen}
               setSidebarOpen={setSidebarOpen}
-              drawerWidth={drawerWidth}
             />
           ) : (
             <Navigate to="/login" replace />

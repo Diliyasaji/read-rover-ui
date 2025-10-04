@@ -27,3 +27,17 @@ export const signinAdmin = async () => {
   const response = await API.post("/users/signin");
   return response.data;
 };
+
+let canSkipSignIn = false;
+
+export function setSkipSignIn() {
+  canSkipSignIn = true;
+}
+
+export function consumeSkipNextAuthEffect() {
+  if (canSkipSignIn) {
+    canSkipSignIn = false;
+    return true;
+  }
+  return false;
+}

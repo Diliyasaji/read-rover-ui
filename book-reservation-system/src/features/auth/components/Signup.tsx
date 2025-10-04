@@ -1,10 +1,10 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../../auth/pages/login/login.css";
+import "../../auth/pages/login/LoginPage.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signUpAdmin } from "../../../service/user.service";
+import { setAuthToken, signUpAdmin, setSkipSignIn } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../../../features/auth/types/authTypes";
 import { setUser } from "../../../features/auth/redux/slice/authSlice";
@@ -45,6 +45,7 @@ export const Signup = () => {
 
         setLoading(true);
         try {
+            setSkipSignIn();
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
@@ -55,7 +56,8 @@ export const Signup = () => {
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
-            }))
+                role: data.user.role,
+            }));
 
             navigate("/home");
         } catch (err: any) {
@@ -79,8 +81,8 @@ export const Signup = () => {
         <Box display={"flex"} flexDirection={"row"}>
             <Box className="loginPage">
                 <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
-                    <Typography className="loginTitle" variant="h3">
+                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1, color: "#fff", }} />
+                    <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
                 </Box>
@@ -104,7 +106,7 @@ export const Signup = () => {
                             </Typography>
                         )}
 
-                        <Button sx={{ mt: 2, bgcolor: '#319795' }} variant="contained" color="primary" type="submit" disabled={loading}
+                        <Button sx={{ mt: 2 }} variant="contained" color="primary" type="submit" disabled={loading}
                         >
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
@@ -120,7 +122,7 @@ export const Signup = () => {
                     </form>
                 </Box>
             </Box >
-            <Box className="imageContainer" ></Box>
+            {/* <Box className="imageContainer" ></Box> */}
 
         </Box >
 
