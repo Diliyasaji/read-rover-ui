@@ -1,5 +1,5 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../../auth/pages/login/login.css";
+import "../../auth/pages/login/Login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";

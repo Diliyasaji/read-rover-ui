@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import "./login.css";
+import "./Login.css";
 import SignIn from "../../components/SignIn";
 export const LoginPage = () => {
   return (
