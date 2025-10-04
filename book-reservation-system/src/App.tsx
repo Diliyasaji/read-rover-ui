@@ -76,7 +76,6 @@ export default function App() {
             <Home
               sidebarOpen={sidebarOpen}
               setSidebarOpen={setSidebarOpen}
-              drawerWidth={drawerWidth}
             />
           ) : (
             <Navigate to="/login" replace />

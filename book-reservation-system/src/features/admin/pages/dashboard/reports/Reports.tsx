@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
-import '../reports/reports.css';
+import '../reports/Reports.css';
 import Navbar from "../../../../../components/layout/navbar/Navbar";
 interface ReportsProps {
     sidebarOpen: boolean;
