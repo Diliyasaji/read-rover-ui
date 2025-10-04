@@ -11,12 +11,12 @@ import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Signup from "./features/auth/components/Signup";
 import LoginPage from "./features/auth/pages/login/loginPage";
-import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice'
 import { setAuthToken, signinAdmin } from "./service/user.service";
+import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
 export default function App() {
   const dispatch = useDispatch();

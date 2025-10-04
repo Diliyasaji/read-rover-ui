@@ -21,7 +21,7 @@ const Home: React.FC<HomeProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen })
       >
         <Paper className="home-paper">
           <h1 className="home-heading">Welcome to ReadRover!</h1>
-          <p className="home-paragraph">This is your portal homepage.</p>
+          <p className="home-paragraph">This is portal for homepage.</p>
         </Paper>
       </Box>
     </>

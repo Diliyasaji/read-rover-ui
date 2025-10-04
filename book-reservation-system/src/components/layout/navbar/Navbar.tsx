@@ -17,10 +17,10 @@ import AdminSidebar from "../sidebar-admin/SidebarAdmin";
 import '../navbar/Navbar.css'
 import { signOut } from "firebase/auth";
 import { Auth } from "../../../shared/firebase/config";
-const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }> = ({
+const Navbar = ({
     sidebarOpen,
     setSidebarOpen,
-}) => {
+}: { sidebarOpen: boolean; setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>> }) => {
     const user = useSelector((state: RootState) => state.auth.user);
     const [anchorUser, setAnchorUser] = useState<null | HTMLElement>(null);
     const [anchorNotif, setAnchorNotif] = useState<null | HTMLElement>(null);
@@ -39,6 +39,7 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
         console.log("User logged out");
         setAnchorUser(null);
         signOut(Auth)
+        dispatch(clearUser())
         navigate("/signup");
     };
 
@@ -48,8 +49,8 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                 <Toolbar className="navbar-toolbar" >
                     <Box className="navbar-box" display="flex" alignItems="center" >
                         {user?.role === "Admin" && (
-                            <IconButton className="navbar-iconbtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
-                                <MenuIcon />
+                            <IconButton className="navbar-menubtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
+                                <MenuIcon fontSize="large" />
                             </IconButton>
                         )}
                         <Button className="title-button" onClick={() => navigate("/home")} color="inherit" >
@@ -75,8 +76,10 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
                             anchorEl={anchorNotif}
                             open={Boolean(anchorNotif)}
                             onClose={() => setAnchorNotif(null)}
+                            className="notification-menu"
+
                         >
-                            <MenuItem>No new notifications</MenuItem>
+                            <MenuItem >No new notifications</MenuItem>
                         </Menu>
 
                         <IconButton onClick={(e) => setAnchorUser(e.currentTarget)} color="inherit" data-testid="profile-button">

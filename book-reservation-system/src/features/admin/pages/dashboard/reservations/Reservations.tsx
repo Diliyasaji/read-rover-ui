@@ -24,7 +24,7 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth, s
             >
                 <Paper className="reservations-paper">
                     <h1 className="reservations-heading">Welcome to ReadRover!</h1>
-                    <p className="reservations-paragraph">This is your admin Reservation Managment portal</p>
+                    <p className="reservations-paragraph">This is admin Reservation Managment portal</p>
 
                 </Paper>
             </Box>

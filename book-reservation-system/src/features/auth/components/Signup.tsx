@@ -86,7 +86,7 @@ export const Signup = () => {
                 </Box>
                 <Box className="loginContainer">
                     <Typography variant="h5" className="formTitle">
-                        Sign Up
+                        Signup
                     </Typography>
                     <form className="loginForm" onSubmit={handleSignUp}>
                         <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}

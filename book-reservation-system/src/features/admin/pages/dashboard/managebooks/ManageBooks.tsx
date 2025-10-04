@@ -29,7 +29,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({ sidebarOpen, drawerWidth, set
       >
         <Paper className="managebooks-paper">
           <h1 className="managebooks-heading">Welcome to ReadRover!</h1>
-          <p className="managebooks-paragraph">This is your page for manageing the Books.</p>
+          <p className="managebooks-paragraph">This is admin page to manage the Books.</p>
         </Paper>
       </Box>
     </>

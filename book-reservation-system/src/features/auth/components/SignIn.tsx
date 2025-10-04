@@ -3,10 +3,10 @@ import "../../auth/pages/login/login.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signinAdmin } from "../../admin/services/adminService";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../admin/redux/slice/authSlice";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
+import { setAuthToken, signinAdmin } from "../../../service/user.service";
 
 export const SignIn = () => {
   const navigate = useNavigate();
@@ -32,7 +32,7 @@ export const SignIn = () => {
 
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
-     
+
       const response = await signinAdmin();
       if (response.success) {
         dispatch(
@@ -118,13 +118,14 @@ export const SignIn = () => {
           </Button>
 
           <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
-            <Typography>Dont Have an Account?</Typography>
+            <Typography color="grey">Don't have an account?</Typography>
 
             <Typography
               className="loginButton"
               onClick={() => navigate("/signup")}
+
             >
-              Sign Up
+              Register
             </Typography>
           </Box>
         </form>

@@ -1,7 +1,6 @@
 import { axiosInstance } from "./interceptor/Interceptor";
 
-const API_BASE_URL = "https://localhost:44370/api/users"
-// const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const API = axiosInstance.create({
   baseURL: API_BASE_URL,
@@ -20,11 +19,11 @@ export interface SignupPayload {
 }
 
 export const signUpAdmin = async (payload: SignupPayload) => {
-  const response = await API.post("/signup", payload);
+  const response = await API.post("/users/signup", payload);
   return response.data;
 };
 
 export const signinAdmin = async () => {
-  const response = await API.post("/signin");
+  const response = await API.post("/users/signin");
   return response.data;
 };
