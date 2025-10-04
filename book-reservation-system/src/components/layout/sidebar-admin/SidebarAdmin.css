@@ -1,0 +1,13 @@
+.sidebar{
+    overflow: auto;
+    color: var(--bg-colour-white) !important;
+    background-color: var(--primary-bg-color) !important; 
+    overflow: hidden;
+}
+.home{
+    margin-right: 24px !important;
+}
+.idebar-list{
+    color: var(--bg-colour-white) !important;
+    background-color: var(--primary-bg-color) !important;   
+}

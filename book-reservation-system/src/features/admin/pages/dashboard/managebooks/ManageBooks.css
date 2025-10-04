@@ -1,0 +1,26 @@
+
+.managebooks-main {
+  padding-top: 80px; /* NAVBAR_HEIGHT + 16px */
+  padding-left: 24px;
+  padding-right: 24px;
+  margin-top: 40px;
+  transition: margin-left 0.3s;
+}
+
+.managebooks-main-open {
+  margin-left: 240px; /* Adjust this value according to your drawer width */
+}
+
+.managebooks-paper {
+  padding: 32px;
+}
+
+.managebooks-heading {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.managebooks-paragraph {
+  font-size: 1rem;
+  color: rgba(0, 0, 0, 0.6);
+}
