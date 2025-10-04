@@ -19,7 +19,7 @@
   height: 100vh;
   overflow: hidden;
   /* background: var(--primary-bg-color); */
-  background: url('mainbg.png');
+  background: url('../../../../../public/mainbg.png');
   background-size: cover;
 }
 
