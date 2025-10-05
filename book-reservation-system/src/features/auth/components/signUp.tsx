@@ -6,9 +6,9 @@ import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../../../features/auth/types/authTypes";
-import { setUser } from "../redux/slice/AuthSlice";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import { setAuthToken, signUpAdmin } from "../services/authService";
+import { setUser } from "../redux/slice/AuthSlice";
 
 export const Signup = () => {
     const navigate = useNavigate();
@@ -55,7 +55,7 @@ export const Signup = () => {
                 lastName: data.user.lastName,
                 email: data.user.email,
                 token,
-                role:data.user.role,
+                role
             }))
 
             navigate("/home");
