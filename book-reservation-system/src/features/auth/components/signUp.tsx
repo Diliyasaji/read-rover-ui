@@ -7,8 +7,8 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../../../features/auth/types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
-import { setAuthToken, signUpAdmin } from "../services/authService";
 import { setUser } from "../redux/slice/AuthSlice";
+import { setAuthToken, signUpAdmin } from "../services/authService";
 
 export const Signup = () => {
     const navigate = useNavigate();
