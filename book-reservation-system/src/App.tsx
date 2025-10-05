@@ -15,7 +15,7 @@ import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBook
 import { setAuthToken, signinAdmin } from "./features/auth/services/authService";
 import { consumeSkipNextAuthEffect } from "./service/user.service";
 import LoginPage from "./features/auth/pages/login/loginPage";
-import Signup from "./features/auth/components/signUp";
+import Signup from "./features/auth/components/SignUp";
 import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
