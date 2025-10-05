@@ -1,5 +1,5 @@
 import { Box, Typography, TextField, Button } from "@mui/material";
-import "../../auth/pages/login/login.css";
+import "../../auth/pages/login/LoginPage.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
@@ -33,7 +33,7 @@ export const SignIn = () => {
 
       const token = await userCredential.user.getIdToken();
       setAuthToken(token);
-     
+
       const response = await signinAdmin();
       if (response.success) {
         dispatch(
@@ -64,9 +64,9 @@ export const SignIn = () => {
 
   return (
     <Box className="loginPage">
-      <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-        <AutoStoriesIcon sx={{ fontSize: 60, mr: 1 }} />
-        <Typography className="loginTitle" variant="h3">
+      <Box display={"flex"} flexDirection={"row"}  marginBottom={2}>
+        <AutoStoriesIcon className="fonttitle" sx={{ fontSize: 60, mr: 1, color: "#fff" }} />
+        <Typography className="loginTitle fonttitle" variant="h3">
           ReadRover
         </Typography>
       </Box>
@@ -113,19 +113,20 @@ export const SignIn = () => {
             type="submit"
             className="loginButton"
             disabled={loading}
-            sx={{ mt: 2, bgcolor: '#319795' }}
+            sx={{ mt: 2 }}
           >
             {loading ? "Loading..." : "Submit"}
           </Button>
 
           <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
-            <Typography>Dont Have an Account?</Typography>
+            <Typography color="grey">Don't have an account?</Typography>
 
             <Typography
               className="loginButton"
               onClick={() => navigate("/signup")}
+
             >
-              Sign Up
+              Register
             </Typography>
           </Box>
         </form>

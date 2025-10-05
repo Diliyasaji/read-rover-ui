@@ -1,0 +1,26 @@
+@import '../../../../../Index.css';
+
+.home-main {
+  padding-top: 80px; 
+  padding-left: 24px;
+  padding-right: 24px;
+  transition: margin-left 0.1s;
+  height: 88.3vh;
+  background: var(--bg-colour-white);
+}
+
+.home-paper {
+  padding: 32px;
+  background: var(--bg-colour-white) !important;
+  box-shadow: none !important;
+}
+
+.home-heading {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.home-paragraph {
+  font-size: 1rem;
+  color: rgba(0, 0, 0, 0.6);
+}

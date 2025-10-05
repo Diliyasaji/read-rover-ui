@@ -1,49 +1,64 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-.navbar-appbar{
+
+.navbar-appbar {
     padding: 16px;
-    background-color: beige !important;
-    color: black!important;
+    padding-left: 0%;
+    padding-right: 0%;
+    background-color: var(--primary-bg-color) !important;
+    color: var(--bg-colour-white) !important;
     box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
 }
-.navbar-toolbar{
+
+.navbar-toolbar {
     display: flex;
     justify-content: space-between;
 }
-.navbar-box{
+
+.navbar-box {
     display: flex;
     align-items: center;
     gap: 1;
 }
-.navbar-iconbtn{
-    margin-right: 16px;
-}
-.title-button{
-    text-transform: none;
-}
-.title-icon{
-    font-size: 40px!important;
-    margin-right: 16px;
-    margin-left: 8px;
-    text-align: left;
+
+.navbar-menubtn {
+    margin-right: 10px !important;
 
 }
-.title-box{
+
+.title-button {
+    text-transform: none;
+}
+
+.title-icon {
+    font-size: 40px !important;
+    margin-right: 8px;
+    text-align: left;
+}
+
+.title-box {
     text-align: left;
     margin-left: 8px;
 }
-.avatar{
-    background-color: #b55ba0!important;
-    color: rgb(255, 255, 255);
-    font-weight: bold; 
+
+.avatar {
+    background-color: var(--bg-colour-white) !important;
+    font-weight: bold;
 }
-.title{
-  font-family: "Poppins", sans-serif !important;
-    font-weight: 700 !important;
+
+.title {
+    font-family: "Poppins", sans-serif !important;
+    font-weight: 600 !important;
     font-style: normal;
     text-transform: none;
 }
 
 
-.logout{
+.logout {
     margin-right: 8px;
+    color: var(--bg-colour-white) !important;
+
+}
+
+.notification-menu {
+    top: 7px !important;
 }

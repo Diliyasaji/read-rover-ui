@@ -1,4 +1,9 @@
-
+:root {
+  --primary-bg-color: #17262E;
+  --primary-orange-color: #f54a05;
+  --primary-Dblue-color: #0f4259;
+  --bg-colour-white: #ffebdb;
+}
 .mainContainer {
   margin: 0px !important;
 }

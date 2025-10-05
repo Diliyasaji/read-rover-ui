@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
-import '../reservations/reservations.css';
+import '../reservations/Reservations.css';
 import Navbar from "../../../../../components/layout/navbar/Navbar";
 interface ReservationsProps {
     sidebarOpen: boolean;
@@ -24,7 +24,7 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth, s
             >
                 <Paper className="reservations-paper">
                     <h1 className="reservations-heading">Welcome to ReadRover!</h1>
-                    <p className="reservations-paragraph">This is your admin Reservation Managment portal</p>
+                    <p className="reservations-paragraph">This is admin Reservation Managment portal</p>
 
                 </Paper>
             </Box>
