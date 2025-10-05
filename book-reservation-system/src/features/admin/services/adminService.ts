@@ -1,4 +1,6 @@
 import { axiosInstance } from "../../../service/interceptor/Interceptor";
+import { AddBookDetails } from "../types/AdminTypes";
+
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -9,16 +11,11 @@ const API = axiosInstance.create({
   },
 });
 
+
 export const setAuthToken = (token: string) => {
   API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 };
-
-export const signUpAdmin = async (firstName: string, lastName: string) => {
-  const response = await API.post("/users/signup", { firstName, lastName });
-  return response.data;
-};
-
-export const signinAdmin = async () => {
-  const response = await API.post("/users/signin");
+export const addBookByAdmin = async (bookData: any) => {
+  const response = await API.post("/Book", bookData);
   return response.data;
 };

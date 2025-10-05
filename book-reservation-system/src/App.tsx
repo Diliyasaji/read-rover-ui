@@ -14,9 +14,9 @@ import Reservations from "./features/admin/pages/dashboard/reservations/Reservat
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/AuthSlice'
-import { setAuthToken, signinAdmin } from "./service/user.service";
 import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardpage";
 import LoginPage from "./features/auth/pages/login/LoginPage";
+import { setAuthToken, signinAdmin } from "./features/auth/services/authService";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -83,6 +83,7 @@ export default function App() {
           )
         }
       />
+
       <Route
         path="/admin"
         element={

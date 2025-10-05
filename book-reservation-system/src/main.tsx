@@ -8,13 +8,10 @@ import { store } from "./features/auth/redux/store";
 import App from "./App";
 import { CssBaseline } from "@mui/material";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Provider store={store}>
+ReactDOM.createRoot(document.getElementById("root")!).render(    <Provider store={store}>
       <CssBaseline />
       <BrowserRouter>
         <App />
       </BrowserRouter>
     </Provider>
-  </StrictMode>
 );
