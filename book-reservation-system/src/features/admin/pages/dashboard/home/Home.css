@@ -1,26 +1,45 @@
 @import '../../../../../Index.css';
 
-.home-main {
+.homeMain {
   padding-top: 80px; 
   padding-left: 24px;
   padding-right: 24px;
-  transition: margin-left 0.1s;
-  height: 88.3vh;
+  transition: margin-left 0.3s;
   background: var(--bg-colour-white);
+  min-height: 88.3vh;;
+}
+.bookCard{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #000;
+  border-radius: 2;
+  background-color: #FFF !important;
 }
 
-.home-paper {
-  padding: 32px;
+.homePaper {
   background: var(--bg-colour-white) !important;
   box-shadow: none !important;
 }
 
-.home-heading {
-  font-size: 2rem;
-  font-weight: bold;
+.bookImage{
+    height: 300px;
+    padding: 10px;
+    object-fit: contain;
+    border-radius: 20px;
+}
+.bookImageModel{
+    height: 400px;
+    padding: 10px;
+    object-fit: contain;
+    border-radius: 20px;
 }
 
-.home-paragraph {
-  font-size: 1rem;
-  color: rgba(0, 0, 0, 0.6);
+.bookDetailsDialog{
+  background-color: #FFF !important;
+}
+
+.gridMain{
+  display: flex;
+  justify-content: center;
 }

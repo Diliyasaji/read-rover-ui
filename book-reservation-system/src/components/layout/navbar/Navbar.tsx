@@ -13,7 +13,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from '@mui/icons-material/Menu';
 import { useDispatch } from "react-redux";
 import { clearUser } from "../../../features/admin/redux/slice/authSlice";
-import AdminSidebar from "../sidebar-admin/SidebarAdmin";
+import AdminSidebar from "../sidebarAdmin/SidebarAdmin";
 import '../navbar/Navbar.css'
 import { signOut } from "firebase/auth";
 import { Auth } from "../../../shared/firebase/config";
@@ -45,21 +45,21 @@ const Navbar = ({
 
     return (
         <>
-            <AppBar className="navbar-appbar" position="relative" >
-                <Toolbar className="navbar-toolbar" >
+            <AppBar className="navbarAppbar" position="relative" >
+                <Toolbar className="navbarToolbar" >
                     <Box className="navbar-box" display="flex" alignItems="center" >
                         {user?.role === "Admin" && (
-                            <IconButton className="navbar-menubtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
+                            <IconButton className="navbarMenubtn" color="inherit" edge="start" onClick={toggleDrawer} data-testid="menu-button">
                                 <MenuIcon fontSize="large" />
                             </IconButton>
                         )}
-                        <Button className="title-button" onClick={() => navigate("/home")} color="inherit" >
+                        <Button className="titleButton" onClick={() => navigate("/home")} color="inherit" >
                             <Box display="flex" alignItems="center">
-                                <AutoStoriesIcon className="title-icon" />
+                                <AutoStoriesIcon className="titleIcon" />
 
 
-                                <Box className="title-box" >
-                                    <Typography variant="h5" className="title" data-testid="title-button" >ReadRover</Typography>
+                                <Box className="titleBox" >
+                                    <Typography variant="h5" className="title" data-testid="titleButton" >ReadRover</Typography>
                                     <Typography variant="body2" color="text.light" sx={{ mt: -0.5 }} >
                                         {user?.role === "Admin" ? "Admin Portal" : "Reader Portal"}
                                     </Typography>
@@ -76,7 +76,7 @@ const Navbar = ({
                             anchorEl={anchorNotif}
                             open={Boolean(anchorNotif)}
                             onClose={() => setAnchorNotif(null)}
-                            className="notification-menu"
+                            className="notificationMenu"
                             sx={{ color: "#ffebdb" }}
                         >
                             <MenuItem sx={{ color: "#ffebdb" }} >No new notifications</MenuItem>

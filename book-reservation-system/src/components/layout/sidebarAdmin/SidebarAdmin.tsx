@@ -6,7 +6,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import { styled } from '@mui/material/styles';
-import '../sidebar-admin/SidebarAdmin.css';
+import './SidebarAdmin.css';
 
 const drawerWidth = 240;
 const collapsedWidth = 70; 
@@ -28,8 +28,9 @@ const StyledDrawer = styled(Drawer, {
         }),
         overflowX: "hidden",
         boxSizing: "border-box",
+        position: "absolute",
         top: 96,
-        height: "calc(100% - 97px)",
+        height: "88.4vh",
         zIndex: theme.zIndex.appBar - 1,
         borderTop: "none",
         backgroundColor: "#17262E",
@@ -54,7 +55,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
     return (
         <StyledDrawer variant="permanent" open={open}>
             <Box className="sidebar">
-                <List className="sidebar-list">
+                <List className="sidebarList">
                     {items.map((item, index) => (
                         <Tooltip
                             key={index}
