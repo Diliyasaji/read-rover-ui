@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, onIdTokenChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
-import Signup from "./features/auth/components/Signup";
-import LoginPage from "./features/auth/pages/login/LoginPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
-import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
-import { setAuthToken, signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
-import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
+import {  signinAdmin } from "./features/auth/services/authService";
+import { consumeSkipNextAuthEffect } from "./service/user.service";
+import LoginPage from "./features/auth/pages/login/LoginPage";
+import Signup from "./features/auth/components/SignUp";
+import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
+import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardpage";
+import { setAuthToken } from "./service/interceptor/Interceptor";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -25,37 +27,44 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
-      if (currentUser) {
-        const token = await currentUser.getIdToken();
-        setAuthToken(token);
+    const unsubscribeAuth = onAuthStateChanged(Auth, async (currentUser) => {
+      if (!currentUser) {
+        dispatch(clearUser());
+        return;
+      }
 
-        if (consumeSkipNextAuthEffect()) {
-          setAuthChecked(true);
-          return;
-        }
+      const token = await currentUser.getIdToken();
+      setAuthToken(token);
 
-        const data = await signinAdmin();
-        if (data.user) {
-          dispatch(
-            setUser({
-              firstName: data.user.firstName || "Admin",
-              lastName: data.user.lastName || "User",
-              email: data.user.email,
-              token,
-              role: data.user.role,
-            })
-          );
-        } else {
-          dispatch(clearUser());
-        }
+      if (consumeSkipNextAuthEffect()) return;
+
+      const data = await signinAdmin();
+      if (data.user) {
+        dispatch(
+          setUser({
+            firstName: data.user.firstName || "Admin",
+            lastName: data.user.lastName || "User",
+            email: data.user.email,
+            token,
+            role: data.user.role,
+          })
+        );
       } else {
         dispatch(clearUser());
       }
-      setAuthChecked(true);
     });
 
-    return () => unsubscribe();
+    const unsubscribeToken = onIdTokenChanged(Auth, async (currentUser) => {
+      if (currentUser) {
+        const token = await currentUser.getIdToken();
+        setAuthToken(token);
+      }
+    });
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeToken();
+    };
   }, [dispatch]);
 
 
@@ -86,6 +95,7 @@ export default function App() {
           )
         }
       />
+
       <Route
         path="/admin"
         element={

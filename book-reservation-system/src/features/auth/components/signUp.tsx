@@ -4,11 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Auth } from "../../../shared/firebase/config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { setAuthToken, signUpAdmin, setSkipSignIn } from "../../../service/user.service";
 import { useDispatch } from "react-redux";
-import { AuthError } from "../../../features/auth/types/authTypes";
-import { setUser } from "../../../features/auth/redux/slice/authSlice";
+import { AuthError } from "../types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
+import {  signUpAdmin } from "../services/authService";
+import { setUser } from "../redux/slice/AuthSlice";
+import { setSkipSignIn } from "../../../service/user.service";
+import { setAuthToken } from "../../../service/interceptor/Interceptor";
 
 export const Signup = () => {
     const navigate = useNavigate();

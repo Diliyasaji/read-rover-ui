@@ -1,10 +1,10 @@
 import React from "react";
 import { Box, Paper } from "@mui/material";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
-import { getSidebarWidth } from "../../../../../components/layout/sidebar-admin/SidebarAdmin"; 
 import '../home/Home.css';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
+import { getSidebarWidth } from "../../../../../Golobal.Helper";
 
 
 interface HomeProps {

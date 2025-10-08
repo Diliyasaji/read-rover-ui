@@ -13,7 +13,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from '@mui/icons-material/Menu';
 import { useDispatch } from "react-redux";
 import { clearUser } from "../../../features/admin/redux/slice/authSlice";
-import AdminSidebar from "../sidebar-admin/SidebarAdmin";
+import AdminSidebar from "../sidebarAdmin/SidebarAdmin";
 import '../navbar/Navbar.css'
 import { signOut } from "firebase/auth";
 import { Auth } from "../../../shared/firebase/config";
@@ -40,7 +40,7 @@ const Navbar = ({
         setAnchorUser(null);
         signOut(Auth)
         dispatch(clearUser())
-        navigate("/signup");
+        navigate("/login");
     };
 
     return (
