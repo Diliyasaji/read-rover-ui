@@ -1,14 +1,20 @@
 @import '../../../../../Index.css';
 
+:root {
+  --modal-image-hight: 350px;
+}
+
 .homeMain {
-  padding-top: 80px; 
+  padding-top: 80px;
   padding-left: 24px;
   padding-right: 24px;
   transition: margin-left 0.3s;
   background: var(--bg-colour-white);
-  min-height: 88.3vh;;
+  min-height: 88.3vh;
+  display: flex;
 }
-.bookCard{
+
+.bookCard {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -22,24 +28,115 @@
   box-shadow: none !important;
 }
 
-.bookImage{
-    height: 300px;
-    padding: 10px;
-    object-fit: contain;
-    border-radius: 20px;
-}
-.bookImageModel{
-    height: 400px;
-    padding: 10px;
-    object-fit: contain;
-    border-radius: 20px;
+.bookImage {
+  height: 300px;
+  object-fit: contain;
+  border-radius: 20px;
 }
 
-.bookDetailsDialog{
+.bookImageModel {
+  height: 400px;
+  padding: 10px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+.bookDetailsDialog {
   background-color: #FFF !important;
 }
 
-.gridMain{
+.gridMain {
   display: flex;
   justify-content: center;
+  align-items: center;
+}
+
+
+.homePaper {
+  width: 100%;
+  padding: 24px;
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.bookCard {
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  border-radius: 12px;
+}
+
+.bookCard:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.bookImageContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.bookImage {
+  width: 150px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.bookCardContent {
+  text-align: center;
+  padding: 16px;
+}
+
+.modalContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+
+
+.modalImageSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 40%;
+}
+
+.modalImage {
+  border-radius: 8px;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+  height: var(--modal-image-hight);
+}
+
+
+.modalContent {
+  flex-grow: 1;
+}
+
+@media (max-width: 768px) {
+  .modalContainer {
+    flex-direction: row;
+  }
+
+  :root {
+    --modal-image-hight: 250px;
+  }
+
+}
+
+@media (max-width: 1024px) {
+  .modalContainer {
+    flex-direction: row;
+  }
+
+  :root {
+    --modal-image-hight: 270px;
+  }
+
 }
