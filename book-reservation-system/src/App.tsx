@@ -14,7 +14,8 @@ import Reservations from "./features/admin/pages/dashboard/reservations/Reservat
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
-import { setAuthToken, signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
+import { signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
+import { setAuthToken } from "./service/interceptor/Interceptor";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
 export default function App() {

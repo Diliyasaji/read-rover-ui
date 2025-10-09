@@ -1,0 +1,118 @@
+/* Main container – no Paper wrapper anymore */
+.book-main {
+  padding: 24px;
+  background: var(--bg-colour-white, #fff);
+  min-height: 88vh;
+}
+
+/* If any legacy "paper" class still exists, neutralize it */
+.bc-paper,
+.managebooks-paper {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+/* 5-up grid: centered, tighter gaps, fluid max width */
+.bc-grid {
+  max-width: 1200px;      /* adjust if you want wider */
+  margin: 8px auto 0 auto;
+}
+
+/* Card: smaller & crisp */
+.bc-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  background: #ffffff;
+  position: relative;
+}
+
+.bc-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+.bc-card:hover .bc-card-edit,
+.bc-card-edit:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Image fits nicely */
+.bc-card-img {
+  object-fit: cover;
+  width: 100%;
+}
+
+/* Details area – light background */
+.bc-card-body {
+  padding: 10px 12px;
+  text-align: left;
+  background: #f7fbff;             /* <— light! */
+  border-top: 1px solid #e9eef6;
+}
+
+.bc-card-title {
+  font-weight: 600;
+}
+
+/* optional small category chip style */
+.bc-card-chip {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef5ff;
+  color: #1c5fd4;
+}
+
+.book-card-edit{
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  background: transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+/* Dialog (keep light/clean) */
+.edit-book-dialog-backdrop {
+  background-color: rgba(6, 25, 47, 0.25);
+}
+.edit-book-dialog-paper {
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 640px;
+  width: min(92vw, 640px);
+  background: #ffffff;
+  box-shadow: 0 14px 44px rgba(2, 20, 38, 0.20);
+}
+.edit-book-dialog-title {
+  padding: 16px 20px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0d3b66;
+  border-bottom: 1px solid #e9eef6;
+  background: #f5f9ff;
+}
+.edit-book-dialog-content {
+  padding: 18px 20px;
+  background: #fafcff;
+  max-height: 72vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d4e5 transparent;
+}
+.edit-book-dialog-content::-webkit-scrollbar { width: 8px; }
+.edit-book-dialog-content::-webkit-scrollbar-thumb {
+  background: #c7d4e5; border-radius: 8px;
+}
