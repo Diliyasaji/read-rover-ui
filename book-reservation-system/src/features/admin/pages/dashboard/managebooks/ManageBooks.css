@@ -1,4 +1,4 @@
-.managebooksMain {
+.manageBookMain {
   padding-top: 20px;
   padding-left: 24px;
   padding-right: 24px;
@@ -6,7 +6,7 @@
   transition: margin-left 0.3s;
 }
 
-.managebooksMainOpen {
+.manageBookMainOpen {
   margin-left: 240px;
 }
 
@@ -14,7 +14,14 @@
   margin-left: 70px;
 }
 
-.managebooksPaper {
+.uploadCoverImage {
+  width:200px;
+  height: 50px;
+  color: #484646ff !important;
+  border-color: #484646ff !important;
+  text-transform: none;
+}
+.manageBookPaper {
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -40,7 +47,15 @@
   background-color: #0a163b !important;
 }
 
-.managebooksHeading {
+.isbnTextField{
+  margin-bottom: 25px;
+  display: flex;
+  margin-right: 5px;
+  gap: 5px;
+  height: 40px;
+}
+
+.manageBookHeading {
   font-size: 2rem;
   font-weight: bold;
 }
@@ -53,16 +68,16 @@
 .addbookContainer {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 20px;
 }
 
 .addbookPaper {
   width: 90%;
   max-width: 1000px;
   padding: 12px;
+  padding-top: 0px;
   border-radius: 12px;
   background-color: #ffffff !important;
+  
 }
 
 .addbookTitle {
@@ -74,7 +89,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 16px;
-  margin-top: 24px;
+  
 }
 
 .addBookDescriptionTextField .MuiOutlinedInput-root {
@@ -135,7 +150,7 @@
 
 
 @media (max-width: 1024px) {
-  .managebooksMainOpen {
+  .manageBookMainOpen {
     margin-left: 0;
   }
 
@@ -146,12 +161,12 @@
 }
 
 @media (max-width: 768px) {
-  .managebooksPaper {
+  .manageBookPaper {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .managebooksHeading {
+  .manageBookHeading {
     font-size: 1.6rem;
   }
 
@@ -179,7 +194,7 @@
 }
 
 @media (max-width: 480px) {
-  .managebooksMain {
+  .manageBookMain {
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -194,7 +209,7 @@
     height: 40px;
   }
 
-  .managebooksHeading {
+  .manageBookHeading {
     font-size: 1.4rem;
   }
 

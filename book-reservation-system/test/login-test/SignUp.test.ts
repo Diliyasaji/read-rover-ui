@@ -30,9 +30,6 @@ describe("SignUp edge cases", () => {
     (createUserWithEmailAndPassword as jest.Mock).mockResolvedValueOnce({ user: mockUser });
 
     const result = await SignUpUser("new1user@test.com", "password123");
-
-    console.log("Result from SignUpUser:", result);
-
     expect(result).toHaveProperty("uid");
     expect(result).toHaveProperty("email");
 

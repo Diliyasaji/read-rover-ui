@@ -67,7 +67,6 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
                                 }}
                             >
                                 <Box 
-                                // sx={{ minWidth: 40, display: "flex", justifyContent: "center" }}
                                 >
                                     {item.icon}
                                 </Box>

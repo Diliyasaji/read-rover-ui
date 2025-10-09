@@ -56,7 +56,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
 
         <Box
           component="main"
-          className={`managebooksMain ${sidebarOpen ? "managebooksMainOpen" : `drawerWidth70`
+          className={`manageBookMain ${sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`
             }`}
 
         >

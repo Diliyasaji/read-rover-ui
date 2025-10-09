@@ -1,4 +1,3 @@
-// utils/auth.utils.ts
 export const validateUserInputs = (
   firstName: string,
   lastName: string,
@@ -35,5 +34,5 @@ export const validateUserInputs = (
       errors.push("Password must contain at least one special character.");
   }
 
-  return errors; // MUST return an array
+  return errors;
 };

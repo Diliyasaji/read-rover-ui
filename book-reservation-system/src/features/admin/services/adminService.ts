@@ -1,14 +1,30 @@
 import { axiosInstance } from "../../../service/interceptor/Interceptor";
 import axios from "axios";
-const GOOGLE_API_KEY = import.meta.env.GOOGLE_API_KEY;
+const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
+
 export const addBookByAdmin = async (bookData: any) => {
   const response = await axiosInstance.post("/Book", bookData);
   return response.data;
 };
-export const getAllBooks = async()=>{
-  const response=await axiosInstance.get("/Book/GetAllBooks");
-  return response.data
-}
+export const getAllBooks = async () => {
+  let allBooks: any[] = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const response = await axiosInstance.get("/Book/GetAllBooks", {
+      params: { page, size: 15 },
+    });
+
+    const data = response.data;
+    allBooks = allBooks.concat(data.books);
+    totalPages = data.totalPages;
+    page++;
+  } while (page <= totalPages);
+
+  return allBooks;
+};
+
 
 export const keywordSearch = async (keyword: string, page = 1, size = 15) => {
   try {
@@ -25,6 +41,7 @@ export const keywordSearch = async (keyword: string, page = 1, size = 15) => {
 export const fetchBookByISBNGoogleApi = async (isbn: string) => {
   try {
     const response = await axios.get(
+      
       `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${GOOGLE_API_KEY}`
     );
 

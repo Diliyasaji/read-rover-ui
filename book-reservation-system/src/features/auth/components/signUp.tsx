@@ -7,7 +7,7 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
-import {  setSkipSignIn, signUpAdmin } from "../services/authService";
+import { signUpAdmin } from "../services/authService";
 import { setUser } from "../redux/slice/AuthSlice";
 import { validateUserInputs } from "../services/utils/auth.utils"; 
 import { setAuthToken } from "../../../service/interceptor/Interceptor";
@@ -29,14 +29,12 @@ export const Signup = () => {
 
         const errors = validateUserInputs(firstName, lastName, email, password);
         if (errors.length > 0) {
-            // Show all errors as a single string (or modify to show a list)
             setError(errors.join(" "));
             return;
         }
 
         setLoading(true);
         try {
-            setSkipSignIn();
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
