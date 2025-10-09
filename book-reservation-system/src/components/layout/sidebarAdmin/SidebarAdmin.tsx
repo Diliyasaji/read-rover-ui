@@ -8,7 +8,7 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import  '../sidebarAdmin/SidebarAdmin.css';
 import { styled } from '@mui/material/styles';
 import '../sidebarAdmin/SidebarAdmin.css';
-import { getSidebarWidth } from "../../../Global.Helper";
+import { getSidebarWidth } from "../../../Golobal.Helper";
 
 
 const StyledDrawer = styled(Drawer, {

@@ -40,7 +40,7 @@ const Navbar = ({
         setAnchorUser(null);
         signOut(Auth)
         dispatch(clearUser())
-        navigate("/signup");
+        navigate("/login");
     };
 
     return (

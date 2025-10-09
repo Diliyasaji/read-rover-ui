@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, onIdTokenChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
@@ -26,37 +26,44 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
-      if (currentUser) {
-        const token = await currentUser.getIdToken();
-        setAuthToken(token);
+    const unsubscribeAuth = onAuthStateChanged(Auth, async (currentUser) => {
+      if (!currentUser) {
+        dispatch(clearUser());
+        return;
+      }
 
-        if (consumeSkipNextAuthEffect()) {
-          setAuthChecked(true);
-          return;
-        }
+      const token = await currentUser.getIdToken();
+      setAuthToken(token);
 
-        const data = await signinAdmin();
-        if (data.user) {
-          dispatch(
-            setUser({
-              firstName: data.user.firstName || "Admin",
-              lastName: data.user.lastName || "User",
-              email: data.user.email,
-              token,
-              role: data.user.role,
-            })
-          );
-        } else {
-          dispatch(clearUser());
-        }
+      if (consumeSkipNextAuthEffect()) return;
+
+      const data = await signinAdmin();
+      if (data.user) {
+        dispatch(
+          setUser({
+            firstName: data.user.firstName || "Admin",
+            lastName: data.user.lastName || "User",
+            email: data.user.email,
+            token,
+            role: data.user.role,
+          })
+        );
       } else {
         dispatch(clearUser());
       }
-      setAuthChecked(true);
     });
 
-    return () => unsubscribe();
+    const unsubscribeToken = onIdTokenChanged(Auth, async (currentUser) => {
+      if (currentUser) {
+        const token = await currentUser.getIdToken();
+        setAuthToken(token);
+      }
+    });
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeToken();
+    };
   }, [dispatch]);
 
 

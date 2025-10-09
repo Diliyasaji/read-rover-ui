@@ -4,7 +4,9 @@ import Navbar from "../../../../../components/layout/navbar/Navbar";
 import '../home/Home.css';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
-import { getSidebarWidth } from "../../../../../Global.Helper";
+import { getSidebarWidth } from "../../../../../Golobal.Helper";
+
+
 interface HomeProps {
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
