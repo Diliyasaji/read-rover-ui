@@ -5,9 +5,10 @@ import MenuBookIcon from "@mui/icons-material/MenuBook";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
-import "../managebooks/ManageBooks.css";
+import "./ManageBooks.css";
 import AddIcon from "@mui/icons-material/Add";
 import AddBookForm from "./components/AddBookForm";
+
 interface ManageBooksProps {
   sidebarOpen: boolean;
   drawerWidth: number;
@@ -26,7 +27,6 @@ const statConfig: Record<
   "Pending": { color: "#6a1b9a", icon: PeopleAltIcon },
 };
 
-// Backend response (no color/icon)
 const dashboardStats = [
   { label: "Total Books", value: 14 },
   { label: "Available", value: 6 },
@@ -48,63 +48,60 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
   const handleAddBookClick = () => setShowForm(true);
   const handleCloseForm = () => setShowForm(false);
 
-
   return (
     <>
-      <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <Box
-        component="main"
-        className={`managebooks-main ${sidebarOpen ? "managebooks-main-open" : ""
-          }`}
-        style={dynamicStyles}
+      <Box sx={{minHeight: "100vh",backgroundColor: "var(--bg-colour-white) !important"}}
       >
-        <Grid container spacing={2}>
-          {dashboardStats.map((stat, index) => {
-            const { color, icon: Icon } = statConfig[stat.label];
-            return (
-              <Grid size={3} key={index}>
-                <Paper
-                  elevation={1}
-                  sx={{
-                    borderRadius: 2,
-                    p: 2.5,
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    border: "1px solid #e0e0e0",
-                    backgroundColor: "#fff",
-                  }}
-                >
-                  <Box>
-                    <Typography variant="body2" color="text.secondary">
-                      {stat.label}
-                    </Typography>
-                    <Typography variant="h5" fontWeight="bold" sx={{ color }}>
-                      {stat.value}
-                    </Typography>
-                  </Box>
-                  <Icon fontSize="large" sx={{ color }} />
-                </Paper>
-              </Grid>
-            );
-          })}
-        </Grid>
-        <Box
-          display="flex"
-          flexDirection="row"
-          justifyContent="flex-end"
-          marginTop="10px"
-          marginX="10px"
-        >
-          <Button className="addButton" startIcon={<AddIcon />} onClick={handleAddBookClick}>
-            Add Book
-          </Button>
-        </Box>
+        <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-        {showForm && <AddBookForm onClose={handleCloseForm} />}
+        <Box
+          component="main"
+          className={`managebooksMain ${sidebarOpen ? "managebooksMainOpen" : `drawerWidth70`
+            }`}
+
+        >
+          <Grid container spacing={2}>
+            {dashboardStats.map((stat, index) => {
+              const { color, icon: Icon } = statConfig[stat.label];
+              return (
+                <Grid size={3} key={index}>
+                  <Paper
+                    elevation={1}
+                    sx={{
+                      borderRadius: 2, p: 2.5, display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #e0e0e0", backgroundColor: "#fff",
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="body2" color="text.secondary">
+                        {stat.label}
+                      </Typography>
+                      <Typography variant="h5" fontWeight="bold" >
+                        {stat.value}
+                      </Typography>
+                    </Box>
+                    <Icon fontSize="large" />
+                  </Paper>
+                </Grid>
+              );
+            })}
+          </Grid>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="flex-end"
+            marginTop="10px"
+            marginX="10px"
+          >
+            <Button className="addButton" startIcon={<AddIcon />} onClick={handleAddBookClick}>
+              Add Book
+            </Button>
+          </Box>
+
+          {showForm && <AddBookForm onClose={handleCloseForm} />}
+        </Box>
       </Box>
     </>
+
   );
 };
 

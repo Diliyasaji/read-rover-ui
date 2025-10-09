@@ -1,17 +1,4 @@
-import { axiosInstance } from "../../../service/interceptor/Interceptor";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-const API = axiosInstance.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-export const setAuthToken = (token: string) => {
-  API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-};
+import { axiosInstance, setAuthToken } from "../../../service/interceptor/Interceptor";
 export interface SignupPayload {
   firstName: string;
   lastName: string;
@@ -19,11 +6,30 @@ export interface SignupPayload {
 }
 
 export const signUpAdmin = async (payload: SignupPayload) => {
-  const response = await API.post("/users/signup", payload);
+  const response = await axiosInstance.post("/users/signup", payload);
   return response.data;
 };
 
 export const signinAdmin = async () => {
-  const response = await API.post("/users/signin");
+  const response = await axiosInstance.post("/users/signin");
+  const { token } = response.data;
+
+  if (token) {
+    setAuthToken(token);
+  }
+
   return response.data;
 };
+let canSkipSignIn = false;
+
+export function setSkipSignIn() {
+  canSkipSignIn = true;
+}
+
+export function consumeSkipNextAuthEffect() {
+  if (canSkipSignIn) {
+    canSkipSignIn = false;
+    return true;
+  }
+  return false;
+}

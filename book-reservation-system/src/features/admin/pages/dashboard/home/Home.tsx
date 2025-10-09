@@ -4,14 +4,11 @@ import Navbar from "../../../../../components/layout/navbar/Navbar";
 import '../home/Home.css';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
-import { getSidebarWidth } from "../../../../../components/layout/sidebarAdmin/SidebarAdmin";
-
-
+import { getSidebarWidth } from "../../../../../Global.Helper";
 interface HomeProps {
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
 const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
     const user = useSelector((state: RootState) => state.auth.user);
   return (
@@ -34,5 +31,4 @@ const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
     </>
   );
 };
-
 export default Home;

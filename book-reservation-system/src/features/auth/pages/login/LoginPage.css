@@ -67,6 +67,7 @@
 
 .loginButton:hover {
   text-decoration: underline;
+  cursor: pointer;
 }
  
 .mainBox{

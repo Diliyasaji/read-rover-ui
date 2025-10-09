@@ -8,12 +8,8 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import  '../sidebarAdmin/SidebarAdmin.css';
 import { styled } from '@mui/material/styles';
 import '../sidebarAdmin/SidebarAdmin.css';
+import { getSidebarWidth } from "../../../Global.Helper";
 
-const drawerWidth = 240;
-const collapsedWidth = 70; 
-
-export const getSidebarWidth = (open: boolean) =>
-    open ? drawerWidth : collapsedWidth;
 
 const StyledDrawer = styled(Drawer, {
     shouldForwardProp: (prop) => prop !== "open",
@@ -70,7 +66,9 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
                                     px: open ? 2 : 0,
                                 }}
                             >
-                                <Box sx={{ minWidth: 40, display: "flex", justifyContent: "center" }}>
+                                <Box 
+                                // sx={{ minWidth: 40, display: "flex", justifyContent: "center" }}
+                                >
                                     {item.icon}
                                 </Box>
                                 {open && <ListItemText primary={item.text} />}
