@@ -20,16 +20,3 @@ export const signinAdmin = async () => {
 
   return response.data;
 };
-let canSkipSignIn = false;
-
-export function setSkipSignIn() {
-  canSkipSignIn = true;
-}
-
-export function consumeSkipNextAuthEffect() {
-  if (canSkipSignIn) {
-    canSkipSignIn = false;
-    return true;
-  }
-  return false;
-}

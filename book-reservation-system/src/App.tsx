@@ -15,7 +15,6 @@ import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBook
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { setAuthToken } from "./service/interceptor/Interceptor";
-import { consumeSkipNextAuthEffect, signinAdmin } from "./features/auth/services/authService";
 import LoginPage from "./features/auth/pages/login/loginPage";
 
 export default function App() {
@@ -29,10 +28,7 @@ export default function App() {
       if (currentUser) {
         const token = await currentUser.getIdToken();
         setAuthToken(token);
-        if (consumeSkipNextAuthEffect()) {
-          setAuthChecked(true);
-          return;
-        }
+     
         const data = await signinAdmin();
         if (data.user) {
           dispatch(
