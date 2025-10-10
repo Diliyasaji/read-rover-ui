@@ -6,8 +6,6 @@ interface ReservationsProps {
     sidebarOpen: boolean;
     drawerWidth: number;
     setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-
-
 }
 
 const NAVBAR_HEIGHT = 64;
@@ -25,7 +23,6 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth, s
                 <Paper className="reservations-paper">
                     <h1 className="reservations-heading">Welcome to ReadRover!</h1>
                     <p className="reservations-paragraph">This is admin Reservation Managment portal</p>
-
                 </Paper>
             </Box>
         </>

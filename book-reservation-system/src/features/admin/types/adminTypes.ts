@@ -1,1 +1,52 @@
+import { Dispatch, SetStateAction } from "react";
+
 export type AdminID = string;
+export interface HomePageProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: Dispatch<SetStateAction<boolean>>;
+}
+export interface BookSearchParams {
+  keyword?: string;
+  author?: string;
+  category?: number;
+  page?: number;
+  size?: number;
+}
+export enum BookCategory {
+  Fiction = 1,
+  NonFiction = 2,
+  Science = 3,
+  Technology = 4,
+  History = 5,
+  Biography = 6,
+  Fantasy = 7,
+  Mystery = 8,
+}
+
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+  description: string;
+  category: BookCategory;
+  coverImage?: string;
+}
+
+export interface BooksResponse {
+  totalBooks: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+  books: Book[];
+}
+
+export interface BrowseCatalogProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  searchQuery: string;
+  filters: {
+    authors: boolean;
+    category: BookCategory | null;
+  };
+}
+

@@ -116,9 +116,8 @@ const Navbar = ({
                     </Box>
                 </Toolbar>
             </AppBar>
-            {user?.role === "Admin" && (
                 <AdminSidebar open={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-            )}
+            
         </>
     );
 };
