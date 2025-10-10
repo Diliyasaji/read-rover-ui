@@ -7,7 +7,7 @@
 .home{
     margin-right: 24px !important;
 }
-.idebarList{
+.sidebarList{
     color: var(--bg-colour-white) !important;
     background-color: var(--primary-bg-color) !important;   
 }
