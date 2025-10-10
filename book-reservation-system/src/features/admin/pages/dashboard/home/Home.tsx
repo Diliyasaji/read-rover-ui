@@ -11,7 +11,6 @@ interface HomeProps {
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
 const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
     const user = useSelector((state: RootState) => state.auth.user);
   return (
@@ -34,5 +33,4 @@ const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
     </>
   );
 };
-
 export default Home;

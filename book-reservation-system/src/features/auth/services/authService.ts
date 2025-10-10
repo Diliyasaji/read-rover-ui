@@ -15,7 +15,6 @@ export const signinAdmin = async () => {
   const { token } = response.data;
 
   if (token) {
-    localStorage.setItem("token", token);
     setAuthToken(token);
   }
 

@@ -11,12 +11,11 @@ import Home from "./features/admin/pages/dashboard/home/Home";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
-import {  signinAdmin } from "./features/auth/services/authService";
-import { consumeSkipNextAuthEffect } from "./service/user.service";
-import LoginPage from "./features/auth/pages/login/LoginPage";
-import Signup from "./features/auth/components/SignUp";
+import { signinAdmin } from "./features/auth/services/authService";
+import LoginPage from "./features/auth/pages/login/loginPage";
+import Signup from "./features/auth/components/Signup";
 import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
-import AdminDashboardPage from "./features/admin/pages/dashboard/AdminDashboardpage";
+import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { setAuthToken } from "./service/interceptor/Interceptor";
 
 export default function App() {
@@ -36,7 +35,6 @@ export default function App() {
       const token = await currentUser.getIdToken();
       setAuthToken(token);
 
-      if (consumeSkipNextAuthEffect()) return;
 
       const data = await signinAdmin();
       if (data.user) {
@@ -70,7 +68,6 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public Routes */}
       <Route
         path="/"
         element={isAuthenticated ? <Navigate to="/home" replace /> : <Navigate to="/login" replace />}
@@ -81,7 +78,6 @@ export default function App() {
       />
       <Route path="/signup" element={<Signup />} />
 
-      {/* Protected Routes */}
       <Route
         path="/home"
         element={

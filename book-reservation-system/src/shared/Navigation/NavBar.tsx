@@ -34,10 +34,9 @@ const Navbar: React.FC<{ sidebarOpen: boolean; setSidebarOpen: React.Dispatch<Re
   };
 
   const handleLogout = () => {
-    console.log("User logged out");
     setAnchorUser(null);
     signOut(Auth)
-    navigate("/");
+    navigate("/login");
   };
 
   return (

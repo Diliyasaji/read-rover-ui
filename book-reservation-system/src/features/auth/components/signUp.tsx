@@ -7,52 +7,40 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { AuthError } from "../types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
-import {  signUpAdmin } from "../services/authService";
+import { signUpAdmin } from "../services/authService";
 import { setUser } from "../redux/slice/AuthSlice";
-import { setSkipSignIn } from "../../../service/user.service";
+import { validateUserInputs } from "../services/utils/auth.utils"; 
 import { setAuthToken } from "../../../service/interceptor/Interceptor";
 
 export const Signup = () => {
     const navigate = useNavigate();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
-    const [role, setRole] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const validateInputs = () => {
-        if (!firstName.trim()) return "First name is required.";
-        if (!lastName.trim()) return "Last name is required.";
-        if (!email) return "Email is required.";
-        if (email.length > 100) return "Email cannot exceed 100 characters.";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-            return "Invalid email format.";
-        if (!password) return "Password is required.";
-        if (password.length < 6)
-            return "Password must be at least 6 characters long.";
-        return "";
-    };
+    const [error, setError] = useState<string | string[]>("");
 
     const dispatch = useDispatch();
 
     const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
-        const validationError = validateInputs();
-        if (validationError) {
-            setError(validationError);
+
+        const errors = validateUserInputs(firstName, lastName, email, password);
+        if (errors.length > 0) {
+            setError(errors.join(" "));
             return;
         }
 
         setLoading(true);
         try {
-            setSkipSignIn();
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-            const role = 'User'
-            const data = await signUpAdmin({ firstName, lastName, role: role });
+            const role = "User";
+            const data = await signUpAdmin({ firstName, lastName, role });
+
             dispatch(setUser({
                 firstName: data.user.firstName,
                 lastName: data.user.lastName,
@@ -63,71 +51,105 @@ export const Signup = () => {
 
             navigate("/home");
         } catch (err: any) {
-            const error = err as AuthError;
-            if (error.code === "auth/email-already-in-use") {
+            const authError = err as AuthError;
+            if (authError.code === "auth/email-already-in-use") {
                 setError("This email is already registered.");
-            } else if (error.code === "auth/invalid-email") {
+            } else if (authError.code === "auth/invalid-email") {
                 setError("Invalid email format.");
-            } else if (error.code === "auth/weak-password") {
+            } else if (authError.code === "auth/weak-password") {
                 setError("Password is too weak. Use a stronger one.");
-            } else if (error.response?.data) {
-                setError(error.response.data);
+            } else if (authError.response?.data) {
+                setError(authError.response.data);
             } else {
-                setError(error.message || "Signup failed. Please try again.");
+                setError(authError.message || "Signup failed. Please try again.");
             }
         } finally {
             setLoading(false);
         }
     };
+
     return (
-        <Box display={"flex"} flexDirection={"row"}>
+        <Box className='signupContainer'>
             <Box className="loginPage">
-                <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1, color: "#fff", }} />
+                <Box className='signupTitleBox'>
+                    <AutoStoriesIcon className="icon" sx={{fontSize:60}}/>
                     <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
                 </Box>
-                <Box className="loginContainer">
+                <Box className="loginContainer" >
                     <Typography variant="h5" className="formTitle">
                         Signup
                     </Typography>
                     <form className="loginForm" onSubmit={handleSignUp}>
-                        <TextField label="First Name" variant="outlined" size="small" fullWidth margin="normal" value={firstName} onChange={(e) => setFirstName(e.target.value)}
+                        <TextField
+                            label="First Name"
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            margin="normal"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
                         />
-                        <TextField label="Last Name" variant="outlined" size="small" fullWidth margin="normal" value={lastName} onChange={(e) => setLastName(e.target.value)}
+                        <TextField
+                            label="Last Name"
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            margin="normal"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
                         />
-                        <TextField label="Email" type="email" variant="outlined" size="small" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)}
+                        <TextField
+                            label="Email"
+                            type="email"
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            margin="normal"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                         />
-                        <TextField label="Password" type="password" variant="outlined" size="small" fullWidth margin="normal" value={password} onChange={(e) => setPassword(e.target.value)}
+                        <TextField
+                            label="Password"
+                            type="password"
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                            margin="normal"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
 
                         {error && (
                             <Typography color="error" fontSize="12px" sx={{ mt: 1 }}>
-                                {error}
+                                {Array.isArray(error) ? error.join(" ") : error}
                             </Typography>
                         )}
 
-                        <Button sx={{ mt: 2 }} variant="contained" color="primary" type="submit" disabled={loading}
+                        <Button
+                            sx={{ mt: 2 }}
+                            variant="contained"
+                            color="primary"
+                            type="submit"
+                            disabled={loading}
                         >
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
-                        <Box display={'flex'} flexDirection={'row'} gap={1} marginTop={2}>
-                            <Typography color="grey">
-                                Already have an account?
-                            </Typography>
-                            <Typography className="loginButton" onClick={() => navigate("/login")}
+
+                        <Box className='loginBtnContainer'>
+                            <Typography color="grey">Already have an account?</Typography>
+                            <Typography
+                                className="loginButton"
+                                onClick={() => navigate("/login")}
                             >
                                 Login
                             </Typography>
                         </Box>
                     </form>
                 </Box>
-            </Box >
-            {/* <Box className="imageContainer" ></Box> */}
-
-        </Box >
-
+            </Box>
+        </Box>
     );
 };
 

@@ -36,7 +36,6 @@ const Navbar = ({
     };
 
     const handleLogout = () => {
-        console.log("User logged out");
         setAnchorUser(null);
         signOut(Auth)
         dispatch(clearUser())
