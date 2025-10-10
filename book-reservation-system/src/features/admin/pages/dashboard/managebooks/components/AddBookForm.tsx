@@ -45,20 +45,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<
-    "success" | "error"
-  >("success");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
+    "success"
+  );
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<AddBookDetails>({
-    bookTitle: "",
-    bookDescription: "",
-    bookAuthor: "",
-    coverImageUrl: "",
-    noOfCopies: 1,
-    isbnCode: "",
-  });
 
-
+  // 🔍 Fetch book info by ISBN
   const handleISBNSearch = async () => {
     const isbnCode = getValues("isbnCode").trim();
 
@@ -82,15 +74,11 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       } else {
         const bookData = await fetchBookByISBNGoogleApi(isbnCode);
         if (bookData) {
+          // Title & Author
           setValue("bookTitle", bookData.title);
           setValue("bookAuthor", bookData.authors.join(", "));
 
-          setFormData((prev) => ({
-            ...prev,
-            bookTitle: bookData.title,
-            bookAuthor: bookData.authors.join(", "),
-          }));
-
+          // Description
           let desc = bookData.description || "";
           if (desc.length > 255) {
             const truncated = desc.slice(0, 255);
@@ -101,22 +89,18 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
               desc = truncated;
             }
           }
-
           setValue("bookDescription", desc);
-          setFormData((prev) => ({ ...prev, bookDescription: desc }));
 
+          // Cover image
           if (bookData.thumbnail) {
             setPreviewUrl(bookData.thumbnail);
             setValue("coverImageUrl", bookData.thumbnail);
-            setFormData((prev) => ({ ...prev, coverImageUrl: bookData.thumbnail }));
           }
 
           setSnackbarMessage("Book data fetched from Google API!");
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
-        }
-
-        else {
+        } else {
           setSnackbarMessage("No book found with this ISBN.");
           setSnackbarSeverity("error");
           setSnackbarOpen(true);
@@ -130,29 +114,19 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     } finally {
       setLoading(false);
     }
-  }
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileOrValue = e.target.files?.[0];
+  };
 
-    if (fileOrValue instanceof File) {
-      const preview = URL.createObjectURL(fileOrValue);
+  // 📸 Handle image upload
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const preview = URL.createObjectURL(file);
       setPreviewUrl(preview);
-      setValue("coverImageUrl", fileOrValue);
-    } else if (fileOrValue) {
-      setPreviewUrl(fileOrValue as string);
-      setValue("coverImageUrl", fileOrValue);
+      setValue("coverImageUrl", preview);
     }
   };
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
 
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: value };
-      console.log("Updated form data:", updated);
-      return updated;
-    });
-  };
-
+  // ✅ Submit form
   const onSubmit = async (data: AddBookDetails) => {
     try {
       const payload = {
@@ -164,6 +138,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
         coverImageUrl: data.coverImageUrl || "",
       };
 
+      console.log("Submitting payload:", payload);
       await addBookByAdmin(payload);
 
       setSnackbarMessage("Book added successfully!");
@@ -193,12 +168,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
           Enter book details to add to the catalog
         </Typography>
 
-        <Box className='isbnTextField' >
+        <Box className="isbnTextField">
           <Controller
             name="isbnCode"
             control={control}
             rules={{ required: "ISBN is required" }}
-            render={({ field }: any) => (
+            render={({ field }) => (
               <TextField
                 {...field}
                 label="ISBN"
@@ -223,53 +198,74 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
             <Grid size={12}>
-              <TextField
-                fullWidth
-                label="Title"
+              <Controller
                 name="bookTitle"
-                value={formData.bookTitle}
-                onChange={handleChange}
-                required
-                size="small"
+                control={control}
+                rules={{ required: "Title is required" }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label="Title"
+                    required
+                    size="small"
+                  />
+                )}
               />
             </Grid>
 
             <Grid size={6}>
-              <TextField
-                fullWidth
-                label="Author"
+              <Controller
                 name="bookAuthor"
-                value={formData.bookAuthor}
-                onChange={handleChange}
-                required
-                size="small"
+                control={control}
+                rules={{ required: "Author is required" }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label="Author"
+                    required
+                    size="small"
+                  />
+                )}
               />
             </Grid>
+
             <Grid size={6}>
-              <TextField
-                fullWidth
-                label="Number of Copies"
+              <Controller
                 name="noOfCopies"
-                type="number"
-                value={formData.noOfCopies}
-                onChange={handleChange}
-                inputProps={{ min: 1 }}
-                required
-                size="small"
+                control={control}
+                rules={{ required: true, min: 1 }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label="Number of Copies"
+                    type="number"
+                    inputProps={{ min: 1 }}
+                    required
+                    size="small"
+                  />
+                )}
               />
             </Grid>
 
             <Grid size={12}>
-              <TextField
-                fullWidth
-                label="Description"
+              <Controller
                 name="bookDescription"
-                multiline
-                minRows={3}
-                value={formData.bookDescription}
-                onChange={handleChange}
-                required
-                size="small"
+                control={control}
+                rules={{ required: "Description is required" }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label="Description"
+                    multiline
+                    minRows={3}
+                    required
+                    size="small"
+                  />
+                )}
               />
             </Grid>
 
@@ -291,9 +287,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
               </Grid>
 
               {previewUrl && (
-                <Grid
-                  size={4} className='previewImage'
-                >
+                <Grid size={4} className="previewImage">
                   <img
                     src={previewUrl}
                     alt="Cover Preview"
@@ -310,7 +304,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
           </Grid>
 
 
-          <Box className='addBookBtn' >
+          <Box className="addBookBtn">
             <Button onClick={onClose} variant="outlined" color="inherit">
               Cancel
             </Button>

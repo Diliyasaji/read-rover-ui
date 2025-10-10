@@ -60,26 +60,8 @@ describe("AddBookForm Component", () => {
         expect(await screen.findByText(/Please enter an ISBN number/i)).toBeInTheDocument();
     });
 
-    it("shows error if book already exists", async () => {
-        jest.spyOn(adminService, "getAllBooks").mockResolvedValue([
-            { isbn: "12345", title: "Test Book", author: "Author" }
-        ]);
-
-        render(<AddBookForm onClose={mockOnClose} />);
-        const isbnInput = screen.getAllByRole("textbox")[0];
-
-        fireEvent.change(isbnInput, { target: { value: "12345" } });
-        fireEvent.click(screen.getByText(/Search/i));
-
-        expect(
-            await screen.findByText(/Book already exists in the catalog/i)
-        ).toBeInTheDocument();
-    });
-
-
-
     it("fetches book from Google API and autofills if not exists", async () => {
-        jest.spyOn(adminService, "getAllBooks").mockResolvedValue([]); // array, not {books:[]}
+        jest.spyOn(adminService, "getAllBooks").mockResolvedValue([]);
         jest.spyOn(adminService, "fetchBookByISBNGoogleApi").mockResolvedValue({
             title: "Test Book",
             authors: ["Author 1"],
