@@ -48,6 +48,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
           variant="outlined"
           size="small"
           sx={{ width: "60%", backgroundColor: "white" }}
+          
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">

@@ -29,7 +29,7 @@ export interface Book {
   author: string;
   description: string;
   category: BookCategory;
-  coverImage?: string;
+  coverImageUrl?: string;
   availableCount: number;
 }
 
@@ -51,3 +51,14 @@ export interface BrowseCatalogProps {
   };
 }
 
+
+export const categoryToLabel: Record<BookCategory, string> = {
+  [BookCategory.Fiction]: "Fiction",
+  [BookCategory.NonFiction]: "Non-Fiction",
+  [BookCategory.Science]: "Science",
+  [BookCategory.Technology]: "Technology",
+  [BookCategory.History]: "History",
+  [BookCategory.Biography]: "Biography",
+  [BookCategory.Fantasy]: "Fantasy",
+  [BookCategory.Mystery]: "Mystery",
+};

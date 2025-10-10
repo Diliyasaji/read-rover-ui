@@ -38,7 +38,7 @@ export const keywordSearch = async ({
 
 export const getAllBooks = async (page = 1) => {
   try {
-    const response = await axiosInstance.get("/Book/search", {
+    const response = await axiosInstance.get("/Book/all", {
       params: { page },
     });
     return response.data;

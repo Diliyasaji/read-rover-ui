@@ -45,7 +45,7 @@ const Navbar = ({
 
     return (
         <>
-            <AppBar className="navbarAppbar" position="relative" >
+            <AppBar className="navbarAppbar">
                 <Toolbar className="navbarToolbar" >
                     <Box className="navbar-box" display="flex" alignItems="center" >
                         {user?.role === "Admin" && (

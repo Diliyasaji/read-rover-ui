@@ -2,6 +2,9 @@
 
 :root {
   --modal-image-hight: 350px;
+  --min-width-book-card: 170px;
+  --max-width-book-card: 190px;
+  --image-width: 220px
 }
 
 .homeMain {
@@ -9,8 +12,9 @@
   padding-right: 24px;
   transition: margin-left 0.3s;
   background: var(--bg-colour-white);
-  min-height: 88.3vh;
+  min-height: 96vh;
   display: flex;
+  margin-top: -40px;
 }
 
 .bookCard {
@@ -25,12 +29,9 @@
 .homePaper {
   background: var(--bg-colour-white) !important;
   box-shadow: none !important;
-}
-
-.bookImage {
-  height: 300px;
-  object-fit: contain;
-  border-radius: 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
 }
 
 .bookImageModel {
@@ -54,6 +55,7 @@
 .homePaper {
   width: 100%;
   padding: 24px;
+  margin-top: 50px;
   background-color: #fff;
   border-radius: 16px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
@@ -62,31 +64,32 @@
 .bookCard {
   cursor: pointer;
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  border-radius: 12px;
+  border-radius: 10px !important;
+  min-width: var(--min-width-book-card);
+  max-width: var(--max-width-book-card);
+  width: 250px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .bookCard:hover {
   transform: scale(1.05);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
 .bookImageContainer {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 16px;
 }
 
 .bookImage {
-  width: 150px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 8px;
-  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  object-fit: fill;
+  height: var(--image-width);
 }
 
 .bookCardContent {
-  text-align: center;
   padding: 16px;
 }
 
@@ -120,30 +123,55 @@
 
 .searchButton {
   padding: 2px !important;
-  padding-top: 20px !important;
+  padding-top: 30px !important;
   display: flex;
   justify-content: center !important;
   align-items: center !important;
   background-color: var(--bg-colour-white);
 }
 
+.bookGrid{
+    display: flex;
+    justify-content: center;
+}
 
+.paginationContainer{
+    display: flex;
+    justify-content: center;
+  }
+.pagination{
+  margin-top: 40px;
+}
+
+.titleText{
+    font-weight: 600 !important;
+    font-size: 16px  !important;
+}
+
+.bookCardContent {
+  flex-grow: 1;
+  text-align: center;
+}
 @media (max-width: 768px) {
   .modalContainer {
     flex-direction: row;
   }
 
   :root {
-    --modal-image-hight: 250px;
+    --modal-image-hight: 290px;
+    --min-width-book-card: 150px;
+    --max-width-book-card: 200px;
+    --image-width: 200px  
   }
-
+  .homeMain{
+    margin-left: 70px !important;
+  }
 }
 
 @media (max-width: 1024px) {
   .modalContainer {
     flex-direction: row;
   }
-
   :root {
     --modal-image-hight: 270px;
   }
