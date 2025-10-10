@@ -1,7 +1,8 @@
 .manageBookContainer {
-  min-height: 100vh;
+  min-height: 87.6vh;
   max-height: 100vh;
   background-color: var(--bg-colour-white) !important;
+  margin-top: 100px;
 }
 .manageBookMain {
   padding-top: 20px;

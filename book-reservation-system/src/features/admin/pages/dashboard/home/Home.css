@@ -6,7 +6,10 @@
   --max-width-book-card: 190px;
   --image-width: 260px
 }
-
+.homeContainerBox{
+    margin-top: 100px;
+  
+}
 .homeMain {
   padding-left: 24px;
   padding-right: 24px;
@@ -14,7 +17,6 @@
   background: var(--bg-colour-white);
   min-height: 96vh;
   display: flex;
-  margin-top: -40px;
 }
 
 .bookCard {

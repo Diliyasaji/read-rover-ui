@@ -36,7 +36,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
   };
 
   return (
-    <Box>
+    <Box className="homeContainerBox">
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Box className="searchButton" sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <TextField
