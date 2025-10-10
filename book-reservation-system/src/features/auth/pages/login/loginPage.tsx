@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import "./LoginPage.css";
-import SignIn from "../../components/Signin";
+import SignIn from "../../components/SignIn";
 export const LoginPage = () => {
   return (
     <Box className='signupContainer'>
