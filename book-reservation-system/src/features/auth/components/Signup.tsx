@@ -49,7 +49,7 @@ export const Signup = () => {
             const userCredential = await createUserWithEmailAndPassword(Auth, email, password);
             const token = await userCredential.user.getIdToken();
             setAuthToken(token);
-            const role = 'User'
+            const role = 'Admin'
             const data = await signUpAdmin({ firstName, lastName, role: role });
             dispatch(setUser({
                 firstName: data.user.firstName,
@@ -122,8 +122,6 @@ export const Signup = () => {
                     </form>
                 </Box>
             </Box >
-            {/* <Box className="imageContainer" ></Box> */}
-
         </Box >
 
     );

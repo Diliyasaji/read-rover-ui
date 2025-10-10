@@ -33,7 +33,6 @@ export const loginUser = async (email: string, password: string) => {
     return userCredential.user;
   } catch (error: any) {
     console.error("Error logging in:", error.message);
-    // Firebase may throw plain objects or Error instances
     throw new Error(error?.message || "Unknown Error");
   }
 };
