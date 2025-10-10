@@ -129,7 +129,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                       <Box className="bookImageContainer">
                         <img
                           src={
-                            book.coverImage ||
+                            book.coverImageUrl ||
                             "https://blog-cdn.reedsy.com/directories/gallery/248/large_65b0ae90317f7596d6f95bfdd6131398.jpg"
                           }
                           alt={book.title}
