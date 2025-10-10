@@ -137,7 +137,7 @@ export const Signup = () => {
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
 
-                        <Box display={"flex"} flexDirection={"row"} gap={1} marginTop={2}>
+                        <Box className='loginBtnContainer'>
                             <Typography color="grey">Already have an account?</Typography>
                             <Typography
                                 className="loginButton"
