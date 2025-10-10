@@ -39,7 +39,7 @@ const FilterPopover: React.FC<FilterPopoverProps> = ({
           <FormControlLabel
             control={
               <Checkbox
-                checked={!filters.authors}
+                checked={filters.authors}
                 onChange={() =>
                   setFilters((prev) => ({ ...prev, authors: !prev.authors }))
                 }

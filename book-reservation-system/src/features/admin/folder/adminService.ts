@@ -28,7 +28,7 @@ export const keywordSearch = async ({
     if (author.trim()) params.author = author.trim();
     if (category !== null) params.category = category;
 
-    const response = await axiosInstance.get("/Book/paginated", { params });
+    const response = await axiosInstance.get("/Book/search", { params });
     return response.data;
   } catch (error) {
     console.error("Error searching books:", error);
@@ -38,7 +38,7 @@ export const keywordSearch = async ({
 
 export const getAllBooks = async (page = 1) => {
   try {
-    const response = await axiosInstance.get("/Book/books", {
+    const response = await axiosInstance.get("/Book/search", {
       params: { page },
     });
     return response.data;

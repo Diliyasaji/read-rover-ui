@@ -15,7 +15,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/home.css";
-import { getAllBooks, keywordSearch } from "../../../../services/adminService";
+import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import { Book, BookCategory, BooksResponse, BrowseCatalogProps } from "../../../../types/adminTypes";
 export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fiction]: "Fiction",
@@ -45,7 +45,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
     try {
       setLoading(true);
       let data;
-
+      
       const { authors, category } = filters;
 
       if (authors) {
@@ -70,7 +70,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         data = await getAllBooks(page);
       }
 
-      setBooksData(data);
+      setBooksData(data.data);
     } catch (error) {
       console.error("Error fetching books:", error);
     } finally {
@@ -83,7 +83,6 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   const handleCardClick = (book: Book) => setSelectedBook(book);
   const handleCloseModal = () => setSelectedBook(null);
-
   return (
     <>
       <Box
@@ -140,6 +139,9 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                       <CardContent className="bookCardContent">
                         <Typography variant="h6" noWrap>
                           {book.title}
+                        </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                          {book.category}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {book.author}
@@ -251,7 +253,12 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
               </Typography>
             </Box>
             <Box display="flex" mt={"auto"} justifyContent="flex-end">
-              <Button variant="contained">Reserve</Button>
+                <Button
+                variant="contained"
+                disabled={selectedBook.availableCount === 0}
+              >
+                {selectedBook.availableCount === 0 ? "Not Available" : "Reserve"}
+              </Button>
             </Box>
           </Box>
         )}

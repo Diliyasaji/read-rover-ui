@@ -30,6 +30,7 @@ export interface Book {
   description: string;
   category: BookCategory;
   coverImage?: string;
+  availableCount: number;
 }
 
 export interface BooksResponse {
