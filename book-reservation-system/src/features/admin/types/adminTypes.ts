@@ -1,21 +1,49 @@
-export type ApiEnvelope<T> = {
-  isSuccess: boolean;
-  message: string;
-  data: T | null;
-  error?: unknown;
-};
+import { Dispatch, SetStateAction } from "react";
 
-export type BookCard = {
+export type AdminID = string;
+export interface HomePageProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: Dispatch<SetStateAction<boolean>>;
+}
+export interface BookSearchParams {
+  keyword?: string;
+  author?: string;
+  category?: number;
+  page?: number;
+  size?: number;
+}
+export interface CatalogPaginationParams{
+  page: number;
+  size: number;
+}
+export enum BookCategory {
+  Fiction = 1,
+  NonFiction = 2,
+  Science = 3,
+  Technology = 4,
+  History = 5,
+  Biography = 6,
+  Fantasy = 7,
+  Mystery = 8,
+}
+
+export interface Book {
   id: number;
   title: string;
   author: string;
   description: string;
-  category: string;           // display name from API
+  category: string;
   isbn: string;
   coverImageUrl?: string;
 };
 
 export type BookPage = {
+  category: BookCategory;
+  coverImageUrl?: string;
+  availableCount: number;
+}
+
+export interface BooksResponse {
   totalBooks: number;
   totalPages: number;
   currentPage: number;
@@ -24,15 +52,13 @@ export type BookPage = {
 };
 
 export type UpdateBookRequest = {
-  // IMPORTANT: your backend uses [JsonPropertyName("Isbn")] -> capital I
   Isbn: string;
   title: string;
   author: string;
   description: string;
-  category: number;           // enum id (Fiction=1, etc)
-  noOfCopies: number;         // kept for API shape (your service uses rows)
+  category: number;
+  noOfCopies: number;
   addCopies?: number;
-  removeCopies?: number;
   coverImageUrl?: string;
 };
 
@@ -42,7 +68,30 @@ export type UpdateBookResponse = {
   title: string;
   author: string;
   description: string;
-  category: string;           // display name
+  category: string;
   coverImageUrl?: string;
   totalCopies: number;
+  books: Book[];
+}
+
+export interface BrowseCatalogProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  searchQuery: string;
+  filters: {
+    authors: boolean;
+    category: BookCategory | null;
+  };
+}
+
+
+export const categoryToLabel: Record<BookCategory, string> = {
+  [BookCategory.Fiction]: "Fiction",
+  [BookCategory.NonFiction]: "Non-Fiction",
+  [BookCategory.Science]: "Science",
+  [BookCategory.Technology]: "Technology",
+  [BookCategory.History]: "History",
+  [BookCategory.Biography]: "Biography",
+  [BookCategory.Fantasy]: "Fantasy",
+  [BookCategory.Mystery]: "Mystery",
 };

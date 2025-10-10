@@ -22,7 +22,10 @@
   background: url('../../../../../public/mainbg.png');
   background-size: cover;
 }
-
+.loginContainer{
+  display: flex;
+  flex-direction: row;
+}
 .fonttitle{
   font-size: var(--title-font-size) !important;
 }
@@ -35,7 +38,21 @@
   text-align: center;
   font-weight: bolder;
 }
- 
+.signupContainer{
+  display: flex;
+  flex-direction: row;
+}
+.signupTitleBox{
+  display: flex;
+  gap: 13px;
+  flex-direction: row;
+  margin-bottom: 2;
+}
+.icon{
+  padding-left: 10px;
+  margin-right: 1;
+  color: #fff !important;
+}
  
 .loginContainer {
   width: var(--vw-for-logincontainer);
@@ -59,6 +76,12 @@
   margin-bottom: 10px;
 }
 
+.loginBtnContainer{
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  margin-top: 14px;
+}
 .loginButton {
   font-weight: bold;
   size: 13px;
@@ -67,6 +90,7 @@
 
 .loginButton:hover {
   text-decoration: underline;
+  cursor: pointer;
 }
  
 .mainBox{

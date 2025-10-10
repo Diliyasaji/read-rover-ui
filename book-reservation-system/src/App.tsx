@@ -14,7 +14,7 @@ import Reservations from "./features/admin/pages/dashboard/reservations/Reservat
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
-import { signinAdmin, consumeSkipNextAuthEffect } from "./service/user.service";
+import { signinAdmin } from "./service/user.service";
 import { setAuthToken } from "./service/interceptor/Interceptor";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 
@@ -24,18 +24,12 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
   const [authChecked, setAuthChecked] = useState(false);
-
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
         setAuthToken(token);
-
-        if (consumeSkipNextAuthEffect()) {
-          setAuthChecked(true);
-          return;
-        }
-
+     
         const data = await signinAdmin();
         if (data.user) {
           dispatch(
@@ -62,7 +56,6 @@ export default function App() {
 
   return (
     <Routes>
-      {/* Public Routes */}
       <Route
         path="/"
         element={isAuthenticated ? <Navigate to="/home" replace /> : <Navigate to="/login" replace />}
@@ -73,7 +66,6 @@ export default function App() {
       />
       <Route path="/signup" element={<Signup />} />
 
-      {/* Protected Routes */}
       <Route
         path="/home"
         element={

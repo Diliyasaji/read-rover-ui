@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+.loginPage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 65%;
+  height: 100vh;
+  overflow: hidden;
+  background: #f0e7db;
+  background-size: cover;
+}
+ 
+.loginTitle {
+  padding-bottom: 22px;
+  color: #000;
+  font-family: "Poppins", sans-serif !important;
+  font-weight: 700 !important;
+  font-style: normal;
+  text-align: center;
+  font-weight: bolder;
+}
+ 
+ 
+.loginContainer {
+  width: 40vw;
+  max-width: 400px;
+  /* background: #eef5f5; */
+  background: #f5f0e8;
+  border-radius: 5px;
+  padding: 30px;
+box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+ 
+.loginForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+ 
+.formTitle {
+  margin-bottom: 10px;
+}
+ 
+
+.loginButton:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+ 
+.imageContainer{
+  width: 35%;
+  height: 100vh;
+  background-image: url('https://images.unsplash.com/photo-1588580000645-4562a6d2c839?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+  background-size: cover;       /* Make it cover the entire background */
+  background-position: center;  /* Center the image */
+  background-repeat: no-repeat; /* Prevent repeating */
+}
+ 
+.mainBox{
+  display: flex;
+}
+ 

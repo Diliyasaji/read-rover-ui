@@ -82,7 +82,7 @@ describe('Navbar Component', () => {
                 </BrowserRouter>
             </Provider>
         );
-        const titleButton = screen.getByTestId('title-button');
+        const titleButton = screen.getByTestId('titleButton');
         fireEvent.click(titleButton);
         expect(mockedNavigate).toHaveBeenCalledWith('/home');
     });
@@ -151,7 +151,7 @@ describe('Navbar Component', () => {
                     </BrowserRouter>
                 </Provider>
             );
-            const titleButton = screen.getByTestId('title-button');
+            const titleButton = screen.getByTestId('titleButton');
             fireEvent.click(titleButton);
             expect(mockedNavigate).toHaveBeenCalledWith('/home');
         });
@@ -185,7 +185,7 @@ describe('Navbar Component', () => {
                 </BrowserRouter>
             </Provider>
         );
-        const titleButton = screen.getByTestId('title-button');
+        const titleButton = screen.getByTestId('titleButton');
         fireEvent.click(titleButton);
         expect(mockedNavigate).toHaveBeenCalledWith('/home');
     });
