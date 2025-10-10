@@ -175,6 +175,8 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             flexDirection={{ xs: "column", md: "row" }}
             gap={3}
           >
+             
+             
             <Box
               width={{ xs: "100%", md: "40%" }}
             >
