@@ -1,26 +1,264 @@
-
-.managebooks-main {
-  padding-top: 80px; /* NAVBAR_HEIGHT + 16px */
+.manageBookContainer {
+  min-height: 100vh;
+  max-height: 100vh;
+  background-color: var(--bg-colour-white) !important;
+}
+.manageBookMain {
+  padding-top: 20px;
   padding-left: 24px;
   padding-right: 24px;
-  margin-top: 40px;
+  margin-top: 20px;
   transition: margin-left 0.3s;
 }
 
-.managebooks-main-open {
-  margin-left: 240px; /* Adjust this value according to your drawer width */
+.manageBookMainOpen {
+  margin-left: 240px;
 }
 
-.managebooks-paper {
-  padding: 32px;
+.drawerWidth70 {
+  margin-left: 70px;
 }
 
-.managebooks-heading {
+.uploadCoverImage {
+  width:200px;
+  height: 50px;
+  color: #484646ff !important;
+  border-color: #484646ff !important;
+  text-transform: none;
+}
+.manageBookPaper {
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #ffffff;
+  border: 1px solid #e0e0e0;
+  background-color: #ffffff !important;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.addButton {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  text-transform: none !important;
+  border-radius: 4px;
+  padding: 8px 16px;
+  transition: background-color 0.3s ease;
+}
+
+.addButton:hover {
+  background-color: #0a163b !important;
+}
+
+.isbnTextField{
+  margin-bottom: 25px;
+  display: flex;
+  margin-right: 5px;
+  gap: 3px;
+  height: 40px;
+}
+
+.manageBookHeading {
   font-size: 2rem;
   font-weight: bold;
 }
 
-.managebooks-paragraph {
+.managebooksParagraph {
   font-size: 1rem;
   color: rgba(0, 0, 0, 0.6);
+}
+
+.addbookContainer {
+  display: flex;
+  justify-content: center;
+}
+
+.addBookPaper {
+  width: 90%;
+  max-width: 1000px;
+  padding: 12px;
+  padding-top: 0px;
+  border-radius: 12px;
+  background-color: #ffffff !important;
+  
+}
+
+.addBtnContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.addBookTitle {
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: large !important;
+}
+.previewImage {
+  padding-left: 100px;
+}
+.addBookAction {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  
+}
+.addBookBtn {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 7px;
+  gap: 3px;
+}
+
+.addBookDescriptionTextField .MuiOutlinedInput-root {
+  font-size: 0.9rem;
+  border-radius: 6px;
+}
+
+.addBookDescriptionTextField textarea {
+  max-height: 100px;
+  overflow-y: auto !important;
+  padding: 10px !important;
+  box-sizing: border-box;
+  resize: none;
+}
+
+.addBookDescriptionTextField .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #1976d2 !important;
+}
+
+.addBookDescriptionTextField .MuiInputLabel-root {
+  font-size: 0.85rem;
+}
+
+.addBookFormTextfield {
+  padding-bottom: 8px !important;
+}
+
+.addBookFormTextfield .MuiInputBase-root {
+  height: 47px;
+  font-size: 0.9rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.addBookFormTextfield .MuiInputLabel-root {
+  font-size: 0.85rem;
+  margin-bottom: 8px !important;
+}
+
+.addBookFormTextfield .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #1976d2 !important;
+}
+
+.addBookFormBtn {
+  font-size: 0.85rem !important;
+  padding: 5px 18px !important;
+  border-radius: 6px !important;
+}
+
+.canclebtnAddBookForm {
+  position: absolute;
+  top: -30px;
+  left: -50px;
+  background-color: rgb(236, 233, 233) !important;
+  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+
+@media (max-width: 1024px) {
+  .manageBookMainOpen {
+    margin-left: 0;
+  }
+
+  .addBookPaper {
+    width: 95%;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .manageBookPaper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .manageBookHeading {
+    font-size: 1.6rem;
+  }
+
+  .managebooksParagraph {
+    font-size: 0.9rem;
+  }
+
+  .addBookPaper {
+    padding: 20px;
+  }
+
+  .addBookFormTextfield .MuiInputBase-root {
+    height: 42px;
+  }
+
+  .addBookFormBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .addBookAction {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .manageBookMain {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .addBookPaper {
+    width: 100%;
+    padding: 16px;
+  }
+
+  .addBookFormTextfield .MuiInputBase-root {
+    font-size: 0.85rem;
+    height: 40px;
+  }
+
+  .manageBookHeading {
+    font-size: 1.4rem;
+  }
+
+  .addButton {
+    width: 100%;
+    text-align: center;
+  }
+
+  .uploadCoverImage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+  background-color: #f9f9f9 !important;
+  border: 1px dashed #ccc !important;
+  border-radius: 10px;
+  padding: 12px;
+  transition: all 0.3s ease;
+  width: 220px;
+  height: 260px;
+}
+
+.uploadCoverImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.MuiBox-root.uploadCoverImage {
+  background-color: #f9f9f9 !important;
+}
 }
