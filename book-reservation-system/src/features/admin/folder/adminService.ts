@@ -36,10 +36,10 @@ export const keywordSearch = async ({
   }
 };
 
-export const getAllBooks = async (page = 1) => {
+export const getAllBooks = async (page = 1 , size = 18) => {
   try {
     const response = await axiosInstance.get("/Book/all", {
-      params: { page },
+      params: { page , size },
     });
     return response.data;
   } catch (error) {

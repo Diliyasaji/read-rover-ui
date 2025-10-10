@@ -4,7 +4,7 @@
   --modal-image-hight: 350px;
   --min-width-book-card: 170px;
   --max-width-book-card: 190px;
-  --image-width: 220px
+  --image-width: 260px
 }
 
 .homeMain {
@@ -32,6 +32,7 @@
   display: flex;
   justify-content: space-between;
   flex-direction: column;
+  padding: 0px !important;
 }
 
 .bookImageModel {
@@ -89,10 +90,6 @@
   height: var(--image-width);
 }
 
-.bookCardContent {
-  padding: 16px;
-}
-
 .modalContainer {
   display: flex;
   flex-direction: column;
@@ -133,6 +130,7 @@
 .bookGrid{
     display: flex;
     justify-content: center;
+    padding-bottom: 0px !important;
 }
 
 .paginationContainer{
@@ -143,15 +141,46 @@
   margin-top: 40px;
 }
 
-.titleText{
-    font-weight: 600 !important;
-    font-size: 16px  !important;
+.bookCardContent {
+  height: 80px;                  
+  overflow-y: auto;            
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 10px 0px 10px 10px;
+
+  box-sizing: border-box;
+  text-align: left;
+
 }
 
-.bookCardContent {
-  flex-grow: 1;
-  text-align: center;
+.titleText {
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;     
 }
+
+.authorText {
+  font-size: 0.9rem;
+  color: #cccccc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.categoryText {
+  font-size: 0.85rem;
+  color: #aaaaaa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+
+
 @media (max-width: 768px) {
   .modalContainer {
     flex-direction: row;
@@ -160,8 +189,8 @@
   :root {
     --modal-image-hight: 290px;
     --min-width-book-card: 150px;
-    --max-width-book-card: 200px;
-    --image-width: 200px  
+    --max-width-book-card: 150px;
+    --image-width: 180px  
   }
   .homeMain{
     margin-left: 70px !important;
@@ -173,7 +202,24 @@
     flex-direction: row;
   }
   :root {
+    --modal-image-hight: 290px;
+    --min-width-book-card: 100px;
+    --max-width-book-card: 140px;
     --modal-image-hight: 270px;
+  }
+
+}
+
+@media (max-width: 568px) {
+  .modalContainer {
+    flex-direction: row;
+  }
+
+  :root {
+    --modal-image-hight: 290px;
+    --min-width-book-card: 100px;
+    --max-width-book-card: 120px;
+    --image-width: 150px  
   }
 
 }

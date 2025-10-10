@@ -93,7 +93,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           marginLeft:
             user.role === "Admin" && !isMobile
               ? `${getSidebarWidth(sidebarOpen)}px`
-              : "0px",
+              : "70px",
           padding: 3,
         }}
       >
@@ -107,14 +107,14 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
               <Grid
                 className="bookGrid"
                 container
-                spacing={5}
-                columns={{ xs: 4, sm: 8, md: 12 }}
+                spacing={{ lg: 5, md: 4, sm: 3, xs: 2 }}
+                columns={{ xs: 6, sm: 8, md: 12 }}
                 mt={2}
               >
                 {booksData?.books.map((book) => (
                   <Grid
                     key={book.id}
-                    className="bookGridItem"
+                    className=""
                   >
                     <Card
                       className="bookCard"
@@ -133,20 +133,16 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                           className="bookImage"
                         />
                       </Box>
-                      <CardContent className="bookCardContent" sx={{ flexGrow: 1 }}>
-                        <Typography className="titleText" noWrap>
-                          {book.title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {book.category}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
+                      <div className="bookCardContent">
+                        <div className="titleText">{book.title}</div>
+                        <div className="authorText" color="text.secondary">
                           {book.author}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {categoryToLabel[book.category]}
-                        </Typography>
-                      </CardContent>
+                        </div>
+                        <div className="categoryText" color="text.secondary">
+                          {book.category}
+                        </div>
+                      </div>
+
                     </Card>
                   </Grid>
                 ))}
