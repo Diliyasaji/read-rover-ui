@@ -6,24 +6,49 @@ export const addBookByAdmin = async (bookData: any) => {
   const response = await axiosInstance.post("/Book", bookData);
   return response.data;
 };
-export const getAllBooks = async () => {
-  let allBooks: any[] = [];
+interface Book {
+  id: number;
+  title: string;
+  author: string;
+  description: string;
+  category: string;
+  isbn: string;
+  coverImageUrl: string;
+}
+
+interface GetBooksResponse {
+  isSuccess: boolean;
+  message: string;
+  data: {
+    totalBooks: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+    books: Book[];
+  };
+}
+
+export const getAllBooks = async (): Promise<Book[]> => {
   let page = 1;
-  let totalPages = 1;
+  let allBooks: Book[] = [];
+  let hasMore = true;
 
-  do {
-    const response = await axiosInstance.get("/Book/GetAllBooks", {
-      params: { page, size: 15 },
-    });
-
+  while (hasMore) {
+    const response = await axiosInstance.get("/Book/all", { params: { page } });
     const data = response.data;
-    allBooks = allBooks.concat(data.books);
-    totalPages = data.totalPages;
-    page++;
-  } while (page <= totalPages);
+
+    if (data?.data?.books?.length > 0) {
+      allBooks = [...allBooks, ...data.data.books];
+      page++;
+      hasMore = page <= data.data.totalPages;
+    } else {
+      hasMore = false;
+    }
+  }
 
   return allBooks;
 };
+
 
 
 export const keywordSearch = async (keyword: string, page = 1, size = 15) => {

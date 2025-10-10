@@ -50,7 +50,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
 
   return (
     <>
-      <Box sx={{minHeight: "100vh",backgroundColor: "var(--bg-colour-white) !important"}}
+      <Box className ='manageBookContainer'
       >
         <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
@@ -66,10 +66,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
               return (
                 <Grid size={3} key={index}>
                   <Paper
-                    elevation={1}
-                    sx={{
-                      borderRadius: 2, p: 2.5, display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #e0e0e0", backgroundColor: "#fff",
-                    }}
+                    elevation={1} className="manageBookPaper"
                   >
                     <Box>
                       <Typography variant="body2" color="text.secondary">

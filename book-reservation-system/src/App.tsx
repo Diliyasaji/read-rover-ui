@@ -13,7 +13,7 @@ import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { signinAdmin } from "./features/auth/services/authService";
 import LoginPage from "./features/auth/pages/login/loginPage";
-import Signup from "./features/auth/components/SignUp";
+import Signup from "./features/auth/components/Signup";
 import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { setAuthToken } from "./service/interceptor/Interceptor";
