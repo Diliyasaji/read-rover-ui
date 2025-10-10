@@ -22,7 +22,8 @@ interface Book {
   author: string;
   description: string;
   category: string;
-  coverImage?: string;
+  isbn: string;
+  coverImageUrl?: string;
 }
 
 interface BooksResponse {
@@ -49,15 +50,21 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({ sidebarOpen, setSidebarOp
     const fetchBooks = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`https://localhost:44370/api/Book/GetBooks?page=${page}`);
-        const data = await response.json();
-        setBooksData(data);
+        const response = await fetch(`https://localhost:44370/api/Book/all?page=${page}`);
+        const json = await response.json();
+
+        if (json.isSuccess && json.data) {
+          setBooksData(json.data);
+        } else {
+          console.error("Unexpected response format:", json);
+        }
       } catch (error) {
         console.error("Error fetching books:", error);
       } finally {
         setLoading(false);
       }
     };
+
     fetchBooks();
   }, [page]);
 
@@ -95,7 +102,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({ sidebarOpen, setSidebarOp
                       xs: 4,
                       sm: 4,
                       md: 3,
-                      lg: 2.3
+                      lg: 2.3,
                     }}
                   >
                     <Card
@@ -105,7 +112,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({ sidebarOpen, setSidebarOp
                       <Box className="bookImageContainer">
                         <img
                           src={
-                            book.coverImage ||
+                            book.coverImageUrl ||
                             "https://blog-cdn.reedsy.com/directories/gallery/248/large_65b0ae90317f7596d6f95bfdd6131398.jpg"
                           }
                           alt={book.title}
@@ -169,7 +176,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({ sidebarOpen, setSidebarOp
               maxHeight: {
                 md: "80vh",
                 sm: "70vh",
-              }
+              },
             },
           },
         }}
@@ -177,7 +184,14 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({ sidebarOpen, setSidebarOp
         {selectedBook && (
           <Box display="flex" flexDirection={{ xs: "column", md: "row" }} gap={3}>
             <Box flexShrink={0} display="flex" justifyContent="center" width={{ xs: "100%", md: "40%" }}>
-              <img className="modalImage" src={selectedBook.coverImage || "https://blog-cdn.reedsy.com/directories/gallery/248/large_65b0ae90317f7596d6f95bfdd6131398.jpg"} alt={selectedBook.title} />
+              <img
+                className="modalImage"
+                src={
+                  selectedBook.coverImageUrl ||
+                  "https://blog-cdn.reedsy.com/directories/gallery/248/large_65b0ae90317f7596d6f95bfdd6131398.jpg"
+                }
+                alt={selectedBook.title}
+              />
             </Box>
             <Box flexGrow={1} p={1} gap={2}>
               <Typography
