@@ -69,15 +69,15 @@ export const Signup = () => {
     };
 
     return (
-        <Box display={"flex"} flexDirection={"row"}>
+        <Box className='signupContainer'>
             <Box className="loginPage">
-                <Box display={"flex"} flexDirection={"row"} marginBottom={2}>
-                    <AutoStoriesIcon sx={{ fontSize: 60, mr: 1, color: "#fff" }} />
+                <Box className='singupTitleBox'>
+                    <AutoStoriesIcon className="icon" sx={{fontSize:60}}/>
                     <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
                 </Box>
-                <Box className="loginContainer">
+                <Box className="loginContainer" >
                     <Typography variant="h5" className="formTitle">
                         Signup
                     </Typography>

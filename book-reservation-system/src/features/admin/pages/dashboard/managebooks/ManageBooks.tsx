@@ -82,12 +82,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
               );
             })}
           </Grid>
-          <Box
-            display="flex"
-            flexDirection="row"
-            justifyContent="flex-end"
-            marginTop="10px"
-            marginX="10px"
+          <Box className='addBtnContainer'
           >
             <Button className="addButton" startIcon={<AddIcon />} onClick={handleAddBookClick}>
               Add Book

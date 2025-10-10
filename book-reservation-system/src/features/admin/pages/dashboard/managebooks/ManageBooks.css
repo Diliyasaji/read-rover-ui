@@ -85,6 +85,12 @@
   
 }
 
+.addBtnContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
 .addBookTitle {
   font-weight: 600;
   margin-bottom: 4px;
