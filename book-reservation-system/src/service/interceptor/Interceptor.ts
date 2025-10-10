@@ -8,6 +8,7 @@ export const axiosInstance = axios.create({
     "Content-Type": "application/json",
   },
 });
+  
 
 axiosInstance.interceptors.request.use(
   (config) => {
@@ -22,7 +23,6 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      console.log("Unauthorized! Redirecting to login...");
     }
     return Promise.reject(error);
   }
