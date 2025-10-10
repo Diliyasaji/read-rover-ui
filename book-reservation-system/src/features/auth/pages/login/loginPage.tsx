@@ -3,7 +3,7 @@ import "./LoginPage.css";
 import SignIn from "../../components/Signin";
 export const LoginPage = () => {
   return (
-    <Box display={'flex'} flexDirection={'row'}>
+    <Box className='signupContainer'>
       <SignIn />
     </Box>
   );
