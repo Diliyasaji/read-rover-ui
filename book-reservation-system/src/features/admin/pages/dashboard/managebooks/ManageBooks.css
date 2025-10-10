@@ -70,7 +70,7 @@
   justify-content: center;
 }
 
-.addbookPaper {
+.addBookPaper {
   width: 90%;
   max-width: 1000px;
   padding: 12px;
@@ -80,12 +80,12 @@
   
 }
 
-.addbookTitle {
+.addBookTitle {
   font-weight: 600;
   margin-bottom: 4px;
 }
 
-.addbookActions {
+.addBookAction {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
@@ -154,7 +154,7 @@
     margin-left: 0;
   }
 
-  .addbookPaper {
+  .addBookPaper {
     width: 95%;
     padding: 24px;
   }
@@ -174,7 +174,7 @@
     font-size: 0.9rem;
   }
 
-  .addbookPaper {
+  .addBookPaper {
     padding: 20px;
   }
 
@@ -187,7 +187,7 @@
     justify-content: center;
   }
 
-  .addbookActions {
+  .addBookAction {
     flex-direction: column;
     gap: 10px;
   }
@@ -199,7 +199,7 @@
     padding-right: 12px;
   }
 
-  .addbookPaper {
+  .addBookPaper {
     width: 100%;
     padding: 16px;
   }

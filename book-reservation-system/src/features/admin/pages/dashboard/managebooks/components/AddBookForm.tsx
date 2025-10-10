@@ -174,12 +174,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
 
   return (
     <Box className="addbookContainer">
-      <Paper elevation={3} className="addbookPaper">
+      <Paper elevation={3} className="addBookPaper">
         <IconButton onClick={onClose} className="canclebtnAddBookForm">
           <CloseIcon />
         </IconButton>
 
-        <Typography variant="h5" className="addbookTitle" mb={1}>
+        <Typography variant="h5" className="addBookTitle" mb={1}>
           Add New Book
         </Typography>
         <Typography variant="body2" color="text.secondary" mb={3}>
