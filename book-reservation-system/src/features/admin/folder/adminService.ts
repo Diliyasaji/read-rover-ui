@@ -1,5 +1,5 @@
 import { axiosInstance } from "../../../service/interceptor/Interceptor";
-import { BookSearchParams } from "../types/adminTypes";
+import { BookSearchParams, CatalogPaginationParams } from "../types/adminTypes";
 
 export const addBookByAdmin = async (bookData: any) => {
   const response = await axiosInstance.post("/Book", bookData);
@@ -36,10 +36,10 @@ export const keywordSearch = async ({
   }
 };
 
-export const getAllBooks = async (page = 1 , size = 18) => {
+export const getAllBooks = async ( params : CatalogPaginationParams) => {
   try {
     const response = await axiosInstance.get("/Book/all", {
-      params: { page , size },
+      params
     });
     return response.data;
   } catch (error) {

@@ -3,7 +3,6 @@ import {
   Box,
   Paper,
   Card,
-  CardContent,
   Typography,
   CircularProgress,
   Pagination,
@@ -68,7 +67,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           });
         }
         else {
-          data = await getAllBooks(page);
+        data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
         console.log("Fetched books data:", data.data);

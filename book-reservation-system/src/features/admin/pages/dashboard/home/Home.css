@@ -33,6 +33,11 @@
   justify-content: space-between;
   flex-direction: column;
   padding: 0px !important;
+  width: 100%;
+  margin-top: 50px;
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 .bookImageModel {
@@ -52,15 +57,6 @@
   align-items: center;
 }
 
-
-.homePaper {
-  width: 100%;
-  padding: 24px;
-  margin-top: 50px;
-  background-color: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
 
 .bookCard {
   cursor: pointer;

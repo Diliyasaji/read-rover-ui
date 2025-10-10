@@ -12,6 +12,10 @@ export interface BookSearchParams {
   page?: number;
   size?: number;
 }
+export interface CatalogPaginationParams{
+  page: number;
+  size: number;
+}
 export enum BookCategory {
   Fiction = 1,
   NonFiction = 2,
