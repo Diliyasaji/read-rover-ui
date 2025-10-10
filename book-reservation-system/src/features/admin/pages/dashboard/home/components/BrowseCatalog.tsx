@@ -167,31 +167,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         onClose={handleCloseModal}
         fullWidth
         maxWidth={false}
-        slotProps={{
-          paper: {
-            sx: {
-              borderRadius: 2,
-              p: 4,
-              backgroundColor: "#fff",
-              width: {
-                xs: "85vw",
-                sm: "80vw",
-                md: "80vw",
-                lg: "60vw",
-              },
-              maxWidth: {
-                xs: "95vw",
-                sm: "600px",
-                md: "750px",
-                lg: "900px",
-              },
-              maxHeight: {
-                md: "80vh",
-                sm: "70vh",
-              },
-            },
-          },
-        }}
+          className="dialogPaper"
       >
         {selectedBook && (
           <Box
