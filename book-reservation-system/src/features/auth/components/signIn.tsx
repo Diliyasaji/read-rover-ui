@@ -62,7 +62,7 @@ export const SignIn = () => {
 
   return (
     <Box className="loginPage">
-      <Box className='singupTitleBox'>
+      <Box className='signupTitleBox'>
         <AutoStoriesIcon className="icon" sx={{fontSize:60}} />
         <Typography className="loginTitle fonttitle" variant="h3">
           ReadRover

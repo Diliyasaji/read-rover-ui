@@ -42,7 +42,7 @@
   display: flex;
   flex-direction: row;
 }
-.singupTitleBox{
+.signupTitleBox{
   display: flex;
   gap: 13px;
   flex-direction: row;
