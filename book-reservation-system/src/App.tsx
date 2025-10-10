@@ -120,7 +120,6 @@ export default function App() {
       />
       <Route
         path="/ManageBooks"
-        // path="/"
         element={
           isAuthenticated ? (
             <ManageBooks
