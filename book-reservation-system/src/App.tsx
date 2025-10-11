@@ -1,22 +1,23 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { onAuthStateChanged, onIdTokenChanged } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
-import Home from "./features/admin/pages/dashboard/home/Home";
+import Signup from "./features/auth/components/Signup";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
-import { signinAdmin } from "./features/auth/services/authService";
-import LoginPage from "./features/auth/pages/login/loginPage";
-import Signup from "./features/auth/components/Signup";
-import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { setAuthToken } from "./service/interceptor/Interceptor";
+import LoginPage from "./features/auth/pages/login/loginPage";
+import { signinAdmin } from "./features/auth/services/authService";
+import Home from "./shared/Home";
+import { clearUser, setUser } from "./features/auth/redux/slice/AuthSlice";
+import HomePage from "./features/admin/pages/dashboard/home/Home";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -24,45 +25,33 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawerWidth = 240;
   const [authChecked, setAuthChecked] = useState(false);
-
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(Auth, async (currentUser) => {
-      if (!currentUser) {
-        dispatch(clearUser());
-        return;
-      }
-
-      const token = await currentUser.getIdToken();
-      setAuthToken(token);
-
-
-      const data = await signinAdmin();
-      if (data.user) {
-        dispatch(
-          setUser({
-            firstName: data.user.firstName || "Admin",
-            lastName: data.user.lastName || "User",
-            email: data.user.email,
-            token,
-            role: data.user.role,
-          })
-        );
-      } else {
-        dispatch(clearUser());
-      }
-    });
-
-    const unsubscribeToken = onIdTokenChanged(Auth, async (currentUser) => {
+    const unsubscribe = onAuthStateChanged(Auth, async (currentUser) => {
       if (currentUser) {
         const token = await currentUser.getIdToken();
         setAuthToken(token);
+     
+        const data = await signinAdmin();
+        if (data.user) {
+          dispatch(
+            setUser({
+              firstName: data.user.firstName || "Admin",
+              lastName: data.user.lastName || "User",
+              email: data.user.email,
+              token,
+              role: data.user.role,
+            })
+          );
+        } else {
+          dispatch(clearUser());
+        }
+      } else {
+        dispatch(clearUser());
       }
+      setAuthChecked(true);
     });
 
-    return () => {
-      unsubscribeAuth();
-      unsubscribeToken();
-    };
+    return () => unsubscribe();
   }, [dispatch]);
 
 
@@ -82,7 +71,7 @@ export default function App() {
         path="/home"
         element={
           isAuthenticated ? (
-            <Home
+            <HomePage
               sidebarOpen={sidebarOpen}
               setSidebarOpen={setSidebarOpen}
             />
@@ -91,7 +80,6 @@ export default function App() {
           )
         }
       />
-
       <Route
         path="/admin"
         element={

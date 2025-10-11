@@ -1,32 +1,12 @@
 import { axiosInstance } from "../../../service/interceptor/Interceptor";
 import axios from "axios";
+import { Book } from "../types/adminTypes";
 const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
 
 export const addBookByAdmin = async (bookData: any) => {
   const response = await axiosInstance.post("/Book", bookData);
   return response.data;
 };
-interface Book {
-  id: number;
-  title: string;
-  author: string;
-  description: string;
-  category: string;
-  isbn: string;
-  coverImageUrl: string;
-}
-
-interface GetBooksResponse {
-  isSuccess: boolean;
-  message: string;
-  data: {
-    totalBooks: number;
-    totalPages: number;
-    currentPage: number;
-    pageSize: number;
-    books: Book[];
-  };
-}
 
 export const getAllBooks = async (): Promise<Book[]> => {
   let page = 1;
