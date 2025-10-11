@@ -10,5 +10,5 @@
 
 :root body{
   margin: 0px !important;
-    background-color: var( --bg-colour-white) !important;
+    background-color: var(--primary-bg-color) !important;
 }
