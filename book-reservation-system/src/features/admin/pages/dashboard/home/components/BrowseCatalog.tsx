@@ -16,6 +16,7 @@ import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmi
 import "../../home/home.css";
 import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import { Book, BookCategory, BooksResponse, BrowseCatalogProps, categoryToLabel } from "../../../../types/adminTypes";
+import BookCard from "../../../../../../components/common/BookCard";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
@@ -115,34 +116,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                     key={book.id}
                     className=""
                   >
-                    <Card
-                      className="bookCard"
-                      onClick={() => handleCardClick(book)}
-                    >
-                      <Box className="bookImageContainer">
-                        <img
-                          src={
-                            (book.coverImageUrl &&
-                              (book.coverImageUrl.startsWith("http://books.google.com") ||
-                                book.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
-                              ? book.coverImageUrl
-                              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
-                          }
-                          alt={book.coverImageUrl}
-                          className="bookImage"
-                        />
-                      </Box>
-                      <div className="bookCardContent">
-                        <div className="titleText">{book.title}</div>
-                        <div className="authorText" color="text.secondary">
-                          {book.author}
-                        </div>
-                        <div className="categoryText" color="text.secondary">
-                          {book.category}
-                        </div>
-                      </div>
-
-                    </Card>
+                    <BookCard book={book} setSelectedBook={setSelectedBook} />
                   </Grid>
                 ))}
               </Grid>

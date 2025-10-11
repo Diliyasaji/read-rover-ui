@@ -1,0 +1,48 @@
+import { Box, Card } from "@mui/material";
+import { Book } from "../../features/admin/types/adminTypes";
+import "../../features/admin/pages/dashboard/home/Home.css"
+
+const BookCard = ({
+  book,
+  setSelectedBook,
+}: {
+  book: Book;
+  setSelectedBook?:React.Dispatch<React.SetStateAction<Book | null>>;
+}) => {
+  const handleCardClick = () => {
+    setSelectedBook?.(book);
+  };
+
+  return (
+    <>
+      <Card className="bookCard" onClick={() => handleCardClick()}>
+        <Box className="bookImageContainer">
+          <img
+            src={
+              book.coverImageUrl &&
+              (book.coverImageUrl.startsWith("http://books.google.com") ||
+                book.coverImageUrl.startsWith(
+                  "https://bookreservationsystemsa.blob.core.windows.net"
+                ))
+                ? book.coverImageUrl
+                : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+            }
+            alt={book.coverImageUrl}
+            className="bookImage"
+          />
+        </Box>
+        <div className="bookCardContent">
+          <div className="titleText">{book.title}</div>
+          <div className="authorText" color="text.secondary">
+            {book.author}
+          </div>
+          <div className="categoryText" color="text.secondary">
+            {book.category}
+          </div>
+        </div>
+      </Card>
+    </>
+  );
+};
+
+export default BookCard;
