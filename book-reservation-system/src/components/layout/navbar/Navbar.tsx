@@ -107,16 +107,20 @@ const Navbar = ({
                             </MenuItem>
 
                             <Divider />
-                            <MenuItem onClick={handleLogout}  sx={{ color: "#ffebdb" }  }>
-                                <LogoutIcon  className="logout" fontSize="small" />
+                            <MenuItem onClick={handleLogout} sx={{ color: "#ffebdb" }}>
+                                <LogoutIcon className="logout" fontSize="small" />
                                 Logout
                             </MenuItem>
                         </Menu>
                     </Box>
                 </Toolbar>
             </AppBar>
+
+            {user?.role === 'Admin' && (
                 <AdminSidebar open={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-            
+            )}
+
+
         </>
     );
 };
