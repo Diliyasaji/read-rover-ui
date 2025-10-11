@@ -8,15 +8,15 @@ import CatalogPage from "./features/catalog/pages/CatalogPage";
 import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
-import Signup from "./features/auth/components/Signup";
 import LoginPage from "./features/auth/pages/login/loginPage";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
 import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import { clearUser, setUser } from './features/auth/redux/slice/authSlice';
-import { signinAdmin } from "./service/user.service";
 import { setAuthToken } from "./service/interceptor/Interceptor";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
+import { signinAdmin } from "./features/auth/services/authService";
+import Signup from "./features/auth/components/signUp";
 
 export default function App() {
   const dispatch = useDispatch();

@@ -91,3 +91,22 @@ export const fetchBookByISBNGoogleApi = async (isbn: string) => {
     return null;
   }
 };
+
+import { BookCard, BookPage, UpdateBookRequest, UpdateBookResponse } from "../types/adminTypes";
+
+export async function getBooks(page = 1, size = 12) {
+  const { data } = await axiosInstance.get<BookPage>(`/Book/all`, {
+    params: { page, size },
+  });
+  return data;
+}
+
+export async function getBookById(id: number) {
+  const { data } = await axiosInstance.get<BookCard>(`/Book/${id}`);
+  return data;
+}
+
+export async function updateBookByAdmin(id: number, payload: UpdateBookRequest) {
+  const res = await axiosInstance.put<UpdateBookResponse>(`/Book/${id}`, payload);
+  return (res?.data as any)?.data ?? res?.data;
+}

@@ -1,15 +1,21 @@
 .manageBookContainer {
-  min-height: 87.6vh;
-  max-height: 100vh;
+  min-height: 100vh;
+  max-height: none;
   background-color: var(--bg-colour-white) !important;
   margin-top: 100px;
+  display: flex;
+  flex-direction: column;
 }
 .manageBookMain {
   padding-top: 20px;
   padding-left: 24px;
   padding-right: 24px;
+  padding-bottom: 96px;
   margin-top: 20px;
   transition: margin-left 0.3s;
+
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .manageBookMainOpen {

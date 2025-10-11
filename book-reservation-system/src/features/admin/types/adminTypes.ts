@@ -51,14 +51,22 @@ export interface BooksResponse {
   books: BookCard[];
 };
 
+export type BookCard = {
+  id: number;
+  title: string;
+  author: string;
+  description?: string;
+  category: string;
+  isbn: string;
+  coverImageUrl?: string;
+};
+
 export type UpdateBookRequest = {
   Isbn: string;
   title: string;
   author: string;
   description: string;
   category: number;
-  noOfCopies: number;
-  addCopies?: number;
   coverImageUrl?: string;
 };
 
@@ -68,7 +76,7 @@ export type UpdateBookResponse = {
   title: string;
   author: string;
   description: string;
-  category: string;
+  category: number;
   coverImageUrl?: string;
   totalCopies: number;
   books: Book[];

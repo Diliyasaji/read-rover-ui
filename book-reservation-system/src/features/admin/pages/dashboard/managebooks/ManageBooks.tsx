@@ -1,7 +1,7 @@
-import '../managebooks/ManageBooks.css';
+import "../managebooks/ManageBooks.css";
 import BookCatalog from "./components/BookCatalog";
 import React, { useState } from "react";
-import { Box, Button, Grid, IconButton, Paper, Typography } from "@mui/material";
+import { Box, Button, Grid, Paper, Typography } from "@mui/material";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
@@ -17,16 +17,11 @@ interface ManageBooksProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const NAVBAR_HEIGHT = 20;
-
-const statConfig: Record<
-  string,
-  { color: string; icon: React.ElementType }
-> = {
+const statConfig: Record<string, { color: string; icon: React.ElementType }> = {
   "Total Books": { color: "#1e88e5", icon: Inventory2Icon },
-  "Available": { color: "#2e7d32", icon: MenuBookIcon },
-  "Reserved": { color: "#f9a825", icon: TrendingUpIcon },
-  "Pending": { color: "#6a1b9a", icon: PeopleAltIcon },
+  Available: { color: "#2e7d32", icon: MenuBookIcon },
+  Reserved: { color: "#f9a825", icon: TrendingUpIcon },
+  Pending: { color: "#6a1b9a", icon: PeopleAltIcon },
 };
 
 const dashboardStats = [
@@ -41,10 +36,6 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
   drawerWidth,
   setSidebarOpen,
 }) => {
-  const dynamicStyles = {
-    paddingTop: `${NAVBAR_HEIGHT + 16}px`,
-    marginLeft: sidebarOpen ? `${drawerWidth}px` : 0,
-  };
   const [showForm, setShowForm] = useState(false);
 
   const handleAddBookClick = () => setShowForm(true);
@@ -52,29 +43,30 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
 
   return (
     <>
-      <Box className ='manageBookContainer'
-      >
+      <Box className="manageBookContainer">
         <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
         <Box
           component="main"
-          className={`manageBookMain ${sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`
-            }`}
-
+          className={`manageBookMain ${sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`}`}
+          sx={{
+            minHeight: "100dvh",
+            display: "flex",
+            flexDirection: "column",
+            pb: { xs: 10, sm: 12 },
+          }}
         >
           <Grid container spacing={2}>
             {dashboardStats.map((stat, index) => {
-              const { color, icon: Icon } = statConfig[stat.label];
+              const { icon: Icon } = statConfig[stat.label];
               return (
                 <Grid size={3} key={index}>
-                  <Paper
-                    elevation={1} className="manageBookPaper"
-                  >
+                  <Paper elevation={1} className="manageBookPaper">
                     <Box>
                       <Typography variant="body2" color="text.secondary">
                         {stat.label}
                       </Typography>
-                      <Typography variant="h5" fontWeight="bold" >
+                      <Typography variant="h5" fontWeight="bold">
                         {stat.value}
                       </Typography>
                     </Box>
@@ -84,18 +76,26 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
               );
             })}
           </Grid>
-          <Box className='addBtnContainer'
-          >
-            <Button className="addButton" startIcon={<AddIcon />} onClick={handleAddBookClick}>
+
+          <Box className="addBtnContainer">
+            <Button
+              className="addButton"
+              startIcon={<AddIcon />}
+              onClick={handleAddBookClick}
+            >
               Add Book
             </Button>
           </Box>
 
           {showForm && <AddBookForm onClose={handleCloseForm} />}
+
+          <Box sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
+            <BookCatalog />
+          </Box>
+          <Box sx={{ height: { xs: 16, sm: 0 } }} />
         </Box>
       </Box>
     </>
-
   );
 };
 

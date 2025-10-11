@@ -1,118 +1,79 @@
-/* Main container – no Paper wrapper anymore */
-.book-main {
-  padding: 24px;
-  background: var(--bg-colour-white, #fff);
-  min-height: 88vh;
-}
-
-/* If any legacy "paper" class still exists, neutralize it */
-.bc-paper,
-.managebooks-paper {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-}
-
-/* 5-up grid: centered, tighter gaps, fluid max width */
-.bc-grid {
-  max-width: 1200px;      /* adjust if you want wider */
-  margin: 8px auto 0 auto;
-}
-
-/* Card: smaller & crisp */
-.bc-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  background: #ffffff;
+.bookImageContainer {
   position: relative;
-}
-
-.bc-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
-}
-.bc-card:hover .bc-card-edit,
-.bc-card-edit:focus-within {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Image fits nicely */
-.bc-card-img {
-  object-fit: cover;
   width: 100%;
-}
-
-/* Details area – light background */
-.bc-card-body {
-  padding: 10px 12px;
-  text-align: left;
-  background: #f7fbff;             /* <— light! */
-  border-top: 1px solid #e9eef6;
-}
-
-.bc-card-title {
-  font-weight: 600;
-}
-
-/* optional small category chip style */
-.bc-card-chip {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eef5ff;
-  color: #1c5fd4;
-}
-
-.book-card-edit{
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 2;
-  background: transparent;
-  border-radius: 8px;
-  box-shadow: none;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-/* Dialog (keep light/clean) */
-.edit-book-dialog-backdrop {
-  background-color: rgba(6, 25, 47, 0.25);
-}
-.edit-book-dialog-paper {
-  border-radius: 14px;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  max-width: 640px;
-  width: min(92vw, 640px);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.bookImage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.bookImageOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bookMenuBtn {
+  pointer-events: auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.54);
+  box-shadow: none !important;
+  border: 0;
+}
+
+.bookMenuBtn:hover,
+.bookMenuBtn:focus,
+.bookMenuBtn.Mui-focusVisible {
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.70);
+}
+
+.bookMenuIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bookMenuBtn .MuiTouchRipple-root { display: none; }
+
+.bookMenuPaper {
+  background: #ffffff !important;
+  color: #0f172a;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.15),
+    0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  overflow: visible !important;
+  min-width: 220px;
+}
+.bookMenuPaper::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 18px;
+  width: 10px;
+  height: 10px;
   background: #ffffff;
-  box-shadow: 0 14px 44px rgba(2, 20, 38, 0.20);
+  transform: rotate(45deg);
+  box-shadow: -1px -1px 2px rgba(0,0,0,0.04);
 }
-.edit-book-dialog-title {
-  padding: 16px 20px;
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: #0d3b66;
-  border-bottom: 1px solid #e9eef6;
-  background: #f5f9ff;
-}
-.edit-book-dialog-content {
-  padding: 18px 20px;
-  background: #fafcff;
-  max-height: 72vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #c7d4e5 transparent;
-}
-.edit-book-dialog-content::-webkit-scrollbar { width: 8px; }
-.edit-book-dialog-content::-webkit-scrollbar-thumb {
-  background: #c7d4e5; border-radius: 8px;
-}
+.bookMenuItem { color: #0f172a !important; }
+.bookMenuItem:hover,
+.bookMenuItem.Mui-focusVisible { background: rgba(15,23,42,0.06) !important; }
+.bookMenuItem.Mui-disabled { color: rgba(2,6,23,0.38) !important; }
+.bookMenuItem.danger { color: #b91c1c !important; }

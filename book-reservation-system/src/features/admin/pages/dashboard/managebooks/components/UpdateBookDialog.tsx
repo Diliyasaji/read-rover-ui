@@ -112,35 +112,6 @@ const UpdateBookDialog: React.FC<Props> = ({
 
         <Grid size={12}>
           <TextField
-            label="Add Copies"
-            type="number"
-            value={form.addCopies ?? ""}
-            onChange={(e) =>
-              set("addCopies", e.target.value === "" ? "" : Number(e.target.value))
-            }
-            fullWidth
-            inputProps={{ min: 0 }}
-          />
-        </Grid>
-
-        <Grid size={12}>
-          <TextField
-            label="Remove Copies"
-            type="number"
-            value={form.removeCopies ?? ""}
-            onChange={(e) =>
-              set(
-                "removeCopies",
-                e.target.value === "" ? "" : Number(e.target.value)
-              )
-            }
-            fullWidth
-            inputProps={{ min: 0 }}
-          />
-        </Grid>
-
-        <Grid size={12}>
-          <TextField
             label="Cover Image URL"
             value={form.coverImageUrl || ""}
             onChange={(e) => set("coverImageUrl", e.target.value)}
