@@ -8,6 +8,7 @@ import Navbar from "../../../../../components/layout/navbar/Navbar";
 import "./ManageBooks.css";
 import AddIcon from "@mui/icons-material/Add";
 import AddBookForm from "./components/AddBookForm";
+import ManageBookCatalog from "./components/ManageBookCatalog";
 
 interface ManageBooksProps {
   sidebarOpen: boolean;
@@ -90,6 +91,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
           </Box>
 
           {showForm && <AddBookForm onClose={handleCloseForm} />}
+          <ManageBookCatalog/>
         </Box>
       </Box>
     </>

@@ -1,13 +1,16 @@
-import { Box, Card } from "@mui/material";
+import { Box, Card, IconButton } from "@mui/material";
 import { Book } from "../../features/admin/types/adminTypes";
-import "../../features/admin/pages/dashboard/home/Home.css"
-
+import "../../features/admin/pages/dashboard/home/Home.css";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import "./BookCard.css"
 const BookCard = ({
   book,
   setSelectedBook,
+  isAdminAccess = false,
 }: {
   book: Book;
-  setSelectedBook?:React.Dispatch<React.SetStateAction<Book | null>>;
+  setSelectedBook?: React.Dispatch<React.SetStateAction<Book | null>>;
+  isAdminAccess?: boolean;
 }) => {
   const handleCardClick = () => {
     setSelectedBook?.(book);
@@ -30,6 +33,16 @@ const BookCard = ({
             alt={book.coverImageUrl}
             className="bookImage"
           />
+          {isAdminAccess && <div className="bookImageOverlay">
+            <IconButton
+              aria-label="more options"
+            //   onClick={(e) => openMenu(e, b)}
+              className="bookMenuBtn"
+              disableRipple
+            >
+              <MoreVertIcon className="bookMenuIcon" />
+            </IconButton>
+          </div>}
         </Box>
         <div className="bookCardContent">
           <div className="titleText">{book.title}</div>

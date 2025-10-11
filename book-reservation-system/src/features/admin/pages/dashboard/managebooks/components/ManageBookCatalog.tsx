@@ -77,7 +77,7 @@ const ManageBookCatalog = () => {
       ) : (
         <>
           {booksData && (
-            <BookCatalog booksData={booksData} page={page} setPage={setPage} />
+            <BookCatalog booksData={booksData} page={page} setPage={setPage} isAdminAccess={true}/>
           )}
         </>
       )}
