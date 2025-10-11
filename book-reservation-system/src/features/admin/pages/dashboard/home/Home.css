@@ -3,13 +3,14 @@
 :root {
   --modal-image-hight: 350px;
   --min-width-book-card: 170px;
-  --max-width-book-card: 190px;
+  --max-width-book-card: 175px;
   --image-width: 260px
 }
 .homeContainerBox{
     margin-top: 100px;
-  
+   
 }
+
 .homeMain {
   padding-left: 24px;
   padding-right: 24px;
@@ -17,6 +18,14 @@
   background: var(--bg-colour-white);
   min-height: 96vh;
   display: flex;
+  margin-bottom: 20px;
+}
+
+.marginUserMobile{
+  margin-left: 0px !important;
+}
+.marginAdminMobile{
+  margin-left: 70px !important;
 }
 
 .bookCard {
@@ -41,7 +50,9 @@
   border-radius: 16px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
-
+.homeMain{
+  margin-top: -30px;
+}
 .bookImageModel {
   height: 400px;
   padding: 10px;
@@ -176,43 +187,6 @@
   text-overflow: ellipsis;
 }
 
-
-.dialogPaper {
-  background-color: #fff;
-}
-
-@media (max-width: 600px) {
-  .dialogPaper {
-    width: 85vw;
-    max-width: 95vw;
-    max-height: 70vh;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 900px) {
-  .dialogPaper {
-    width: 80vw;
-    max-width: 600px;
-    max-height: 70vh;
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1200px) {
-  .dialogPaper {
-    width: 80vw;
-    max-width: 750px;
-    max-height: 80vh;
-  }
-}
-
-@media (min-width: 1200px) {
-  .dialogPaper {
-    width: 60vw;
-    max-width: 900px;
-    max-height: 80vh;
-  }
-}
-
 @media (max-width: 768px) {
   .modalContainer {
     flex-direction: row;
@@ -224,9 +198,7 @@
     --max-width-book-card: 150px;
     --image-width: 180px  
   }
-  .homeMain{
-    margin-left: 70px !important;
-  }
+
 }
 
 @media (max-width: 1024px) {
@@ -252,6 +224,10 @@
     --min-width-book-card: 100px;
     --max-width-book-card: 120px;
     --image-width: 150px  
+  }
+  .homeMain{
+    padding-left: 0px !important;
+    padding-right : 0px !important;
   }
 
 }

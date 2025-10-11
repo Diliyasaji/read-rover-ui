@@ -67,7 +67,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           });
         }
         else {
-        data = await getAllBooks({ page, size: 18 });
+          data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
         console.log("Fetched books data:", data.data);
@@ -92,8 +92,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           marginLeft:
             user.role === "Admin" && !isMobile
               ? `${getSidebarWidth(sidebarOpen)}px`
-              : "70px",
-          padding: 3,
+              : "0px",
         }}
       >
         <Paper className="homePaper">
@@ -167,7 +166,31 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         onClose={handleCloseModal}
         fullWidth
         maxWidth={false}
-          className="dialogPaper"
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 2,
+              p: 4,
+              backgroundColor: "#fff",
+              width: {
+                xs: "85vw",
+                sm: "80vw",
+                md: "80vw",
+                lg: "60vw",
+              },
+              maxWidth: {
+                xs: "95vw",
+                sm: "600px",
+                md: "750px",
+                lg: "900px",
+              },
+              maxHeight: {
+                md: "80vh",
+                sm: "70vh",
+              },
+            },
+          },
+        }}
       >
         {selectedBook && (
           <Box
@@ -175,8 +198,8 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             flexDirection={{ xs: "column", md: "row" }}
             gap={3}
           >
-             
-             
+
+
             <Box
               width={{ xs: "100%", md: "40%" }}
             >
