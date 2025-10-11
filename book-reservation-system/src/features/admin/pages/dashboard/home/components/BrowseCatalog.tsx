@@ -9,7 +9,10 @@ import {
   Dialog,
   Button,
   Grid,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
+import CloseIcon from '@mui/icons-material/Close';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
@@ -102,59 +105,64 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             </Box>
           ) : (
             <>
-              <Grid
-                className="bookGrid"
-                container
-                spacing={{ lg: 2, md: 4, sm: 3, xs: 2 }}
-                columns={{ xs: 6, sm: 8, md: 12 }}
-                mt={2}
-              >
-                {booksData?.books.map((book) => (
-                  <Grid
-                    key={book.id}
-                    className=""
-                  >
-                    <Card
-                      className="bookCard"
-                      onClick={() => handleCardClick(book)}
-                    >
-                      <Box className="bookImageContainer">
-                        <img
-                          src={
-                            (book.coverImageUrl &&
-                              (book.coverImageUrl.startsWith("http://books.google.com") ||
-                                book.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
-                              ? book.coverImageUrl
-                              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
-                          }
-                          alt={book.coverImageUrl}
-                          className="bookImage"
-                        />
-                      </Box>
-                      <div className="bookCardContent">
-                        <div className="titleText">{book.title}</div>
-                        <div className="authorText" color="text.secondary">
-                          {book.author}
-                        </div>
-                        <div className="categoryText" color="text.secondary">
-                          {book.category}
-                        </div>
-                      </div>
-
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-              {booksData && (
-                <Box className="paginationContainer">
-                  <Pagination
-                    className="pagination"
-                    count={booksData.totalPages}
-                    page={page}
-                    onChange={(_, newPage) => setPage(newPage)}
-                    color="primary"
-                  />
+              {booksData?.books.length === 0 ? (
+                <Box className="bookGrid" sx={{ textAlign: "center", mt: 4 }}>
+                  <Typography variant="h6" color="text.secondary">
+                    No matching results found.
+                  </Typography>
                 </Box>
+              ) : (
+                <>
+                  <Grid
+                    className="bookGrid"
+                    container
+                    spacing={{ lg: 2, md: 4, sm: 3, xs: 2 }}
+                    columns={{ xs: 6, sm: 8, md: 12 }}
+                    mt={2}
+                  >
+                    {booksData?.books.map((book) => (
+                      <Grid key={book.id}>
+                        <Card
+                          className="bookCard"
+                          onClick={() => handleCardClick(book)}
+                        >
+                          <Box className="bookImageContainer">
+                            <img
+                              src={
+                                book.coverImageUrl &&
+                                  (book.coverImageUrl.startsWith("http://books.google.com") ||
+                                    book.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net"))
+                                  ? book.coverImageUrl
+                                  : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+                              }
+                              alt={book.title}
+                              className="bookImage"
+                            />
+                          </Box>
+                          <div className="bookCardContent">
+                            <Tooltip title={book.title} arrow>
+                              <div className="titleText">{book.title}</div>
+                            </Tooltip>
+                            <div className="authorText">{book.author}</div>
+                            <div className="categoryText">{book.category}</div>
+                          </div>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+
+                  {booksData && (
+                    <Box className="paginationContainer">
+                      <Pagination
+                        className="pagination"
+                        count={booksData.totalPages}
+                        page={page}
+                        onChange={(_, newPage) => setPage(newPage)}
+                        color="primary"
+                      />
+                    </Box>
+                  )}
+                </>
               )}
             </>
           )}
@@ -193,11 +201,19 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         }}
       >
         {selectedBook && (
+
           <Box
             display="flex"
             flexDirection={{ xs: "column", md: "row" }}
             gap={3}
           >
+
+            <IconButton
+              onClick={handleCloseModal}
+              className="closeIconButton"
+            >
+              <CloseIcon />
+            </IconButton>
 
 
             <Box
@@ -215,7 +231,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                 className="modalImage"
               />
             </Box>
-            <Box flexGrow={1} p={1} gap={2}>
+            <Box width={{ xs: "100%", md: "55%" }} flexGrow={1} p={1} gap={2}>
               <Typography
                 variant="h3"
                 fontWeight="bold"

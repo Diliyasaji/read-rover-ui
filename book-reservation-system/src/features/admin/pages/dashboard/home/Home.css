@@ -2,6 +2,7 @@
 
 :root {
   --modal-image-hight: 350px;
+  --modal-image-width: 300px;
   --min-width-book-card: 170px;
   --max-width-book-card: 195px;
   --image-width: 260px
@@ -113,13 +114,22 @@
   align-items: center;
   flex-shrink: 0;
   width: 100%;
-  max-width: 40%;
+  min-width: 50%;
+
 }
 
 .modalImage {
   border-radius: 8px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
   height: var(--modal-image-hight);
+  max-width: 90%;
+}
+.closeIconButton {
+  position: absolute !important;
+  top: 10px;
+  right: 10px;
+  color: #555;
+  cursor: pointer;
 }
 
 
@@ -187,13 +197,36 @@
   text-overflow: ellipsis;
 }
 
+.filterPopoverBox {
+  padding: 16px;
+  width: 220px;
+  background-color: #0f4259;
+  color: #ffebdb;
+}
+
+.filterCheckbox {
+  color: #ffebdb !important;
+}
+
+.filterDivider {
+  margin: 8px 0;
+}
+
+.filterCategoryGroup {
+  color: #ffebdb;
+}
+
+.filterRadioIcon {
+  color: #ffebdb;
+}
+
 @media (max-width: 768px) {
   .modalContainer {
     flex-direction: row;
   }
 
   :root {
-    --modal-image-hight: 290px;
+    --modal-image-hight: 250px;
     --min-width-book-card: 150px;
     --max-width-book-card: 150px;
     --image-width: 180px  
@@ -220,7 +253,7 @@
   }
 
   :root {
-    --modal-image-hight: 290px;
+    --modal-image-hight: 200px;
     --min-width-book-card: 100px;
     --max-width-book-card: 120px;
     --image-width: 150px  
