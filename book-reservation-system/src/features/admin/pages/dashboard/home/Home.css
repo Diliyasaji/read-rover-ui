@@ -1,12 +1,6 @@
 @import '../../../../../Index.css';
 
-:root {
-  --modal-image-hight: 350px;
-  --modal-image-width: 300px;
-  --min-width-book-card: 170px;
-  --max-width-book-card: 195px;
-  --image-width: 260px
-}
+
 .homeContainerBox{
     margin-top: 100px;
    
@@ -29,15 +23,6 @@
   margin-left: 70px !important;
 }
 
-.bookCard {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: #000;
-  border-radius: 2;
-  background-color: #FFF !important;
-}
-
 .homePaper {
   background: var(--bg-colour-white) !important;
   box-shadow: none !important;
@@ -54,210 +39,10 @@
 .homeMain{
   margin-top: -30px;
 }
-.bookImageModel {
-  height: 400px;
-  padding: 10px;
-  object-fit: contain;
-  border-radius: 20px;
-}
 
-.bookDetailsDialog {
-  background-color: #FFF !important;
-}
-
-.gridMain {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-
-.bookCard {
-  cursor: pointer;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  border-radius: 10px !important;
-  min-width: var(--min-width-book-card);
-  max-width: var(--max-width-book-card);
-  width: 250px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.bookCard:hover {
-  transform: scale(1.05);
-}
-
-.bookImageContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.bookImage {
-  width: 100%;
-  object-fit: fill;
-  height: var(--image-width);
-}
-
-.modalContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-
-
-.modalImageSection {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-  width: 100%;
-  min-width: 50%;
-
-}
-
-.modalImage {
-  border-radius: 8px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
-  height: var(--modal-image-hight);
-  max-width: 90%;
-}
-.closeIconButton {
-  position: absolute !important;
-  top: 10px;
-  right: 10px;
-  color: #555;
-  cursor: pointer;
-}
-
-
-.modalContent {
-  flex-grow: 1;
-}
-
-.searchButton {
-  padding: 2px !important;
-  padding-top: 30px !important;
-  display: flex;
-  justify-content: center !important;
-  align-items: center !important;
-  background-color: var(--bg-colour-white);
-}
-
-.bookGrid{
-    display: flex;
-    justify-content: center;
-    padding-bottom: 0px !important;
-}
-
-.paginationContainer{
-    display: flex;
-    justify-content: center;
-  }
-.pagination{
-  margin-top: 40px;
-}
-
-.bookCardContent {
-  height: 80px;                  
-  overflow-y: auto;            
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 10px 0px 10px 10px;
-
-  box-sizing: border-box;
-  text-align: left;
-
-}
-
-.titleText {
-  font-weight: 600;
-  font-size: 1rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;     
-}
-
-.authorText {
-  font-size: 0.9rem;
-  color: #cccccc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.categoryText {
-  font-size: 0.85rem;
-  color: #aaaaaa;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.filterPopoverBox {
-  padding: 16px;
-  width: 220px;
-  background-color: #0f4259;
-  color: #ffebdb;
-}
-
-.filterCheckbox {
-  color: #ffebdb !important;
-}
-
-.filterDivider {
-  margin: 8px 0;
-}
-
-.filterCategoryGroup {
-  color: #ffebdb;
-}
-
-.filterRadioIcon {
-  color: #ffebdb;
-}
-
-@media (max-width: 768px) {
-  .modalContainer {
-    flex-direction: row;
-  }
-
-  :root {
-    --modal-image-hight: 250px;
-    --min-width-book-card: 150px;
-    --max-width-book-card: 150px;
-    --image-width: 180px  
-  }
-
-}
-
-@media (max-width: 1024px) {
-  .modalContainer {
-    flex-direction: row;
-  }
-  :root {
-    --modal-image-hight: 290px;
-    --min-width-book-card: 100px;
-    --max-width-book-card: 140px;
-    --modal-image-hight: 270px;
-  }
-
-}
 
 @media (max-width: 568px) {
-  .modalContainer {
-    flex-direction: row;
-  }
 
-  :root {
-    --modal-image-hight: 200px;
-    --min-width-book-card: 100px;
-    --max-width-book-card: 120px;
-    --image-width: 150px  
-  }
   .homeMain{
     padding-left: 0px !important;
     padding-right : 0px !important;

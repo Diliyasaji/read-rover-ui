@@ -16,7 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
-import "../../home/home.css";
+import "../../home/components/BrowseCatalog.css";
 import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import { Book, BookCategory, BooksResponse, BrowseCatalogProps, categoryToLabel } from "../../../../types/adminTypes";
 
@@ -170,112 +170,75 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
       </Box>
 
       <Dialog
-        open={!!selectedBook}
-        onClose={handleCloseModal}
-        fullWidth
-        maxWidth={false}
-        slotProps={{
-          paper: {
-            sx: {
-              borderRadius: 2,
-              p: 4,
-              backgroundColor: "#fff",
-              width: {
-                xs: "85vw",
-                sm: "80vw",
-                md: "80vw",
-                lg: "60vw",
-              },
-              maxWidth: {
-                xs: "95vw",
-                sm: "600px",
-                md: "750px",
-                lg: "900px",
-              },
-              maxHeight: {
-                md: "80vh",
-                sm: "70vh",
-              },
-            },
-          },
-        }}
+  open={!!selectedBook}
+  onClose={handleCloseModal}
+  fullWidth={false}
+  maxWidth={false}
+  className="bookDialog"
+  PaperProps={{ className: "bookDialogPaper" }}
+>
+  {selectedBook && (
+    <Box className="bookDialogContent">
+
+      <IconButton
+        onClick={handleCloseModal}
+        className="closeIconButton"
       >
-        {selectedBook && (
+        <CloseIcon />
+      </IconButton>
 
-          <Box
-            display="flex"
-            flexDirection={{ xs: "column", md: "row" }}
-            gap={3}
+      <Box className="bookDialogImageSection">
+        <img
+          src={
+            (selectedBook.coverImageUrl &&
+              (selectedBook.coverImageUrl.startsWith("http://books.google.com") ||
+                selectedBook.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
+              ? selectedBook.coverImageUrl
+              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+          }
+          alt={selectedBook.title}
+          className="modalImage"
+        />
+      </Box>
+
+      <Box className="bookDialogTextSection">
+        <Typography
+          variant="h3"
+          fontWeight="bold"
+          gutterBottom
+          className="bookDialogTitle"
+        >
+          {selectedBook.title}
+        </Typography>
+        <Typography
+          variant="subtitle1"
+          color="text.secondary"
+          gutterBottom
+        >
+          By {selectedBook.author}
+        </Typography>
+        <Typography variant="body2">
+          Genre: {categoryToLabel[selectedBook.category as BookCategory] || selectedBook.category}
+        </Typography>
+        <Typography variant="body1" mt={1}>
+          {selectedBook.description}
+        </Typography>
+      </Box>
+
+      <Box className="bookDialogReserveSection">
+        <Box className="bookDialogInnerReserveSection">
+          <Button
+            variant="contained"
+            disabled
           >
+            Reserve
+          </Button>
+        </Box>
+      </Box>
+    </Box>
+  )}
+</Dialog>
 
-            <IconButton
-              onClick={handleCloseModal}
-              className="closeIconButton"
-            >
-              <CloseIcon />
-            </IconButton>
-
-
-            <Box
-              width={{ xs: "100%", md: "40%" }}
-            >
-              <img
-                src={
-                  (selectedBook.coverImageUrl &&
-                    (selectedBook.coverImageUrl.startsWith("http://books.google.com") ||
-                      selectedBook.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
-                    ? selectedBook.coverImageUrl
-                    : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
-                }
-                alt={selectedBook.title}
-                className="modalImage"
-              />
-            </Box>
-            <Box width={{ xs: "100%", md: "55%" }} flexGrow={1} p={1} gap={2}>
-              <Typography
-                variant="h3"
-                fontWeight="bold"
-                gutterBottom
-                sx={{
-                  fontSize: {
-                    xs: "1.5rem",
-                    sm: "2rem",
-                    md: "2.5rem",
-                    lg: "2.5rem",
-                  },
-                }}
-              >
-                {selectedBook.title}
-              </Typography>
-              <Typography
-                variant="subtitle1"
-                color="text.secondary"
-                gutterBottom
-              >
-                By {selectedBook.author}
-              </Typography>
-              <Typography variant="body2">
-                Genre: {categoryToLabel[selectedBook.category as BookCategory] || selectedBook.category}
-
-              </Typography>
-              <Typography variant="body1" mt={1}>
-                {selectedBook.description}
-              </Typography>
-            </Box>
-            <Box display="flex" mt={"auto"} justifyContent="flex-end">
-              <Box display="flex" mt={"auto"} justifyContent="flex-end">
-                <Button
-                  variant="contained"
-                  disabled
-                >
-                  Reserve
-                </Button>
-              </Box>
-
-            </Box>
-          </Box>
-        )}
-      </Dialog>
     </>
   );
 };
