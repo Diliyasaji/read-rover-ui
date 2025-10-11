@@ -3,7 +3,7 @@
 :root {
   --modal-image-hight: 350px;
   --min-width-book-card: 170px;
-  --max-width-book-card: 175px;
+  --max-width-book-card: 195px;
   --image-width: 260px
 }
 .homeContainerBox{
@@ -18,7 +18,7 @@
   background: var(--bg-colour-white);
   min-height: 96vh;
   display: flex;
-  margin-bottom: 20px;
+  padding-bottom: 20px;
 }
 
 .marginUserMobile{
