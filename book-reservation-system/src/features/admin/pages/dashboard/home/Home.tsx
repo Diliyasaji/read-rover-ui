@@ -66,7 +66,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
           onChange={(e) => setSearchQuery(e.target.value)}
           onBlur={() => setFinalQuery(searchQuery.trim())}
           onKeyDown={(e) => e.key === "Enter" && setFinalQuery(searchQuery.trim())}
-          placeholder="Search books, authors"
+          placeholder="Search books by title... "
           variant="outlined"
           size="small"
           sx={{ width: "60%", backgroundColor: "white" }}

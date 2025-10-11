@@ -25,6 +25,7 @@ export enum BookCategory {
   Biography = 6,
   Fantasy = 7,
   Mystery = 8,
+  Other = 9,
 }
 
 export interface Book {
@@ -65,4 +66,5 @@ export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Biography]: "Biography",
   [BookCategory.Fantasy]: "Fantasy",
   [BookCategory.Mystery]: "Mystery",
+  [BookCategory.Other]: "Other",
 };
