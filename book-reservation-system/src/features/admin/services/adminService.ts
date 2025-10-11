@@ -1,5 +1,6 @@
 import { axiosInstance } from "../../../service/interceptor/Interceptor";
 import axios from "axios";
+import { BookDetails, BookPage, UpdateBookRequest, UpdateBookResponse } from "../types/adminTypes";
 const GOOGLE_API_KEY = import.meta.env.VITE_GOOGLE_API_KEY;
 
 export const addBookByAdmin = async (bookData: any) => {
@@ -91,3 +92,20 @@ export const fetchBookByISBNGoogleApi = async (isbn: string) => {
     return null;
   }
 };
+
+
+export async function getBookById(id: number) {
+  const { data } = await axiosInstance.get<BookDetails>(`/Book/${id}`);
+  return data;
+}
+
+export async function updateBookByAdmin(id: number, payload: UpdateBookRequest) {
+  const res = await axiosInstance.put<UpdateBookResponse>(`/Book/${id}`, payload);
+  console.log(res);
+}
+export async function getBooks(page = 1, size = 12) {
+  const { data } = await axiosInstance.get<BookPage>(`/Book/all`, {
+    params: { page, size },
+  });
+  return data;
+}

@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-
+export const pageSize = 18;
 export type AdminID = string;
 export interface HomePageProps {
   sidebarOpen: boolean;
@@ -66,3 +66,43 @@ export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fantasy]: "Fantasy",
   [BookCategory.Mystery]: "Mystery",
 };
+
+
+export type BookDetails = {
+  id: number;
+  title: string;
+  author: string;
+  description?: string;
+  category: string;
+  isbn: string;
+  coverImageUrl?: string;
+};
+
+export type UpdateBookRequest = {
+  Isbn: string;
+  title: string;
+  author: string;
+  description: string;
+  category: number;
+  coverImageUrl?: string;
+};
+
+export type UpdateBookResponse = {
+  id: number;
+  isbn: string;
+  title: string;
+  author: string;
+  description: string;
+  category: number;
+  coverImageUrl?: string;
+  totalCopies: number;
+  books: Book[];
+}
+
+export type Severity  = "success" | "error" | "info" | "warning";
+
+export type BookPage = {
+  category: BookCategory;
+  coverImageUrl?: string;
+  availableCount: number;
+}
