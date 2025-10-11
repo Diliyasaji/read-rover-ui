@@ -2,21 +2,24 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Paper,
-  Card,
   Typography,
   CircularProgress,
-  Pagination,
   Dialog,
   Button,
-  Grid,
 } from "@mui/material";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/home.css";
 import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
-import { Book, BookCategory, BooksResponse, BrowseCatalogProps, categoryToLabel } from "../../../../types/adminTypes";
-import BookCard from "../../../../../../components/common/BookCard";
+import {
+  Book,
+  BookCategory,
+  BooksResponse,
+  BrowseCatalogProps,
+  categoryToLabel,
+} from "../../../../types/adminTypes";
+import BookCatalog from "../../../../../../components/common/BookCatalog";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
@@ -29,20 +32,20 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-  const [isMobile, SetIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     handleResize();
     console.log(window.innerWidth);
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 
   const handleResize = () => {
-    window.innerWidth < 768 ? SetIsMobile(true) : SetIsMobile(false)
-  }
+     setIsMobile(window.innerWidth < 768 ? true: false)
+  };
   useEffect(() => {
     const fetchBooks = async () => {
       try {
@@ -54,21 +57,18 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             author: searchQuery,
             page,
           });
-        }
-        else if (category !== null) {
+        } else if (category !== null) {
           data = await keywordSearch({
             category,
             page,
           });
-        }
-        else if (searchQuery && searchQuery.trim() !== "") {
+        } else if (searchQuery && searchQuery.trim() !== "") {
           data = await keywordSearch({
             keyword: searchQuery,
             page,
           });
-        }
-        else {
-        data = await getAllBooks({ page, size: 18 });
+        } else {
+          data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
         console.log("Fetched books data:", data.data);
@@ -81,7 +81,6 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
     fetchBooks();
   }, [page, searchQuery, filters]);
 
-  const handleCardClick = (book: Book) => setSelectedBook(book);
   const handleCloseModal = () => setSelectedBook(null);
   return (
     <>
@@ -104,32 +103,13 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             </Box>
           ) : (
             <>
-              <Grid
-                className="bookGrid"
-                container
-                spacing={{ lg: 5, md: 4, sm: 3, xs: 2 }}
-                columns={{ xs: 6, sm: 8, md: 12 }}
-                mt={2}
-              >
-                {booksData?.books.map((book) => (
-                  <Grid
-                    key={book.id}
-                    className=""
-                  >
-                    <BookCard book={book} setSelectedBook={setSelectedBook} />
-                  </Grid>
-                ))}
-              </Grid>
               {booksData && (
-                <Box className="paginationContainer">
-                  <Pagination
-                    className="pagination"
-                    count={booksData.totalPages}
-                    page={page}
-                    onChange={(_, newPage) => setPage(newPage)}
-                    color="primary"
-                  />
-                </Box>
+                <BookCatalog
+                  booksData={booksData}
+                  page={page}
+                  setPage={setPage}
+                  setSelectedBook={setSelectedBook}
+                />
               )}
             </>
           )}
@@ -141,7 +121,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         onClose={handleCloseModal}
         fullWidth
         maxWidth={false}
-          className="dialogPaper"
+        className="dialogPaper"
       >
         {selectedBook && (
           <Box
@@ -149,16 +129,16 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             flexDirection={{ xs: "column", md: "row" }}
             gap={3}
           >
-             
-             
-            <Box
-              width={{ xs: "100%", md: "40%" }}
-            >
+            <Box width={{ xs: "100%", md: "40%" }}>
               <img
                 src={
-                  (selectedBook.coverImageUrl &&
-                    (selectedBook.coverImageUrl.startsWith("http://books.google.com") ||
-                      selectedBook.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
+                  selectedBook.coverImageUrl &&
+                  (selectedBook.coverImageUrl.startsWith(
+                    "http://books.google.com"
+                  ) ||
+                    selectedBook.coverImageUrl.startsWith(
+                      "https://bookreservationsystemsa.blob.core.windows.net"
+                    ))
                     ? selectedBook.coverImageUrl
                     : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
                 }
@@ -190,8 +170,9 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
                 By {selectedBook.author}
               </Typography>
               <Typography variant="body2">
-                Genre: {categoryToLabel[selectedBook.category as BookCategory] || selectedBook.category}
-
+                Genre:{" "}
+                {categoryToLabel[selectedBook.category as BookCategory] ||
+                  selectedBook.category}
               </Typography>
               <Typography variant="body1" mt={1}>
                 {selectedBook.description}
@@ -199,14 +180,10 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             </Box>
             <Box display="flex" mt={"auto"} justifyContent="flex-end">
               <Box display="flex" mt={"auto"} justifyContent="flex-end">
-                <Button
-                  variant="contained"
-                  disabled
-                >
+                <Button variant="contained" disabled>
                   Reserve
                 </Button>
               </Box>
-
             </Box>
           </Box>
         )}
