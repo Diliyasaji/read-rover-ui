@@ -5,8 +5,8 @@
 }
 .manageBookMain {
   padding-top: 20px;
-  padding-left: 24px;
-  padding-right: 24px;
+  padding-left: 0px;
+  padding-right: 0px;
   margin-top: 20px;
   padding-bottom: 20px;
   transition: margin-left 0.3s;
@@ -105,7 +105,7 @@
   font-size: large !important;
 }
 .previewImage {
-  padding-left: 100px;
+  padding-left: 10px;
 }
 .addBookAction {
   display: flex;
@@ -269,4 +269,19 @@
 .MuiBox-root.uploadCoverImage {
   background-color: #f9f9f9 !important;
 }
+}
+.statsAndButtonContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+ 
+.addBtnContainer {
+  display: flex;
+  justify-content: flex-end;
+}
+.manageBookCatalog{
+    min-height: 100vh;
+  background: var(--bg-peach, #fde7d8) !important;
+  margin-top: 10px;
 }

@@ -111,7 +111,7 @@ const ManageBookCatalog = () => {
   }, []);
 
   return (
-    <Box className="manageBookContainer">
+    <Box className="manageBookCatalog">
       <Box component="main" className="manageBookMain">
         <Box component="section" className="bookMain">
           {loading ? (

@@ -3,6 +3,7 @@ import { Book } from "../../features/admin/types/adminTypes";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import "../../features/admin/pages/dashboard/home/Home.css";
 import "./BookCard.css";
+import { backupCoverImg, blobUrl, googleUrl } from "../../shared/constants/constant";
 
 const BookCard = ({
   book,
@@ -27,12 +28,12 @@ const BookCard = ({
         <img
           src={
             book.coverImageUrl &&
-            (book.coverImageUrl.startsWith("http://books.google.com") ||
+            (book.coverImageUrl.startsWith(googleUrl) ||
               book.coverImageUrl.startsWith(
-                "https://bookreservationsystemsa.blob.core.windows.net"
+                blobUrl
               ))
               ? book.coverImageUrl
-              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+              : backupCoverImg
           }
           alt={book.coverImageUrl}
           className="bookImage"
