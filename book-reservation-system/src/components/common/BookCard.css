@@ -4,28 +4,11 @@
   display: block;
   object-fit: cover;
 }
-
 .bookImageOverlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: 6px;
-  pointer-events: none;
-  z-index: 2;
+  display: none !important;
 }
-.bookMenuBtn {
-  pointer-events: auto;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent !important;
-  color: rgba(0, 0, 0, 0.54);
-  box-shadow: none !important;
-  border: 0;
-}
+.bookMenuBtn { width: 28px; height: 28px; padding: 0; }
+.bookMenuIcon { font-size: 20px; }
 .bookImageContainer {
   position: relative;
   width: 100%;
@@ -34,3 +17,19 @@
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
 }
+.bookMenuWrap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+}
+.bookMenuBtn:hover,
+.bookMenuBtn:focus,
+.bookMenuBtn.Mui-focusVisible {
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.7);
+}
+.bookMenuBtn .MuiTouchRipple-root {
+  display: none;
+}
+.bookCard { position: relative !important; overflow: hidden; }

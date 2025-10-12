@@ -125,7 +125,6 @@ const ManageBookCatalog = () => {
 return (
   <Box className="manageBookContainer">
     <Box component="main" className="manageBookMain">
-      {/* your navbar (if any) stays outside this block */}
       <Box component="section" className="bookMain">
         {loading ? (
           <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
