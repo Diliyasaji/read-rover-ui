@@ -15,7 +15,9 @@ export const SignIn = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
-
+  const isFormValid = () => {
+    return email.trim() !== "" && password.trim() !== "";
+  };
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -110,9 +112,7 @@ export const SignIn = () => {
             variant="contained"
             type="submit"
             className="loginButton"
-            disabled={
-              loading || !email.trim() || !password.trim()
-            }
+            disabled={loading || !isFormValid()}
             sx={{ mt: 2 }}
           >
             {loading ? "Loading..." : "Submit"}

@@ -5,6 +5,16 @@ export interface HomePageProps {
   sidebarOpen: boolean;
   setSidebarOpen: Dispatch<SetStateAction<boolean>>;
 }
+export interface AddBookDetails {
+  bookTitle: string;
+  bookDescription: string;
+  bookAuthor: string;
+  coverImageUrl: string;
+  noOfCopies: number;
+  isbnCode: string;
+  category: BookCategory;
+}
+
 export interface BookSearchParams {
   keyword?: string;
   author?: string;
@@ -12,7 +22,7 @@ export interface BookSearchParams {
   page?: number;
   size?: number;
 }
-export interface CatalogPaginationParams{
+export interface CatalogPaginationParams {
   page: number;
   size: number;
 }
@@ -36,8 +46,8 @@ export interface Book {
   category: BookCategory;
   coverImageUrl?: string;
   availableCount: number;
+  isbn: string;
 }
-
 export interface BooksResponse {
   totalBooks: number;
   totalPages: number;

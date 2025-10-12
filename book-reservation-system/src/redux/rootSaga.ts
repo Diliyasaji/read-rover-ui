@@ -4,7 +4,6 @@ import { reservationSaga } from "../features/reservation/redux/reservationSaga";
 import { superAdminSaga } from "../features/superAdmin/redux/superAdminSaga";
 
 export function* rootSaga(): Generator {
-
   yield* adminSaga();
   yield* catalogSaga();
   yield* reservationSaga();

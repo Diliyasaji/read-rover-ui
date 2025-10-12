@@ -11,7 +11,7 @@
     "skipLibCheck": true,
     "types": ["jest", "node"],
   },
-  "include": ["src","test",".env.d.ts"],
+  "include": ["src","test",".env.d.ts","vite-env.d.ts"],
   "exclude": ["node_modules"]
 }
     

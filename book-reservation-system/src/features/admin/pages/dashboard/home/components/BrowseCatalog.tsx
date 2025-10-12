@@ -35,7 +35,6 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   useEffect(() => {
     handleResize();
-    console.log(window.innerWidth);
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -73,9 +72,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
-        console.log("Fetched books data:", data.data);
       } catch (error) {
-        console.error("Error fetching books:", error);
       } finally {
         setLoading(false);
       }
