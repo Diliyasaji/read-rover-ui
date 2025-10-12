@@ -63,7 +63,7 @@ export const SignIn = () => {
   return (
     <Box className="loginPage">
       <Box className='signupTitleBox'>
-        <AutoStoriesIcon className="icon" sx={{fontSize:60}} />
+        <AutoStoriesIcon className="icon" sx={{ fontSize: 60 }} />
         <Typography className="loginTitle fonttitle" variant="h3">
           ReadRover
         </Typography>
@@ -110,7 +110,9 @@ export const SignIn = () => {
             variant="contained"
             type="submit"
             className="loginButton"
-            disabled={loading}
+            disabled={
+              loading || !email.trim() || !password.trim()
+            }
             sx={{ mt: 2 }}
           >
             {loading ? "Loading..." : "Submit"}

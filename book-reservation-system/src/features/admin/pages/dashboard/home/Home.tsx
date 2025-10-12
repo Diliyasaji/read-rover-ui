@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   TextField,
@@ -12,20 +12,24 @@ import FilterPopover from "./components/FilterPopover";
 import "./Home.css";
 import { BookCategory, HomePageProps } from "../../../types/adminTypes";
 import BrowseCatalog from "./components/BrowseCatalog";
+import { getSidebarWidth } from "../../../../../components/layout/sidebarAdmin/SidebarAdmin";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../../redux/store";
 
 const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
+  const user = useSelector((state: RootState) => state.auth.user);
   const [searchQuery, setSearchQuery] = useState("");
   const [finalQuery, setFinalQuery] = useState("");
-
- const [filters, setFilters] = useState<{
-  authors: boolean;
-  category: BookCategory | null;
-}>({
-  authors: false,
-  category: null,
-});
+  const [filters, setFilters] = useState<{
+    authors: boolean;
+    category: BookCategory | null;
+  }>({
+    authors: false,
+    category: null,
+  });
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
   const handleFilterClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -35,20 +39,37 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
     setAnchorEl(null);
   };
 
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
-    <Box className="homeContainerBox">
+    <Box className={`homeContainerBox ${user.role === "Admin" && isMobile ? 'marginAdminMobile' : 'marginUserMobile'}`} >
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <Box className="searchButton" sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Box
+        className="searchButton"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          transition: "margin-left 0.3s",
+          marginLeft: user.role === "Admin" && !isMobile ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
+        }}
+      >
         <TextField
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onBlur={() => setFinalQuery(searchQuery.trim())}
           onKeyDown={(e) => e.key === "Enter" && setFinalQuery(searchQuery.trim())}
-          placeholder="Search books, authors"
+          placeholder="Search books by title... "
           variant="outlined"
           size="small"
           sx={{ width: "60%", backgroundColor: "white" }}
-          
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">

@@ -10,7 +10,7 @@ import {
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
-import "../../home/home.css";
+import "../../home/components/BrowseCatalog.css";
 import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import {
   Book,
@@ -92,8 +92,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           marginLeft:
             user.role === "Admin" && !isMobile
               ? `${getSidebarWidth(sidebarOpen)}px`
-              : "70px",
-          padding: 3,
+              : "0px",
         }}
       >
         <Paper className="homePaper">

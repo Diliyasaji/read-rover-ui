@@ -1,15 +1,11 @@
 @import '../../../../../Index.css';
 
-:root {
-  --modal-image-hight: 350px;
-  --min-width-book-card: 170px;
-  --max-width-book-card: 190px;
-  --image-width: 260px
-}
+
 .homeContainerBox{
     margin-top: 100px;
-  
+   
 }
+
 .homeMain {
   padding-left: 24px;
   padding-right: 24px;
@@ -17,15 +13,14 @@
   background: var(--bg-colour-white);
   min-height: 96vh;
   display: flex;
+  padding-bottom: 20px;
 }
 
-.bookCard {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: #000;
-  border-radius: 2;
-  background-color: #FFF !important;
+.marginUserMobile{
+  margin-left: 0px !important;
+}
+.marginAdminMobile{
+  margin-left: 70px !important;
 }
 
 .homePaper {
@@ -41,217 +36,16 @@
   border-radius: 16px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
-
-.bookImageModel {
-  height: 400px;
-  padding: 10px;
-  object-fit: contain;
-  border-radius: 20px;
+.homeMain{
+  margin-top: -30px;
 }
 
-.bookDetailsDialog {
-  background-color: #FFF !important;
-}
-
-.gridMain {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-
-.bookCard {
-  cursor: pointer;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  border-radius: 10px !important;
-  min-width: var(--min-width-book-card);
-  max-width: var(--max-width-book-card);
-  width: 250px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.bookCard:hover {
-  transform: scale(1.05);
-}
-
-.bookImageContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.bookImage {
-  width: 100%;
-  object-fit: fill;
-  height: var(--image-width);
-}
-
-.modalContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-
-
-.modalImageSection {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-  width: 100%;
-  max-width: 40%;
-}
-
-.modalImage {
-  border-radius: 8px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
-  height: var(--modal-image-hight);
-}
-
-
-.modalContent {
-  flex-grow: 1;
-}
-
-.searchButton {
-  padding: 2px !important;
-  padding-top: 30px !important;
-  display: flex;
-  justify-content: center !important;
-  align-items: center !important;
-  background-color: var(--bg-colour-white);
-}
-
-.bookGrid{
-    display: flex;
-    justify-content: center;
-    padding-bottom: 0px !important;
-}
-
-.paginationContainer{
-    display: flex;
-    justify-content: center;
-  }
-.pagination{
-  margin-top: 40px;
-}
-
-.bookCardContent {
-  height: 80px;                  
-  overflow-y: auto;            
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 10px 0px 10px 10px;
-
-  box-sizing: border-box;
-  text-align: left;
-
-}
-
-.titleText {
-  font-weight: 600;
-  font-size: 1rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;     
-}
-
-.authorText {
-  font-size: 0.9rem;
-  color: #cccccc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.categoryText {
-  font-size: 0.85rem;
-  color: #aaaaaa;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-
-.dialogPaper {
-  background-color: #fff;
-}
-
-@media (max-width: 600px) {
-  .dialogPaper {
-    width: 85vw;
-    max-width: 95vw;
-    max-height: 70vh;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 900px) {
-  .dialogPaper {
-    width: 80vw;
-    max-width: 600px;
-    max-height: 70vh;
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1200px) {
-  .dialogPaper {
-    width: 80vw;
-    max-width: 750px;
-    max-height: 80vh;
-  }
-}
-
-@media (min-width: 1200px) {
-  .dialogPaper {
-    width: 60vw;
-    max-width: 900px;
-    max-height: 80vh;
-  }
-}
-
-@media (max-width: 768px) {
-  .modalContainer {
-    flex-direction: row;
-  }
-
-  :root {
-    --modal-image-hight: 290px;
-    --min-width-book-card: 150px;
-    --max-width-book-card: 150px;
-    --image-width: 180px  
-  }
-  .homeMain{
-    margin-left: 70px !important;
-  }
-}
-
-@media (max-width: 1024px) {
-  .modalContainer {
-    flex-direction: row;
-  }
-  :root {
-    --modal-image-hight: 290px;
-    --min-width-book-card: 100px;
-    --max-width-book-card: 140px;
-    --modal-image-hight: 270px;
-  }
-
-}
 
 @media (max-width: 568px) {
-  .modalContainer {
-    flex-direction: row;
-  }
 
-  :root {
-    --modal-image-hight: 290px;
-    --min-width-book-card: 100px;
-    --max-width-book-card: 120px;
-    --image-width: 150px  
+  .homeMain{
+    padding-left: 0px !important;
+    padding-right : 0px !important;
   }
 
 }

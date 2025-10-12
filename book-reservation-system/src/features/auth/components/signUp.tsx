@@ -9,7 +9,7 @@ import { AuthError } from "../types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import { signUpAdmin } from "../services/authService";
 import { setUser } from "../redux/slice/AuthSlice";
-import { validateUserInputs } from "../services/utils/auth.utils"; 
+import { validateUserInputs } from "../services/utils/auth.utils";
 import { setAuthToken } from "../../../service/interceptor/Interceptor";
 
 export const Signup = () => {
@@ -72,7 +72,7 @@ export const Signup = () => {
         <Box className='signupContainer'>
             <Box className="loginPage">
                 <Box className='signupTitleBox'>
-                    <AutoStoriesIcon className="icon" sx={{fontSize:60}}/>
+                    <AutoStoriesIcon className="icon" sx={{ fontSize: 60 }} />
                     <Typography className="loginTitle fonttitle" variant="h3">
                         ReadRover
                     </Typography>
@@ -132,7 +132,13 @@ export const Signup = () => {
                             variant="contained"
                             color="primary"
                             type="submit"
-                            disabled={loading}
+                            disabled={
+                                loading ||
+                                !firstName.trim() ||
+                                !lastName.trim() ||
+                                !email.trim() ||
+                                !password.trim()
+                            }
                         >
                             {loading ? "Signing up..." : "Submit"}
                         </Button>
