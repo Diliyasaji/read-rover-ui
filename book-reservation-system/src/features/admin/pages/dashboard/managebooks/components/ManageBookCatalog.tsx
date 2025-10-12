@@ -1,11 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Box, CircularProgress, Menu, MenuItem } from "@mui/material";
-
 import BookCatalog from "../../../../../../components/common/BookCatalog";
-
-import UpdateBookDialog from "./UpdateBookDialog";
-
 import {
   Book,
   BooksResponse,
@@ -13,213 +8,163 @@ import {
   UpdateBookRequest,
   toCategoryId,
 } from "../../../../types/adminTypes";
-
 import {
   getBooks,
   keywordSearch,
   updateBookByAdmin,
 } from "../../../../services/adminService";
-
+import UpdateBookDialog from "./UpdateBookDialog";
 import "../../home/Home.css";
-
 import "./../ManageBooks.css";
 
-const MENU_ANCHOR_ORIGIN = { vertical: "bottom", horizontal: "right" } as const;
-
-const MENU_TRANSFORM_ORIGIN = { vertical: "top", horizontal: "right" } as const;
-
-const ManageBookCatalog: React.FC = () => {
+const ManageBookCatalog = () => {
   const [page, setPage] = useState<number>(1);
-
   const [booksData, setBooksData] = useState<BooksResponse | null>(null);
-
-  const [loading, setLoading] = useState<boolean>(true);
-
+  const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
-
   const [menuBook, setMenuBook] = useState<Book | null>(null);
 
-  const [editOpen, setEditOpen] = useState<boolean>(false);
-
+  const [editOpen, setEditOpen] = useState(false);
   const [editInitial, setEditInitial] = useState<UpdateBookRequest | undefined>(
     undefined
   );
+  const selected = menuBook;
 
-  const selectedBook = menuBook;
-
-  const isMenuOpen = Boolean(menuAnchorEl);
-
-  const closeEditDialog = useCallback(() => {
+  const closeEditDialog = () => {
     setEditOpen(false);
-  }, []);
+  };
 
-  const loadBooks = useCallback(
-    async (currentPage = page, searchQuery?: string) => {
+  const load = useCallback(
+    async (p = page, search?: string) => {
       try {
         setLoading(true);
-
         setErrorMsg(null);
-
-        const trimmedQuery = (searchQuery ?? "").trim();
-
-        const response = trimmedQuery
-          ? await keywordSearch(trimmedQuery, currentPage, pageSize)
-          : await getBooks(currentPage, pageSize);
-
-        const dataLayer = response?.data?.data ?? response?.data ?? response;
-
-        if (!dataLayer || !Array.isArray(dataLayer.books)) {
-          throw new Error("Invalid response format: missing books array");
+        let resp: any;
+        const kw = (search ?? "").trim();
+        if (kw) {
+          resp = await keywordSearch(kw, p, pageSize);
+        } else {
+          resp = await getBooks(p, pageSize);
         }
-
+        const dataLayer = resp?.data?.data ?? resp?.data ?? resp;
+        if (!dataLayer || !Array.isArray(dataLayer.books)) {
+          throw new Error("Unexpected response shape: missing books[]");
+        }
         setBooksData(dataLayer as BooksResponse);
-      } catch (error: any) {
-        const errorMessage =
-          typeof error?.response?.data === "string"
-            ? error.response.data
-            : error?.response?.data?.message ||
-              error?.message ||
+      } catch (err: any) {
+        const msg =
+          typeof err?.response?.data === "string"
+            ? err.response.data
+            : err?.response?.data?.message ||
+              err?.message ||
               "Failed to load books";
-
-        setErrorMsg(errorMessage);
-
+        setErrorMsg(msg);
         setBooksData(null);
       } finally {
         setLoading(false);
       }
     },
-
     [page]
   );
 
   useEffect(() => {
-    loadBooks(page);
-  }, [page, loadBooks]);
+    load(page);
+  }, [page, load]);
 
-  const handleOpenMenu = useCallback((anchorEl: HTMLElement, book: Book) => {
+  const menuOpen = Boolean(menuAnchorEl);
+  const onOpenMenu = (anchorEl: HTMLElement, book: Book) => {
     setMenuAnchorEl(anchorEl);
-
     setMenuBook(book);
-  }, []);
+  };
+  const closeMenu = () => setMenuAnchorEl(null);
 
-  const handleCloseMenu = useCallback(() => {
-    setMenuAnchorEl(null);
-
-    setMenuBook(null);
-  }, []);
-
-  const handleEditFromMenu = useCallback(() => {
-    if (!selectedBook) return;
-
-    const initialFormData: UpdateBookRequest = {
-      Isbn: (selectedBook as any).isbn ?? (selectedBook as any).Isbn ?? "",
-
-      title: selectedBook.title ?? "",
-
-      author: selectedBook.author ?? "",
-
-      description: (selectedBook as any).description ?? "",
-
-      category: toCategoryId((selectedBook as any).category),
-
+  const onEditFromMenu = () => {
+    if (!selected) return;
+    const initial: UpdateBookRequest = {
+      Isbn: (selected as any).isbn ?? (selected as any).Isbn ?? "",
+      title: selected.title ?? "",
+      author: selected.author ?? "",
+      description: (selected as any).description ?? "",
+      category: toCategoryId((selected as any).category),
       coverImageUrl:
-        (selectedBook as any).coverImageUrl &&
-        (selectedBook as any).coverImageUrl !== "string"
-          ? (selectedBook as any).coverImageUrl
+        (selected as any).coverImageUrl &&
+        (selected as any).coverImageUrl !== "string"
+          ? (selected as any).coverImageUrl
           : "",
     };
-
-    setEditInitial(initialFormData);
-
+    setEditInitial(initial);
     setEditOpen(true);
+    closeMenu();
+  };
 
-    handleCloseMenu();
-  }, [selectedBook, handleCloseMenu]);
+  const submitUpdate = async (form: UpdateBookRequest) => {
+    if (!selected) return;
+    await updateBookByAdmin((selected as any).id, form);
+    await load(page);
+  };
 
-  const handleSubmitUpdate = useCallback(
-    async (form: UpdateBookRequest) => {
-      if (!selectedBook) return;
-
-      try {
-        await updateBookByAdmin((selectedBook as any).id, form);
-
-        await loadBooks(page);
-      } catch (error) {
-        console.error("Failed to update book:", error);
-      }
-    },
-    [selectedBook, loadBooks, page]
-  );
-
-  const handleBookUpdated = useCallback(() => {
+  const onUpdated = useCallback(() => {
     setEditOpen(false);
-
     setEditInitial(undefined);
   }, []);
 
-  const renderContent = () => {
-    if (loading) {
-      return (
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
-          <CircularProgress />
-        </Box>
-      );
-    }
-
-    if (errorMsg) {
-      return (
-        <Alert severity="error" sx={{ maxWidth: 900, mx: "auto", mt: 3 }}>
-          {errorMsg}
-        </Alert>
-      );
-    }
-
-    if (!booksData) {
-      return null;
-    }
-
-    return (
-      <BookCatalog
-        booksData={booksData}
-        page={page}
-        setPage={setPage}
-        isAdminAccess
-        onOpenMenu={handleOpenMenu}
-      />
-    );
-  };
-
   return (
-    <Box component="section" className="bookMain">
-      {renderContent()}
-      <Menu
-        anchorEl={menuAnchorEl}
-        open={isMenuOpen}
-        onClose={handleCloseMenu}
-        anchorOrigin={MENU_ANCHOR_ORIGIN}
-        transformOrigin={MENU_TRANSFORM_ORIGIN}
-        PaperProps={{ className: "bookMenuPaper" }}
-        MenuListProps={{ className: "bookMenuList" }}
-      >
-        <MenuItem className="bookMenuItem" onClick={handleEditFromMenu}>
-          Edit book details
-        </MenuItem>
-        <MenuItem className="bookMenuItem" disabled>
-          Update Copies
-        </MenuItem>
-        <MenuItem className="bookMenuItem danger" disabled>
-          Delete book
-        </MenuItem>
-      </Menu>
-      <UpdateBookDialog
-        open={editOpen}
-        closeEditDialog={closeEditDialog}
-        onSubmit={handleSubmitUpdate}
-        onUpdated={handleBookUpdated}
-        initialForm={editInitial}
-      />
+    <Box className="manageBookCatalog">
+      <Box component="main" className="manageBookMain">
+        <Box component="section" className="bookMain">
+          {loading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
+              <CircularProgress />
+            </Box>
+          ) : errorMsg ? (
+            <Alert severity="error" sx={{ maxWidth: 900, mx: "auto", mt: 3 }}>
+              {errorMsg}
+            </Alert>
+          ) : (
+            <>
+              {booksData && (
+                <BookCatalog
+                  booksData={booksData}
+                  page={page}
+                  setPage={setPage}
+                  isAdminAccess
+                  onOpenMenu={onOpenMenu}
+                />
+              )}
+            </>
+          )}
+        </Box>
+
+        <Menu
+          anchorEl={menuAnchorEl}
+          open={menuOpen}
+          onClose={closeMenu}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+          PaperProps={{ className: "bookMenuPaper" }}
+          MenuListProps={{ className: "bookMenuList" }}
+        >
+          <MenuItem className="bookMenuItem" onClick={onEditFromMenu}>
+            Edit book details
+          </MenuItem>
+          <MenuItem className="bookMenuItem" disabled>
+            Update Copies
+          </MenuItem>
+          <MenuItem className="bookMenuItem danger" disabled>
+            Delete book
+          </MenuItem>
+        </Menu>
+
+        <UpdateBookDialog
+          open={editOpen}
+          closeEditDialog={() => setEditOpen(false)}
+          onSubmit={submitUpdate}
+          onUpdated={onUpdated}
+          initialForm={editInitial}
+        />
+      </Box>
     </Box>
   );
 };
