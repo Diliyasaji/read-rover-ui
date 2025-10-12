@@ -1,15 +1,13 @@
 import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-console.log(API_BASE_URL,"urllll")
-export const axiosInstance = axios.create({
+ export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
 });
   
-
 axiosInstance.interceptors.request.use(
   (config) => {
     const token = axiosInstance.defaults.headers.common["Authorization"];

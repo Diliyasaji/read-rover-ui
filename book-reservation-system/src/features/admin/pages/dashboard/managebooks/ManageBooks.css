@@ -19,6 +19,13 @@
 .drawerWidth70 {
   margin-left: 70px;
 }
+.selectCategory {
+    background-color: white !important;
+}
+.selectCategory  option {
+  background-color: white !important;
+  color: black;
+}
 
 .uploadCoverImage {
   width:200px;

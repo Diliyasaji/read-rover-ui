@@ -23,7 +23,6 @@ import BookCatalog from "../../../../../../components/common/BookCatalog";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
-  setSidebarOpen,
   searchQuery,
   filters,
 }) => {
@@ -36,7 +35,6 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   useEffect(() => {
     handleResize();
-    console.log(window.innerWidth);
     window.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("resize", handleResize);
@@ -44,7 +42,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   }, []);
 
   const handleResize = () => {
-     setIsMobile(window.innerWidth < 768 ? true: false)
+    setIsMobile(window.innerWidth < 768 ? true : false);
   };
   useEffect(() => {
     const fetchBooks = async () => {
@@ -71,9 +69,8 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
-        console.log("Fetched books data:", data.data);
       } catch (error) {
-        console.error("Error fetching books:", error);
+        throw new Error("Books not found!");
       } finally {
         setLoading(false);
       }

@@ -1,29 +1,14 @@
 import React, { useState } from "react";
-import {
-  Box,
-  TextField,
-  Button,
-  Typography,
-  Grid,
-  Paper,
-  IconButton,
-  Snackbar,
-  Alert,
-} from "@mui/material";
+import { Box, TextField, Button, Typography, Grid, Paper, IconButton, Snackbar, Alert, } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useForm, Controller } from "react-hook-form";
 import "../ManageBooks.css";
-import {
-  addBookByAdmin,
-  fetchBookByISBNGoogleApi,
-  getAllBooks,
-} from "../../../../services/adminService";
-import { AddBookDetails } from "../../../../types/adminTypes";
+import { addBookByAdmin, getBookDetailsByGoogle, getBookByIsbn } from "../../../../services/adminService";
+import { AddBookDetails, BookCategory, categoryToLabel } from "../../../../types/adminTypes";
 
 interface AddBookFormProps {
   onClose: () => void;
 }
-
 const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
   const {
     handleSubmit,
@@ -41,16 +26,16 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       isbnCode: "",
     },
   });
-
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [coverBase64, setCoverBase64] = useState<string | null>(null);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
     "success"
   );
   const [loading, setLoading] = useState(false);
+  const [coverFile, setCoverFile] = useState<string | File | null>(null);
 
-  // 🔍 Fetch book info by ISBN
   const handleISBNSearch = async () => {
     const isbnCode = getValues("isbnCode").trim();
 
@@ -64,37 +49,36 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     setLoading(true);
 
     try {
-      const allBooks = await getAllBooks();
-      const existingBook = allBooks.find((book) => book.isbn === isbnCode);
+      const response = await getBookByIsbn(isbnCode);
 
-      if (existingBook) {
+      if (response?.data?.isSuccess === true) {
         setSnackbarMessage("Book already exists in the catalog!");
         setSnackbarSeverity("error");
         setSnackbarOpen(true);
-      } else {
-        const bookData = await fetchBookByISBNGoogleApi(isbnCode);
-        if (bookData) {
-          // Title & Author
-          setValue("bookTitle", bookData.title);
-          setValue("bookAuthor", bookData.authors.join(", "));
+      } else if (response?.data?.isSuccess === false) {
+        const bookData = await getBookDetailsByGoogle(isbnCode);
 
-          // Description
-          let desc = bookData.description || "";
+        if (bookData?.data?.items?.length > 0) {
+          const volumeInfo = bookData.data.items[0].volumeInfo;
+          
+
+          setValue("bookTitle", volumeInfo.title || "");
+          setValue("bookAuthor", (volumeInfo.authors || []).join(", "));
+
+          let desc = volumeInfo.description || "";
           if (desc.length > 255) {
             const truncated = desc.slice(0, 255);
             const lastPeriodIndex = truncated.lastIndexOf(".");
-            if (lastPeriodIndex !== -1 && lastPeriodIndex > 100) {
-              desc = truncated.slice(0, lastPeriodIndex + 1);
-            } else {
-              desc = truncated;
-            }
+            desc =
+              lastPeriodIndex !== -1 && lastPeriodIndex > 100
+                ? truncated.slice(0, lastPeriodIndex + 1)
+                : truncated;
           }
           setValue("bookDescription", desc);
 
-          // Cover image
-          if (bookData.thumbnail) {
-            setPreviewUrl(bookData.thumbnail);
-            setValue("coverImageUrl", bookData.thumbnail);
+          if (volumeInfo.imageLinks?.thumbnail) {
+            setPreviewUrl(volumeInfo.imageLinks.thumbnail);
+            setValue("coverImageUrl", volumeInfo.imageLinks.thumbnail);
           }
 
           setSnackbarMessage("Book data fetched from Google API!");
@@ -115,36 +99,34 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       setLoading(false);
     }
   };
-
-  // 📸 Handle image upload
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setCoverFile(file);
       const preview = URL.createObjectURL(file);
       setPreviewUrl(preview);
-      setValue("coverImageUrl", preview);
     }
   };
-
-  // ✅ Submit form
   const onSubmit = async (data: AddBookDetails) => {
     try {
-      const payload = {
-        title: data.bookTitle,
-        author: data.bookAuthor,
-        description: data.bookDescription,
-        category: 1,
-        isbn: data.isbnCode,
-        coverImageUrl: data.coverImageUrl || "",
-      };
+      const formData = new FormData();
+      formData.append("Title", data.bookTitle);
+      formData.append("Author", data.bookAuthor);
+      formData.append("Description", data.bookDescription);
+      formData.append("Category", "1");
+      formData.append("Isbn", data.isbnCode);
+      formData.append("Category", data.category.toString());
+      if (coverFile) {
+        formData.append("CoverImage", coverFile);
+      }
+      for (const [key, value] of formData.entries()) {
+      }
 
-      console.log("Submitting payload:", payload);
-      await addBookByAdmin(payload);
+      await addBookByAdmin(formData);
 
       setSnackbarMessage("Book added successfully!");
       setSnackbarSeverity("success");
       setSnackbarOpen(true);
-
       setTimeout(() => onClose(), 1500);
     } catch (error) {
       console.error("Error adding book:", error);
@@ -153,7 +135,6 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       setSnackbarOpen(true);
     }
   };
-
   return (
     <Box className="addbookContainer">
       <Paper elevation={3} className="addBookPaper">
@@ -246,6 +227,43 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                     required
                     size="small"
                   />
+                )}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Controller
+                name="category"
+                control={control}
+                defaultValue={undefined}
+                rules={{ required: "Category is required" }}
+                render={({ field: { onChange, value, ...restField } }) => (
+                  <TextField
+                    select
+                    fullWidth
+                    label="Category"
+                    required
+                    size="small"
+                    className="selectCategory"
+                    value={value !== undefined ? value : "placeholder"} 
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onChange(val === "placeholder" ? undefined : Number(val));
+                    }}
+                    {...restField}
+                    SelectProps={{ native: true }}
+                  >
+                    <option value="placeholder" disabled>
+                      Select a category
+                    </option>
+
+                    {Object.values(BookCategory)
+                      .filter((v) => typeof v === "number")
+                      .map((cat) => (
+                        <option key={cat} value={cat}>
+                          {categoryToLabel[cat as BookCategory]}
+                        </option>
+                      ))}
+                  </TextField>
                 )}
               />
             </Grid>
