@@ -20,6 +20,7 @@ import {
   categoryToLabel,
 } from "../../../../types/adminTypes";
 import BookCatalog from "../../../../../../components/common/BookCatalog";
+import { backupCoverImg, blobUrl, googleUrl } from "../../../../../../shared/constants/constant";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
@@ -129,14 +130,10 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
               <img
                 src={
                   selectedBook.coverImageUrl &&
-                  (selectedBook.coverImageUrl.startsWith(
-                    "http://books.google.com"
-                  ) ||
-                    selectedBook.coverImageUrl.startsWith(
-                      "https://bookreservationsystemsa.blob.core.windows.net"
-                    ))
+                    (selectedBook.coverImageUrl.startsWith(googleUrl) ||
+                      selectedBook.coverImageUrl.startsWith(blobUrl))
                     ? selectedBook.coverImageUrl
-                    : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+                    : backupCoverImg
                 }
                 alt={selectedBook.title}
                 className="modalImage"
