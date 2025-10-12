@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-
+export const pageSize = 18;
 export type AdminID = string;
 export interface HomePageProps {
   sidebarOpen: boolean;
@@ -58,14 +58,13 @@ export interface BooksResponse {
 
 export interface BrowseCatalogProps {
   sidebarOpen: boolean;
-  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setSidebarOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   searchQuery: string;
   filters: {
     authors: boolean;
     category: BookCategory | null;
   };
 }
-
 
 export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fiction]: "Fiction",
@@ -77,4 +76,47 @@ export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fantasy]: "Fantasy",
   [BookCategory.Mystery]: "Mystery",
   [BookCategory.Other]: "Other",
+};
+
+export type BookDetails = {
+  id: number;
+  title: string;
+  author: string;
+  description?: string;
+  category: string;
+  isbn: string;
+  coverImageUrl?: string;
+};
+
+export type UpdateBookRequest = {
+  Isbn: string;
+  title: string;
+  author: string;
+  description: string;
+  category: number;
+  coverImageUrl?: string;
+};
+
+export type UpdateBookResponse = {
+  id: number;
+  isbn: string;
+  title: string;
+  author: string;
+  description: string;
+  category: number;
+  coverImageUrl?: string;
+  books: Book[];
+};
+
+export type Severity = "success" | "error" | "info" | "warning";
+
+export type BookPage = {
+  category: BookCategory;
+  coverImageUrl?: string;
+  availableCount: number;
+};
+
+export const toCategoryId = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
