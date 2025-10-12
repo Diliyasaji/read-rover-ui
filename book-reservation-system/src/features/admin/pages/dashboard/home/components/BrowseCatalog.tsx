@@ -2,28 +2,27 @@ import React, { useEffect, useState } from "react";
 import {
   Box,
   Paper,
+  Card,
   Typography,
   CircularProgress,
+  Pagination,
   Dialog,
   Button,
+  Grid,
+  Tooltip,
+  IconButton,
 } from "@mui/material";
+import CloseIcon from '@mui/icons-material/Close';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/components/BrowseCatalog.css";
 import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
-import {
-  Book,
-  BookCategory,
-  BooksResponse,
-  BrowseCatalogProps,
-  categoryToLabel,
-} from "../../../../types/adminTypes";
-import BookCatalog from "../../../../../../components/common/BookCatalog";
-import { backupCoverImg, blobUrl, googleUrl } from "../../../../../../shared/constants/constant";
+import { Book, BookCategory, BooksResponse, BrowseCatalogProps, categoryToLabel } from "../../../../types/adminTypes";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
+  setSidebarOpen,
   searchQuery,
   filters,
 }) => {
@@ -32,19 +31,19 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, SetIsMobile] = useState(false);
 
   useEffect(() => {
     handleResize();
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 
   const handleResize = () => {
-    setIsMobile(window.innerWidth < 768 ? true : false);
-  };
+    window.innerWidth < 768 ? SetIsMobile(true) : SetIsMobile(false)
+  }
   useEffect(() => {
     const fetchBooks = async () => {
       try {
@@ -56,22 +55,24 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             author: searchQuery,
             page,
           });
-        } else if (category !== null) {
+        }
+        else if (category !== null) {
           data = await keywordSearch({
             category,
             page,
           });
-        } else if (searchQuery && searchQuery.trim() !== "") {
+        }
+        else if (searchQuery && searchQuery.trim() !== "") {
           data = await keywordSearch({
             keyword: searchQuery,
             page,
           });
-        } else {
+        }
+        else {
           data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
       } catch (error) {
-        throw new Error("Books not found!");
       } finally {
         setLoading(false);
       }
@@ -79,6 +80,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
     fetchBooks();
   }, [page, searchQuery, filters]);
 
+  const handleCardClick = (book: Book) => setSelectedBook(book);
   const handleCloseModal = () => setSelectedBook(null);
   return (
     <>
@@ -100,13 +102,64 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             </Box>
           ) : (
             <>
-              {booksData && (
-                <BookCatalog
-                  booksData={booksData}
-                  page={page}
-                  setPage={setPage}
-                  setSelectedBook={setSelectedBook}
-                />
+              {booksData?.books.length === 0 ? (
+                <Box className="bookGrid" sx={{ textAlign: "center", mt: 4 }}>
+                  <Typography variant="h6" color="text.secondary">
+                    No matching results found.
+                  </Typography>
+                </Box>
+              ) : (
+                <>
+                  <Grid
+                    className="bookGrid"
+                    container
+                    spacing={{ lg: 2, md: 4, sm: 3, xs: 2 }}
+                    columns={{ xs: 6, sm: 8, md: 12 }}
+                    mt={2}
+                  >
+                    {booksData?.books.map((book) => (
+                      <Grid key={book.id}>
+                        <Card
+                          className="bookCard"
+                          onClick={() => handleCardClick(book)}
+                        >
+                          <Box className="bookImageContainer">
+                            <img
+                              src={
+                                book.coverImageUrl &&
+                                  (book.coverImageUrl.startsWith("http://books.google.com") ||
+                                    book.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net"))
+                                  ? book.coverImageUrl
+                                  : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+                              }
+                              alt={book.title}
+                              className="bookImage"
+                            />
+                          </Box>
+                          <div className="bookCardContent">
+                            <Tooltip title={book.title} arrow>
+                              <div className="titleText">{book.title}</div>
+                            </Tooltip>
+                            <div className="authorText">{book.author}</div>
+                            <div className="categoryText">{book.category}</div>
+                          </div>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+
+                  {booksData && (
+                    <Box className="paginationContainer">
+                      <Pagination
+                        className="pagination"
+                        count={booksData.totalPages}
+                        page={page}
+                        onChange={(_, newPage) => setPage(newPage)}
+                        color="primary"
+                      />
+                    </Box>
+                  )}
+                </>
               )}
             </>
           )}
@@ -114,73 +167,75 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
       </Box>
 
       <Dialog
-        open={!!selectedBook}
-        onClose={handleCloseModal}
-        fullWidth
-        maxWidth={false}
-        className="dialogPaper"
+  open={!!selectedBook}
+  onClose={handleCloseModal}
+  fullWidth={false}
+  maxWidth={false}
+  className="bookDialog"
+  PaperProps={{ className: "bookDialogPaper" }}
+>
+  {selectedBook && (
+    <Box className="bookDialogContent">
+
+      <IconButton
+        onClick={handleCloseModal}
+        className="closeIconButton"
       >
-        {selectedBook && (
-          <Box
-            display="flex"
-            flexDirection={{ xs: "column", md: "row" }}
-            gap={3}
+        <CloseIcon />
+      </IconButton>
+
+      <Box className="bookDialogImageSection">
+        <img
+          src={
+            (selectedBook.coverImageUrl &&
+              (selectedBook.coverImageUrl.startsWith("http://books.google.com") ||
+                selectedBook.coverImageUrl.startsWith("https://bookreservationsystemsa.blob.core.windows.net")))
+              ? selectedBook.coverImageUrl
+              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+          }
+          alt={selectedBook.title}
+          className="modalImage"
+        />
+      </Box>
+
+      <Box className="bookDialogTextSection">
+        <Typography
+          variant="h3"
+          fontWeight="bold"
+          gutterBottom
+          className="bookDialogTitle"
+        >
+          {selectedBook.title}
+        </Typography>
+        <Typography
+          variant="subtitle1"
+          color="text.secondary"
+          gutterBottom
+        >
+          By {selectedBook.author}
+        </Typography>
+        <Typography variant="body2">
+          Genre: {categoryToLabel[selectedBook.category as BookCategory] || selectedBook.category}
+        </Typography>
+        <Typography variant="body1" mt={1}>
+          {selectedBook.description}
+        </Typography>
+      </Box>
+
+      <Box className="bookDialogReserveSection">
+        <Box className="bookDialogInnerReserveSection">
+          <Button
+            variant="contained"
+            disabled
           >
-            <Box width={{ xs: "100%", md: "40%" }}>
-              <img
-                src={
-                  selectedBook.coverImageUrl &&
-                    (selectedBook.coverImageUrl.startsWith(googleUrl) ||
-                      selectedBook.coverImageUrl.startsWith(blobUrl))
-                    ? selectedBook.coverImageUrl
-                    : backupCoverImg
-                }
-                alt={selectedBook.title}
-                className="modalImage"
-              />
-            </Box>
-            <Box flexGrow={1} p={1} gap={2}>
-              <Typography
-                variant="h3"
-                fontWeight="bold"
-                gutterBottom
-                sx={{
-                  fontSize: {
-                    xs: "1.5rem",
-                    sm: "2rem",
-                    md: "2.5rem",
-                    lg: "2.5rem",
-                  },
-                }}
-              >
-                {selectedBook.title}
-              </Typography>
-              <Typography
-                variant="subtitle1"
-                color="text.secondary"
-                gutterBottom
-              >
-                By {selectedBook.author}
-              </Typography>
-              <Typography variant="body2">
-                Genre:{" "}
-                {categoryToLabel[selectedBook.category as BookCategory] ||
-                  selectedBook.category}
-              </Typography>
-              <Typography variant="body1" mt={1}>
-                {selectedBook.description}
-              </Typography>
-            </Box>
-            <Box display="flex" mt={"auto"} justifyContent="flex-end">
-              <Box display="flex" mt={"auto"} justifyContent="flex-end">
-                <Button variant="contained" disabled>
-                  Reserve
-                </Button>
-              </Box>
-            </Box>
-          </Box>
-        )}
-      </Dialog>
+            Reserve
+          </Button>
+        </Box>
+      </Box>
+    </Box>
+  )}
+</Dialog>
+
     </>
   );
 };
