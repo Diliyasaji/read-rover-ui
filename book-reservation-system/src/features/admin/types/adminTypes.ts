@@ -58,7 +58,7 @@ export interface BooksResponse {
 
 export interface BrowseCatalogProps {
   sidebarOpen: boolean;
-  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setSidebarOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   searchQuery: string;
   filters: {
     authors: boolean;
