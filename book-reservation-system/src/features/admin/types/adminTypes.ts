@@ -12,7 +12,7 @@ export interface BookSearchParams {
   page?: number;
   size?: number;
 }
-export interface CatalogPaginationParams{
+export interface CatalogPaginationParams {
   page: number;
   size: number;
 }
@@ -55,7 +55,6 @@ export interface BrowseCatalogProps {
   };
 }
 
-
 export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fiction]: "Fiction",
   [BookCategory.NonFiction]: "Non-Fiction",
@@ -66,7 +65,6 @@ export const categoryToLabel: Record<BookCategory, string> = {
   [BookCategory.Fantasy]: "Fantasy",
   [BookCategory.Mystery]: "Mystery",
 };
-
 
 export type BookDetails = {
   id: number;
@@ -95,14 +93,18 @@ export type UpdateBookResponse = {
   description: string;
   category: number;
   coverImageUrl?: string;
-  totalCopies: number;
   books: Book[];
-}
+};
 
-export type Severity  = "success" | "error" | "info" | "warning";
+export type Severity = "success" | "error" | "info" | "warning";
 
 export type BookPage = {
   category: BookCategory;
   coverImageUrl?: string;
   availableCount: number;
-}
+};
+
+export const toCategoryId = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
+};

@@ -9,12 +9,14 @@ const BookCatalog = ({
   page,
   setPage,
   isAdminAccess = false,
+  onOpenMenu,
 }: {
   booksData: BooksResponse;
   setSelectedBook?: React.Dispatch<React.SetStateAction<Book | null>>;
   page: number;
   setPage: React.Dispatch<React.SetStateAction<number>>;
   isAdminAccess? : boolean;
+  onOpenMenu? : (anchorEl: HTMLElement, book: Book) => void;
 }) => {
   return (
     <>
@@ -27,7 +29,7 @@ const BookCatalog = ({
       >
         {booksData?.books.map((book: Book) => (
           <Grid key={book.id} className="">
-            <BookCard book={book} setSelectedBook={setSelectedBook} isAdminAccess={isAdminAccess}/>
+            <BookCard book={book} setSelectedBook={setSelectedBook} isAdminAccess={isAdminAccess} onOpenMenu={onOpenMenu}/>
           </Grid>
         ))}
       </Grid>
