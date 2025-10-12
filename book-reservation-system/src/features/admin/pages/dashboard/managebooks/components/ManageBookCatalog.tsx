@@ -42,17 +42,17 @@ const ManageBookCatalog = () => {
         setLoading(true);
         setErrorMsg(null);
         let resp: any;
-        const kw = (search ?? "").trim();
-        if (kw) {
-          resp = await keywordSearch(kw, p, pageSize);
+        const keyword = (search ?? "").trim();
+        if (keyword) {
+          resp = await keywordSearch(keyword, p, pageSize);
         } else {
           resp = await getBooks(p, pageSize);
         }
-        const dataLayer = resp?.data?.data ?? resp?.data ?? resp;
-        if (!dataLayer || !Array.isArray(dataLayer.books)) {
+        const booksResponse = resp?.data?.data ?? resp?.data ?? resp;
+        if (!booksResponse || !Array.isArray(booksResponse.books)) {
           throw new Error("Unexpected response shape: missing books[]");
         }
-        setBooksData(dataLayer as BooksResponse);
+        setBooksData(booksResponse as BooksResponse);
       } catch (err: any) {
         const msg =
           typeof err?.response?.data === "string"

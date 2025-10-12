@@ -16,8 +16,6 @@ interface ManageBooksProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const NAVBAR_HEIGHT = 20;
-
 const statConfig: Record<string, { color: string; icon: React.ElementType }> = {
   "Total Books": { color: "#1e88e5", icon: Inventory2Icon },
   Available: { color: "#2e7d32", icon: MenuBookIcon },
@@ -34,13 +32,9 @@ const dashboardStats = [
 
 const ManageBooks: React.FC<ManageBooksProps> = ({
   sidebarOpen,
-  drawerWidth,
   setSidebarOpen,
 }) => {
-  const dynamicStyles = {
-    paddingTop: `${NAVBAR_HEIGHT + 16}px`,
-    marginLeft: sidebarOpen ? `${drawerWidth}px` : 0,
-  };
+
   const [showForm, setShowForm] = useState(false);
 
   const handleAddBookClick = () => setShowForm(true);
