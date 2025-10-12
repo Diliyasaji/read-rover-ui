@@ -6,7 +6,7 @@ import {
   BooksResponse,
   pageSize,
   UpdateBookRequest,
-  toCategoryId
+  toCategoryId,
 } from "../../../../types/adminTypes";
 import {
   getBooks,
@@ -15,7 +15,7 @@ import {
 } from "../../../../services/adminService";
 import UpdateBookDialog from "./UpdateBookDialog";
 import "../../home/Home.css";
-import "./../ManageBooks.css"
+import "./../ManageBooks.css";
 
 const ManageBookCatalog = () => {
   const [page, setPage] = useState<number>(1);
@@ -27,7 +27,9 @@ const ManageBookCatalog = () => {
   const [menuBook, setMenuBook] = useState<Book | null>(null);
 
   const [editOpen, setEditOpen] = useState(false);
-  const [editInitial, setEditInitial] = useState<UpdateBookRequest | undefined>(undefined);
+  const [editInitial, setEditInitial] = useState<UpdateBookRequest | undefined>(
+    undefined
+  );
   const selected = menuBook;
 
   const closeEditDialog = () => {
@@ -108,66 +110,63 @@ const ManageBookCatalog = () => {
     setEditInitial(undefined);
   }, []);
 
-  const catalog = useMemo(
-    () =>
-      booksData ? (
-        <BookCatalog
-          booksData={booksData}
-          page={page}
-          setPage={setPage}
-          isAdminAccess
-          onOpenMenu={onOpenMenu}
+  return (
+    <Box className="manageBookContainer">
+      <Box component="main" className="manageBookMain">
+        <Box component="section" className="bookMain">
+          {loading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
+              <CircularProgress />
+            </Box>
+          ) : errorMsg ? (
+            <Alert severity="error" sx={{ maxWidth: 900, mx: "auto", mt: 3 }}>
+              {errorMsg}
+            </Alert>
+          ) : (
+            <>
+              {booksData && (
+                <BookCatalog
+                  booksData={booksData}
+                  page={page}
+                  setPage={setPage}
+                  isAdminAccess
+                  onOpenMenu={onOpenMenu}
+                />
+              )}
+            </>
+          )}
+        </Box>
+
+        <Menu
+          anchorEl={menuAnchorEl}
+          open={menuOpen}
+          onClose={closeMenu}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+          PaperProps={{ className: "bookMenuPaper" }}
+          MenuListProps={{ className: "bookMenuList" }}
+        >
+          <MenuItem className="bookMenuItem" onClick={onEditFromMenu}>
+            Edit book details
+          </MenuItem>
+          <MenuItem className="bookMenuItem" disabled>
+            Update Copies
+          </MenuItem>
+          <MenuItem className="bookMenuItem danger" disabled>
+            Delete book
+          </MenuItem>
+        </Menu>
+
+        <UpdateBookDialog
+          open={editOpen}
+          closeEditDialog={() => setEditOpen(false)}
+          onSubmit={submitUpdate}
+          onUpdated={onUpdated}
+          initialForm={editInitial}
         />
-      ) : null,
-    [booksData, page, onOpenMenu]
-  );
-
-return (
-  <Box className="manageBookContainer">
-    <Box component="main" className="manageBookMain">
-      <Box component="section" className="bookMain">
-        {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 6 }}>
-            <CircularProgress />
-          </Box>
-        ) : errorMsg ? (
-          <Alert severity="error" sx={{ maxWidth: 900, mx: "auto", mt: 3 }}>
-            {errorMsg}
-          </Alert>
-        ) : (
-          catalog
-        )}
       </Box>
-
-      <Menu
-        anchorEl={menuAnchorEl}
-        open={menuOpen}
-        onClose={closeMenu}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        PaperProps={{ className: "bookMenuPaper" }}
-        MenuListProps={{ className: "bookMenuList" }}
-      >
-        <MenuItem className="bookMenuItem" onClick={onEditFromMenu}>
-          Edit book details
-        </MenuItem>
-        <MenuItem className="bookMenuItem" disabled>
-          Update Copies
-        </MenuItem>
-        <MenuItem className="bookMenuItem danger" disabled>
-          Delete book
-        </MenuItem>
-      </Menu>
-
-      <UpdateBookDialog
-        open={editOpen}
-        closeEditDialog={() => setEditOpen(false)}
-        onSubmit={submitUpdate}
-        onUpdated={onUpdated}
-        initialForm={editInitial}
-      />
     </Box>
-  </Box>
-)};
+  );
+};
 
 export default ManageBookCatalog;
