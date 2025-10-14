@@ -1,0 +1,119 @@
+
+.bookMenuBtn {
+  pointer-events: auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.54);
+  box-shadow: none !important;
+  border: 0;
+}
+
+.bookMenuBtn:hover,
+.bookMenuBtn:focus,
+.bookMenuBtn.Mui-focusVisible {
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.70);
+}
+
+.bookMenuIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bookMenuBtn .MuiTouchRipple-root { display: none; }
+
+.bookMenuPaper {
+  background: #ffffff !important;
+  color: #0f172a;
+  border-radius: 10px !important;
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.15),
+    0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  overflow: visible !important;
+  min-width: 220px;
+}
+.bookMenuPaper::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 18px;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  transform: rotate(45deg);
+  box-shadow: -1px -1px 2px rgba(0,0,0,0.04);
+}
+.bookMenuItem { color: #0f172a !important; }
+.bookMenuItem:hover,
+.bookMenuItem.Mui-focusVisible { background: rgba(15,23,42,0.06) !important; }
+.bookMenuItem.Mui-disabled { color: rgba(2,6,23,0.38) !important; }
+.bookMenuItem.danger { color: #b91c1c !important; }
+
+.edit-book-dialog-backdrop {
+  background-color: rgba(6, 25, 47, 0.25);
+}
+
+.edit-book-dialog-paper {
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 640px;
+  width: min(92vw, 640px);
+  background: #ffffff;
+  box-shadow: 0 14px 44px rgba(2, 20, 38, 0.20);
+}
+
+.edit-book-dialog-title {
+  padding: 16px 20px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0d3b66;
+  border-bottom: 1px solid #e9eef6;
+  background: #f5f9ff;
+}
+
+.edit-book-dialog-content {
+  padding: 18px 20px;
+  background: #fafcff;
+  max-height: 72vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d4e5 transparent;
+}
+.edit-book-dialog-content::-webkit-scrollbar { width: 8px; }
+.edit-book-dialog-content::-webkit-scrollbar-thumb {
+  background: #c7d4e5; border-radius: 8px;
+}
+
+.edit-book-dialog .MuiDialogActions-root {
+  padding: 12px 16px;
+  border-top: 1px solid #e9eef6;
+  background: #ffffff;
+}
+
+.edit-book-dialog .MuiButton-root {
+  border-radius: 999px;
+  text-transform: none;
+  font-weight: 600;
+  padding: 8px 16px;
+  letter-spacing: 0.02em;
+}
+.edit-book-dialog .MuiButton-outlined {
+  border-color: #c9d6e4;
+  color: #0d3b66;
+}
+.edit-book-dialog .MuiButton-outlined:hover {
+  background: #f3f7fc;
+  border-color: #9db3ca;
+}
+.edit-book-dialog .MuiButton-contained { box-shadow: none; }
+.edit-book-dialog .MuiButton-contained:hover {
+  box-shadow: 0 6px 18px rgba(25, 118, 210, 0.22);
+}
+
+@media (max-width: 600px) {
+  .edit-book-dialog-title { padding: 14px 16px; }
+  .edit-book-dialog-content { padding: 14px 16px; }
+}

@@ -6,17 +6,18 @@ import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../admin/redux/slice/authSlice";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
-import { setAuthToken, signinAdmin } from "../../../service/user.service";
-
+import { signinAdmin } from "../services/authService";
+import { setAuthToken } from "../../../service/interceptor/Interceptor";
 export const SignIn = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [password, setPassword] = useState("");
-
+  const isFormValid = () => {
+    return email.trim() !== "" && password.trim() !== "";
+  };
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -63,8 +64,8 @@ export const SignIn = () => {
 
   return (
     <Box className="loginPage">
-      <Box display={"flex"} flexDirection={"row"}  marginBottom={2}>
-        <AutoStoriesIcon className="fonttitle" sx={{ fontSize: 60, mr: 1, color: "#fff" }} />
+      <Box className='signupTitleBox'>
+        <AutoStoriesIcon className="icon" sx={{ fontSize: 60 }} />
         <Typography className="loginTitle fonttitle" variant="h3">
           ReadRover
         </Typography>
@@ -111,13 +112,13 @@ export const SignIn = () => {
             variant="contained"
             type="submit"
             className="loginButton"
-            disabled={loading}
+            disabled={loading || !isFormValid()}
             sx={{ mt: 2 }}
           >
             {loading ? "Loading..." : "Submit"}
           </Button>
 
-          <Box display={"flex"} flex={"row"} gap={1} sx={{ mt: 2 }}>
+          <Box className='loginBtnContainer'>
             <Typography color="grey">Don't have an account?</Typography>
 
             <Typography

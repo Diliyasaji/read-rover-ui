@@ -3,7 +3,7 @@ name: Azure Static Web Apps CI
 trigger:
   branches:
     include:
-      - main
+      - dev
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group

@@ -1,26 +1,54 @@
 @import '../../../../../Index.css';
 
-.home-main {
-  padding-top: 80px; 
+
+.homeContainerBox{
+    margin-top: 100px;
+   
+}
+
+.homeMain {
   padding-left: 24px;
   padding-right: 24px;
-  transition: margin-left 0.1s;
-  height: 88.3vh;
+  transition: margin-left 0.3s;
   background: var(--bg-colour-white);
+  min-height: 96vh;
+  display: flex;
+  padding-bottom: 20px;
 }
 
-.home-paper {
-  padding: 32px;
+.marginUserMobile{
+  margin-left: 0px !important;
+}
+.marginAdminMobile{
+  margin-left: 70px !important;
+}
+
+.homePaper {
   background: var(--bg-colour-white) !important;
   box-shadow: none !important;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  padding: 0px !important;
+  width: 100%;
+  margin-top: 50px;
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+.homeMain{
+  margin-top: -30px;
 }
 
-.home-heading {
-  font-size: 2rem;
-  font-weight: bold;
-}
 
-.home-paragraph {
-  font-size: 1rem;
-  color: rgba(0, 0, 0, 0.6);
+@media (max-width: 568px) {
+
+  .homeMain{
+    padding-left: 0px !important;
+    padding-right : 0px !important;
+  }
+
+}
+.bookMain {
+  background: transparent;
 }

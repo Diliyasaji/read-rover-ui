@@ -1,36 +1,91 @@
-import React from "react";
-import { Box, Paper } from "@mui/material";
-import '../managebooks/ManageBooks.css';
+import React, { useState } from "react";
+import { Box, Button, Grid, Paper, Typography } from "@mui/material";
+import Inventory2Icon from "@mui/icons-material/Inventory2";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
+import "./ManageBooks.css";
+import AddIcon from "@mui/icons-material/Add";
+import AddBookForm from "./components/AddBookForm";
+import ManageBookCatalog from "./components/ManageBookCatalog";
+
 interface ManageBooksProps {
   sidebarOpen: boolean;
   drawerWidth: number;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-
 }
 
-const NAVBAR_HEIGHT = 64;
+const statConfig: Record<string, { color: string; icon: React.ElementType }> = {
+  "Total Books": { color: "#1e88e5", icon: Inventory2Icon },
+  Available: { color: "#2e7d32", icon: MenuBookIcon },
+  Reserved: { color: "#f9a825", icon: TrendingUpIcon },
+  Pending: { color: "#6a1b9a", icon: PeopleAltIcon },
+};
 
+const dashboardStats = [
+  { label: "Total Books", value: 14 },
+  { label: "Available", value: 6 },
+  { label: "Reserved", value: 8 },
+  { label: "Pending", value: 2 },
+];
 
-const ManageBooks: React.FC<ManageBooksProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen }) => {
-  const dynamicStyles = {
-    paddingTop: `${NAVBAR_HEIGHT + 16}px`,
-    marginLeft: sidebarOpen ? `${drawerWidth}px` : 0,
-  };
+const ManageBooks: React.FC<ManageBooksProps> = ({
+  sidebarOpen,
+  setSidebarOpen,
+}) => {
+
+  const [showForm, setShowForm] = useState(false);
+
+  const handleAddBookClick = () => setShowForm(true);
+  const handleCloseForm = () => setShowForm(false);
+
   return (
     <>
-      <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      <Box className="manageBookContainer">
+        <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-      <Box
-        component="main"
-        className={`managebooks-main ${sidebarOpen ? 'managebooks-main-open' : ''}`}
-
-        style={dynamicStyles}
-      >
-        <Paper className="managebooks-paper">
-          <h1 className="managebooks-heading">Welcome to ReadRover!</h1>
-          <p className="managebooks-paragraph">This is admin page to manage the Books.</p>
-        </Paper>
+        <Box
+          component="main"
+          className={`manageBookMain ${
+            sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`
+          }`}
+          sx={{ padding: "24px" }}
+        >
+          <Box className="statsAndButtonContainer">
+            <Grid container spacing={2}>
+              {dashboardStats.map((stat, index) => {
+                const { color, icon: Icon } = statConfig[stat.label];
+                return (
+                  <Grid size={3} key={index}>
+                    <Paper elevation={1} className="manageBookPaper">
+                      <Box>
+                        <Typography variant="body2" color="text.secondary">
+                          {stat.label}
+                        </Typography>
+                        <Typography variant="h5" fontWeight="bold">
+                          {stat.value}
+                        </Typography>
+                      </Box>
+                      <Icon fontSize="large" />
+                    </Paper>
+                  </Grid>
+                );
+              })}
+            </Grid>
+            <Box className="addBtnContainer">
+              <Button
+                className="addButton"
+                startIcon={<AddIcon />}
+                onClick={handleAddBookClick}
+              >
+                Add Book
+              </Button>
+            </Box>
+          </Box>
+          {showForm && <AddBookForm onClose={handleCloseForm} />}
+          <ManageBookCatalog />
+        </Box>
       </Box>
     </>
   );

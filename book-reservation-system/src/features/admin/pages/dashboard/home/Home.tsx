@@ -1,38 +1,106 @@
-import React from "react";
-import { Box, Paper } from "@mui/material";
+import { useState, useEffect } from "react";
+import {
+  Box,
+  TextField,
+  InputAdornment,
+  IconButton,
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import FilterListIcon from "@mui/icons-material/FilterList";
 import Navbar from "../../../../../components/layout/navbar/Navbar";
-import { getSidebarWidth } from "../../../../../components/layout/sidebar-admin/SidebarAdmin"; 
-import '../home/Home.css';
+import FilterPopover from "./components/FilterPopover";
+import "./Home.css";
+import { BookCategory, HomePageProps } from "../../../types/adminTypes";
+import BrowseCatalog from "./components/BrowseCatalog";
+import { getSidebarWidth } from "../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 
+const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [finalQuery, setFinalQuery] = useState("");
+  const [filters, setFilters] = useState<{
+    authors: boolean;
+    category: BookCategory | null;
+  }>({
+    authors: false,
+    category: null,
+  });
 
-interface HomeProps {
-  sidebarOpen: boolean;
-  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
-const Home: React.FC<HomeProps> = ({ sidebarOpen, setSidebarOpen }) => {
-    const user = useSelector((state: RootState) => state.auth.user);
+  const handleFilterClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClosePopover = () => {
+    setAnchorEl(null);
+  };
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
-    <>
+    <Box className={`homeContainerBox ${user.role === "Admin" && isMobile ? 'marginAdminMobile' : 'marginUserMobile'}`} >
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Box
-        component="main"
-        className="home-main"
+        className="searchButton"
         sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
           transition: "margin-left 0.3s",
-          marginLeft: user.role === "Admin" ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
-          padding: 2,
+          marginLeft: user.role === "Admin" && !isMobile ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
         }}
       >
-        <Paper className="home-paper">
-          <h1 className="home-heading">Welcome to ReadRover!</h1>
-          <p className="home-paragraph">This is portal for homepage.</p>
-        </Paper>
+        <TextField
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onBlur={() => setFinalQuery(searchQuery.trim())}
+          onKeyDown={(e) => e.key === "Enter" && setFinalQuery(searchQuery.trim())}
+          placeholder="Search books by title... "
+          variant="outlined"
+          size="small"
+          sx={{ width: "60%", backgroundColor: "white" }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton onClick={() => setFinalQuery(searchQuery.trim())}>
+                  <SearchIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+        />
+
+        <IconButton onClick={handleFilterClick} color="primary">
+          <FilterListIcon />
+        </IconButton>
+
+        <FilterPopover
+          anchorEl={anchorEl}
+          onClose={handleClosePopover}
+          filters={filters}
+          setFilters={setFilters}
+        />
       </Box>
-    </>
+
+      <BrowseCatalog
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        searchQuery={finalQuery}
+        filters={filters}
+      />
+    </Box>
   );
 };
 
-export default Home;
+export default HomePage;

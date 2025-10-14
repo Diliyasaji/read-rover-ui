@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "es2020",
+    "target": "es2020",
+    "moduleResolution": "node16",
+    "isolatedModules": false
+  },
+  "include": ["src", "test"]
+}
