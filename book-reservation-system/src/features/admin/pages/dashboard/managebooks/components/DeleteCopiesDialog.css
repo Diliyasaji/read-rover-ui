@@ -1,0 +1,12 @@
+.deleteCopiesDialogBackdrop { background-color: rgba(6, 25, 47, 0.25); }
+.deleteCopiesDialogpaper {
+  border-radius: 14px; overflow: hidden; max-width: 720px; width: min(92vw, 720px);
+  background: #fff; box-shadow: 0 14px 44px rgba(2,20,38,.2);
+}
+.deleteCopiesDialogTitle {
+  padding: 16px 20px; font-weight: 700; font-size: 1.05rem; color: #0d3b66;
+  border-bottom: 1px solid #e9eef6; background: #f5f9ff;
+}
+.deleteCopiesDialogContent {
+  padding: 18px 20px; background: #fafcff; max-height: 72vh; overflow-y: auto;
+}

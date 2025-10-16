@@ -120,3 +120,36 @@ export const toCategoryId = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
+export interface AddCopiesRequest {
+    addCopies: number;
+}export interface AddBookCopiesResponse {
+    bookId: number;
+    addedCount: number;
+    bookCopyIds: string[];
+    message: string;
+}
+export interface DeleteCopiesRequest{
+  bookCopyIds: string[];
+}
+export interface DeleteCopiesResponse{
+  bookId: number;
+  requested: number;
+  deleted: number;
+  notDeletedIds: string[];
+}
+export type BookAvailabilityItem = {
+  id: number;
+  bookId: number;
+  bookCopyId: string;
+  isAvailable: boolean;
+  isDeleted: boolean;
+  createdDate?: string;
+};
+
+export type GetCopiesResponse = {
+  bookId: number;
+  page: number;
+  size: number;
+  totalItems: number;
+  items: BookAvailabilityItem[];
+};

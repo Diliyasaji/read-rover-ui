@@ -1,0 +1,93 @@
+.addCopiesDialogBackdrop {
+  background-color: rgba(6, 25, 47, 0.25);
+}
+
+.addCopiesDialogPaper {
+  border-radius: 14px;
+  overflow: hidden;
+  max-width: 560px;
+  width: min(92vw, 560px);
+  background: #ffffff;
+  box-shadow: 0 14px 44px rgba(2, 20, 38, 0.20);
+}
+
+.addCopiesDialogTitle {
+  padding: 16px 20px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0d3b66;
+  border-bottom: 1px solid #e9eef6;
+  background: #f5f9ff;
+}
+
+.addCopiesDialogContent {
+  padding: 18px 20px;
+  background: #fafcff;
+  max-height: 68vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d4e5 transparent;
+}
+.addCopiesDialogContent::-webkit-scrollbar { width: 8px; }
+.addCopiesDialogContent::-webkit-scrollbar-thumb {
+  background: #c7d4e5; border-radius: 8px;
+}
+
+.addCopiesDialog .MuiTextField-root .MuiOutlinedInput-root {
+  border-radius: 10px;
+}
+.addCopiesDialog .MuiFormLabel-root {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.addCopiesSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 12px 0;
+}
+.addCopiesSummary .count-now {
+  font-weight: 600;
+  color: #0f172a;
+}
+.addCopiesSummary .count-after {
+  font-weight: 600;
+  color: #155e75;
+}
+
+.addCopiesDialog .MuiDialogActions-root {
+  padding: 12px 16px;
+  border-top: 1px solid #e9eef6;
+  background: #ffffff;
+}
+
+.addCopiesDialog .MuiButton-root {
+  border-radius: 999px;
+  text-transform: none;
+  font-weight: 600;
+  padding: 8px 16px;
+  letter-spacing: 0.02em;
+}
+.addCopiesDialog .MuiButton-outlined {
+  border-color: #c9d6e4;
+  color: #0d3b66;
+}
+.addCopiesDialog .MuiButton-outlined:hover {
+  background: #f3f7fc;
+  border-color: #9db3ca;
+}
+.addCopiesDialog .MuiButton-contained { box-shadow: none; }
+.addCopiesDialog .MuiButton-contained:hover {
+  box-shadow: 0 6px 18px rgba(25, 118, 210, 0.22);
+}
+
+.addCopiesDialog .MuiAlert-root {
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .addCopiesDialog-title { padding: 14px 16px; }
+  .addCopiesDialog-content { padding: 14px 16px; }
+}
