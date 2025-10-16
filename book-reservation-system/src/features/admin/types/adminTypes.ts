@@ -120,3 +120,10 @@ export const toCategoryId = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
+
+export interface ApiResponse<T> {
+  data: T;
+  message: string;
+  isSuccess: boolean;
+  error?: string;
+}
