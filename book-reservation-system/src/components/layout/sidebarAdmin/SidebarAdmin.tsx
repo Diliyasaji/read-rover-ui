@@ -1,15 +1,39 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import {
-  List,
-  ListItemButton,
-  ListItemText,
-  Divider,
-  Box,
-  Tooltip,
-} from "@mui/material";
-import "./SidebarAdmin.css";
-import { ADMIN_SIDEBAR_ITEMS, StyledDrawer } from "../../../shared/constants/constant";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Drawer, List, ListItemButton, ListItemText, Divider, Box, Tooltip } from "@mui/material";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
+import AssignmentIcon from "@mui/icons-material/Assignment";
+import { styled } from "@mui/material/styles";
+import './SidebarAdmin.css';
+import { ADMIN_SIDEBAR_ITEMS } from "../../../shared/constants/constant";
+
+const collapsedWidth = 70;
+const drawerWidth = 240;
+export const getSidebarWidth = (open: boolean) =>
+    open ? drawerWidth : collapsedWidth;
+
+const StyledDrawer = styled(Drawer, {
+  shouldForwardProp: (prop) => prop !== "open" && prop !== "drawerWidth",
+})<{ open: boolean; drawerWidth: number }>(({ theme, open, drawerWidth }) => ({
+  width: open ? drawerWidth : collapsedWidth,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+  "& .MuiDrawer-paper": {
+    width: open ? drawerWidth : collapsedWidth,
+    transition: theme.transitions.create("width", {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.enteringScreen,
+    }),
+    overflowX: "hidden",
+    boxSizing: "border-box",
+    top: 88,
+    height: "auto",
+    zIndex: theme.zIndex.appBar - 1,
+    borderTop: "none",
+    backgroundColor: "#17262E",
+  },
+}));
 
 type AdminSidebarProps = {
   open: boolean;

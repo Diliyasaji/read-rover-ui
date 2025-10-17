@@ -3,7 +3,6 @@ import { Box } from "@mui/material";
 import '../reservations/Reservations.css';
 import Navbar from "../../../../../components/layout/navbar/Navbar";
 import ReservationStatusTabs from "./components/ReservationStatusTabs";
-import ReservationFilter from "./components/ReservationFilter";
 
 interface ReservationsProps {
     sidebarOpen: boolean;

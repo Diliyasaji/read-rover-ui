@@ -36,3 +36,5 @@ export const StyledDrawer = styled(Drawer, {
   },
 }));
 
+export const MAX_DESCRIPTION_LENGTH = 255;
+export const MIN_TRUNCATE_LENGTH = 100;

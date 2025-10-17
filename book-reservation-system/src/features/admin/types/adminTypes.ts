@@ -9,7 +9,7 @@ export interface AddBookDetails {
   bookTitle: string;
   bookDescription: string;
   bookAuthor: string;
-  coverImageUrl: string;
+  coverImageUrl: string | File;
   noOfCopies: number;
   isbnCode: string;
   category: BookCategory;
@@ -151,4 +151,19 @@ export enum ReservationStatus {
   Approved = 1,
   Loaned = 2,
   Returned = 3,
+}
+
+export interface ApiResponse<T> {
+  data: T;
+  message: string;
+  isSuccess: boolean;
+  error?: string;
+}
+
+
+export enum AvailabilityStatus {
+    AlreadyReserved = "Already Reserved",
+    NotAvailable = "Not Available",
+    Reserve = "Reserve",
+    Error = "Error fetching availability"
 }

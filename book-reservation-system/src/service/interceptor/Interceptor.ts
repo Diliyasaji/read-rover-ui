@@ -1,13 +1,22 @@
-import axios from "axios";
-import { axiosInstanceReservation } from "./ReservationInterceptor";
+import axios, { AxiosHeaders } from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const RESERVATION_API_BASE_URL = import.meta.env.VITE_RESERVATION_API_BASE_URL;
+
  export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+export const axiosInstanceReservation = axios.create({
+  baseURL: RESERVATION_API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
   
 axiosInstance.interceptors.request.use(
   (config) => {
@@ -26,6 +35,30 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+const attachInterceptors = (instance: any) => {
+  instance.interceptors.request.use(
+    (config: { headers: { Authorization: string | number | boolean | AxiosHeaders | string[]; }; }) => {
+      const token = axiosInstance.defaults.headers.common["Authorization"];
+      if (token) config.headers.Authorization = token;
+      return config;
+    },
+    (error: any) => Promise.reject(error)
+  );
+
+  instance.interceptors.response.use(
+    (response: any) => response,
+    (error: { response: { status: number; }; }) => {
+      if (error.response?.status === 401) {
+        console.warn("Unauthorized request — handle logout here if needed");
+      }
+      return Promise.reject(error);
+    }
+  );
+};
+
+attachInterceptors(axiosInstance);
+attachInterceptors(axiosInstanceReservation);
 
 export const setAuthToken = (token: string | null) => {
   if (token) {
