@@ -76,15 +76,15 @@ const AddCopiesDialog = ({
 
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    const n = Number(count);
-    if (!Number.isInteger(n) || n <= 0) {
+    const copiesToAdd = Number(count);
+    if (!Number.isInteger(copiesToAdd) || copiesToAdd <= 0) {
       setSnack({ open: true, msg: "Enter a whole number > 0", sev: "warning" });
       return;
     }
     setConfirmOpen(true);
   };
 
-  const reallyAdd = async () => {
+  const confrimAddCopies = async () => {
     try {
       setConfirmBusy(true);
       const n = Number(count);
@@ -193,7 +193,7 @@ const AddCopiesDialog = ({
         title="Add copies?"
         message={`You are about to add ${count} copy(ies).`}
         confirmText="Add Copies"
-        onConfirm={reallyAdd}
+        onConfirm={confrimAddCopies}
         onClose={() => setConfirmOpen(false)}
         loading={confirmBusy}
       />

@@ -48,7 +48,7 @@ const DeleteCopiesDialog = ({
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [copies, setCopies] = useState<GetCopiesResponse | null>(null);
   const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [selected, setSelected] = useState<Record<string, true>>({});
@@ -73,7 +73,7 @@ const DeleteCopiesDialog = ({
     pageItems.length > 0 && pageItems.every((i) => selected[i.bookCopyId]);
   const pageSomeChecked = pageItems.some((i) => selected[i.bookCopyId]);
 
-  const load = async () => {
+  const loadCopiesPage = async () => {
     if (!open || !bookId) return;
     try {
       setLoading(true);
@@ -106,7 +106,7 @@ const DeleteCopiesDialog = ({
     }
   }, [open, onlyAvailable]);
   useEffect(() => {
-    load();
+    loadCopiesPage();
   }, [open, page, onlyAvailable]);
 
   const toggleOne = (id: string) =>
@@ -142,7 +142,7 @@ const DeleteCopiesDialog = ({
         setSnack({ open: true, msg, sev: "success" });
         onDeleted?.(res.data.deleted);
         setSelected({});
-        await load();
+        await loadCopiesPage();
         if ((res.data.notDeletedIds ?? []).length > 0) {
           setSnack({
             open: true,
@@ -169,7 +169,7 @@ const DeleteCopiesDialog = ({
     }
   };
 
-  const askDelete = () => {
+  const openDeleteConfirmation = () => {
     if (selectedIds.length === 0) {
       setSnack({
         open: true,
@@ -185,7 +185,7 @@ const DeleteCopiesDialog = ({
     <>
       <Dialog
         open={open}
-        onClose={busy ? undefined : onClose}
+        onClose={deleting ? undefined : onClose}
         fullWidth
         maxWidth="sm"
         className="deleteCopiesDialog"
@@ -313,16 +313,16 @@ const DeleteCopiesDialog = ({
           </Box>
 
           <Stack direction="row" justifyContent="flex-end" spacing={1.5}>
-            <Button variant="outlined" onClick={onClose} disabled={busy}>
+            <Button variant="outlined" onClick={onClose} disabled={deleting}>
               Cancel
             </Button>
             <Button
               variant="contained"
               color="error"
-              onClick={askDelete}
-              disabled={busy || selectedIds.length === 0}
+              onClick={openDeleteConfirmation}
+              disabled={deleting || selectedIds.length === 0}
             >
-              {busy ? <CircularProgress size={18} /> : "Delete selected"}
+              {deleting ? <CircularProgress size={18} /> : "Delete selected"}
             </Button>
           </Stack>
         </DialogContent>

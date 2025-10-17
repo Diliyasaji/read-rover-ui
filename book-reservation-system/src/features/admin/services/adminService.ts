@@ -123,7 +123,10 @@ export async function deleteCopiesByAdmin(
   });
   return data;
 }
-export async function uploadBookCover(bookId: number, file: File): Promise<string> {
+export async function uploadBookCover(
+  bookId: number,
+  file: File
+): Promise<string> {
   const fd = new FormData();
   fd.append("file", file);
 

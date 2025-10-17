@@ -91,11 +91,14 @@ const UpdateBookDialog = ({
   const handleFilePick: React.ChangeEventHandler<HTMLInputElement> = async (
     e
   ) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
+    const inputEl = e.currentTarget;
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (!["image/png", "image/jpeg"].includes(f.type)) {
+    const allowedTypes = ["image/png", "image/jpeg"];
+    if (!allowedTypes.includes(file.type)) {
       setSnackBar({ open: true, msg: "Only PNG/JPG allowed", sev: "warning" });
+      inputEl.value = "";
       return;
     }
     if (!bookId || bookId <= 0) {
@@ -104,34 +107,33 @@ const UpdateBookDialog = ({
         msg: "Missing book id to upload cover",
         sev: "error",
       });
-      e.currentTarget.value = "";
+      inputEl.value = "";
       return;
     }
 
     try {
       setUploading(true);
-      const url = await uploadBookCover(bookId, f);
-      setPreviewUrl(getCoverSrc(url));
-      setForm((p) => ({ ...p, coverImageUrl: url }));
+      const uploadedUrl = await uploadBookCover(bookId, file);
+      setPreviewUrl(getCoverSrc(uploadedUrl));
+      setForm((prev) => ({ ...prev, coverImageUrl: uploadedUrl }));
       setSnackBar({ open: true, msg: "Cover uploaded", sev: "success" });
     } catch (err: any) {
       const msg = err?.response?.data || err?.message || "Upload failed";
       setSnackBar({ open: true, msg, sev: "error" });
     } finally {
       setUploading(false);
-      e.currentTarget.value = "";
+      inputEl.value = "";
     }
   };
 
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
-    setConfirmOpen(true); // show confirm instead of immediate submit
+    setConfirmOpen(true);
   };
 
   const reallySubmit = async () => {
     try {
       setSubmitting(true);
-      // build payload exactly as you already do
       const payload: UpdateBookRequest = {
         Isbn: String(form.Isbn ?? "").trim(),
         title: String(form.title ?? "").trim(),

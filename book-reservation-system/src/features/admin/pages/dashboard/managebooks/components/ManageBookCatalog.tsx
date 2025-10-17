@@ -60,7 +60,7 @@ const ManageBookCatalog = () => {
     closeMenu();
   };
 
-  const applyDeltaToBook = (bookId: number, delta: number) => {
+  const adjustAvailableCount = (bookId: number, delta: number) => {
     setBooksData((prev) =>
       !prev
         ? prev
@@ -95,12 +95,12 @@ const ManageBookCatalog = () => {
 
   const onAddedFromDialog = (res: AddBookCopiesResponse) => {
     if (addFor) {
-      applyDeltaToBook(addFor.id, res.addedCount ?? 0);
+      adjustAvailableCount(addFor.id, res.addedCount ?? 0);
     }
     setAddOpen(false);
   };
   const onDeleted = (deletedCount: number) => {
-    applyDeltaToBook(deleteFor!.id, -deletedCount);
+    adjustAvailableCount(deleteFor!.id, -deletedCount);
     setDeleteOpen(false);
   };
 
@@ -235,7 +235,9 @@ const ManageBookCatalog = () => {
           onUpdated={onUpdated}
           initialForm={editInitial}
           bookId={selected?.id ?? 0}
-          onCoverUploaded={(url) => selected && applyCoverLocally(selected.id, url)}
+          onCoverUploaded={(url) =>
+            selected && applyCoverLocally(selected.id, url)
+          }
         />
         <AddCopiesDialog
           open={addOpen}
