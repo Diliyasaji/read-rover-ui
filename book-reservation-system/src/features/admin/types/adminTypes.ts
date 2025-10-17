@@ -126,3 +126,18 @@ export enum ReservationStatus {
   Loaned = 2,
   Returned = 3,
 }
+
+export interface ApiResponse<T> {
+  data: T;
+  message: string;
+  isSuccess: boolean;
+  error?: string;
+}
+
+
+export enum AvailabilityStatus {
+    AlreadyReserved = "Already Reserved",
+    NotAvailable = "Not Available",
+    Reserve = "Reserve",
+    Error = "Error fetching availability"
+}
