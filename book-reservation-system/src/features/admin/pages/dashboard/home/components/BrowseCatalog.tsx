@@ -83,6 +83,11 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
             </Box>
           ) : (
             <>
+              <BookPagination
+                totalPages={booksData.totalPages}
+                page={page}
+                setPage={setPage}
+              />
               <BookGrid
                 books={booksData.books}
                 onBookClick={setSelectedBook}

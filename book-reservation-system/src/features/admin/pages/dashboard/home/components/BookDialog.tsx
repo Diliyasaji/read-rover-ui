@@ -17,6 +17,7 @@ import {
 } from "../../../../types/adminTypes";
 import { getBookAvailability, reserveBook } from "../../../../services/reservationService";
 import { ApiResponse } from "../../../../../admin/types/adminTypes";
+import {NO_IMAGE_URL , BASE_COVER_IMAGE_URL} from "../../../../../../config/constants"
 
 interface Props {
     book: Book | null;
@@ -77,10 +78,7 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
 
     const validImage =
         book.coverImageUrl &&
-        (book.coverImageUrl.startsWith("http://books.google.com") ||
-            book.coverImageUrl.startsWith(
-                "https://bookreservationsystemsa.blob.core.windows.net"
-            ));
+        (book.coverImageUrl.startsWith(BASE_COVER_IMAGE_URL));
 
     return (
         <Dialog
@@ -101,7 +99,7 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
                         src={
                             validImage
                                 ? book.coverImageUrl
-                                : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+                                : NO_IMAGE_URL
                         }
                         alt={book.title}
                         className="modalImage"
