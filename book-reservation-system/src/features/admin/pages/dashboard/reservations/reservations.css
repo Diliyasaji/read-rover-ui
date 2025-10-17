@@ -13,7 +13,14 @@
   display: flex;
   justify-content: center;
 }
-
+.loadingCircularBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  margin-top: 30;
+  margin-left: 50;
+}
 .reservations-main-open {
   margin-left: 240px;
 }

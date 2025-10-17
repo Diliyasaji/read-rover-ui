@@ -1,23 +1,10 @@
 import React, { useState, useRef } from "react";
-import { Box, Typography, Button } from "@mui/material";
+import { Box, Typography, Button, Snackbar, Alert } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
-import { ReservationStatus } from "../../../../types/adminTypes";
-
-interface ReservationCardProps {
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  currentTab: number;
-  beforeImage?: string;
-  afterImage?: string;
-  onApprove?: () => void;
-  onLoaned?: () => void;
-  onReturn?: () => void;
-}
+import { ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
+import { reserveBook, approveBook, rejectBook } from "../../../../services/reservationService";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
@@ -28,11 +15,18 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   currentTab,
   beforeImage,
   afterImage,
-  onApprove,
-  onLoaned,
-  onReturn,
+  reservationId, 
+  userId,
+  coverImageUrl,
+  bookId,
+  onUpdateList,
 }) => {
   const [afterImg, setAfterImg] = useState(afterImage || "");
+  const [snack, setSnack] = useState<{ open: boolean; message: string; severity: "success" | "error" }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,7 +38,32 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   };
 
   const isActionEnabled =
-    (currentTab === ReservationStatus.Loaned || currentTab === ReservationStatus.Returned) ? Boolean(afterImg) : true;
+    currentTab === ReservationStatus.Loaned || currentTab === ReservationStatus.Returned ? Boolean(afterImg) : true;
+
+  const handleSnackClose = () => setSnack({ ...snack, open: false });
+
+  const handleApprove = async () => {
+    try {
+      console.log(reservationId,"id1")
+      console.log(bookId,"bookid")
+      await approveBook({ reservationId, bookId });
+      setSnack({ open: true, message: "Reservation approved successfully!", severity: "success" });
+      if (onUpdateList) onUpdateList(); 
+    } catch (error) {
+      setSnack({ open: true, message: "Failed to approve reservation.", severity: "error" });
+    }
+  };
+  const handleReject = async () => {
+    try {
+      console.log(reservationId,"id1")
+      console.log(bookId,"bookid")
+      await rejectBook({ reservationId, bookId });
+      setSnack({ open: true, message: "Reservation rejected successfully!", severity: "success" });
+      if (onUpdateList) onUpdateList(); 
+    } catch (error) {
+      setSnack({ open: true, message: "Failed to reject reservation.", severity: "error" });
+    }
+  };
 
   return (
     <Box className="reservation-card">
@@ -74,32 +93,13 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
           {!afterImg ? (
             <Button variant="contained" component="label" className="upload-btn">
               Upload Image
-              <input
-                type="file"
-                hidden
-                accept="image/*"
-                ref={fileRef}
-                onChange={handleImageChange}
-              />
+              <input type="file" hidden accept="image/*" ref={fileRef} onChange={handleImageChange} />
             </Button>
           ) : (
-            <Box
-              className="preview-container"
-              onClick={() => fileRef.current?.click()}
-            >
-              <img
-                src={afterImg}
-                alt="Uploaded Preview"
-                className="reservation-card-image preview-image"
-              />
+            <Box className="preview-container" onClick={() => fileRef.current?.click()}>
+              <img src={afterImg} alt="Uploaded Preview" className="reservation-card-image preview-image" />
               <Box className="preview-overlay">Change Image</Box>
-              <input
-                type="file"
-                hidden
-                accept="image/*"
-                ref={fileRef}
-                onChange={handleImageChange}
-              />
+              <input type="file" hidden accept="image/*" ref={fileRef} onChange={handleImageChange} />
             </Box>
           )}
         </Box>
@@ -111,7 +111,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             <Button
               variant="contained"
               startIcon={<CheckIcon />}
-              onClick={onApprove}
+              onClick={handleApprove}
               className="approve-btn"
             >
               Accept
@@ -119,43 +119,38 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             <Button
               variant="outlined"
               startIcon={<CloseIcon />}
-              onClick={() => alert(`${bookName} rejected!`)}
+              onClick={handleReject}
               className="reject-btn"
             >
               Reject
             </Button>
           </>
         )}
+
         {currentTab === ReservationStatus.Approved && (
-          <Button
-            variant="contained"
-            onClick={onApprove}
-            className="approve-btn"
-          >
-            Approve
+          <Button variant="contained" onClick={handleApprove} className="approve-btn">
+            Reserve
           </Button>
         )}
+
         {currentTab === ReservationStatus.Loaned && (
-          <Button
-            variant="contained"
-            onClick={onLoaned}
-            className="approve-btn"
-            disabled={!isActionEnabled}
-          >
+          <Button variant="contained"  className="approve-btn" disabled={!isActionEnabled}>
             Loan
           </Button>
         )}
+
         {currentTab === ReservationStatus.Returned && (
-          <Button
-            variant="contained"
-            onClick={onReturn}
-            className="approve-btn"
-            disabled={!isActionEnabled}
-          >
+          <Button variant="contained"  className="approve-btn" disabled={!isActionEnabled}>
             Return
           </Button>
         )}
       </Box>
+
+      <Snackbar open={snack.open} autoHideDuration={3000} onClose={handleSnackClose}>
+        <Alert onClose={handleSnackClose} severity={snack.severity} sx={{ width: "100%" }}>
+          {snack.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

@@ -15,10 +15,10 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
-import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/components/BrowseCatalog.css";
-import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import { Book, BookCategory, BooksResponse, BrowseCatalogProps, categoryToLabel } from "../../../../types/adminTypes";
+import { getSidebarWidth } from "../../../../../../Golobal.Helper";
+import { browseKeywordSearch, getAllBooks } from "../../../../services/adminService";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
@@ -51,19 +51,19 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         let data;
         const { authors, category } = filters;
         if (authors) {
-          data = await keywordSearch({
+          data = await browseKeywordSearch({
             author: searchQuery,
             page,
           });
         }
         else if (category !== null) {
-          data = await keywordSearch({
+          data = await browseKeywordSearch({
             category,
             page,
           });
         }
         else if (searchQuery && searchQuery.trim() !== "") {
-          data = await keywordSearch({
+          data = await browseKeywordSearch({
             keyword: searchQuery,
             page,
           });

@@ -12,9 +12,9 @@ import FilterPopover from "./components/FilterPopover";
 import "./Home.css";
 import { BookCategory, HomePageProps } from "../../../types/adminTypes";
 import BrowseCatalog from "./components/BrowseCatalog";
-import { getSidebarWidth } from "../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
+import { getSidebarWidth } from "../../../../../Golobal.Helper";
 
 const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
   const user = useSelector((state: RootState) => state.auth.user);

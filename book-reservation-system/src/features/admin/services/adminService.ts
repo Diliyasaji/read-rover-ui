@@ -3,6 +3,7 @@ import { axiosInstance } from "../../../service/interceptor/Interceptor";
 import {
   BookDetails,
   BookPage,
+  CatalogPaginationParams,
   UpdateBookRequest,
   UpdateBookResponse,
 } from "../types/adminTypes";
@@ -18,11 +19,46 @@ export const addBookByAdmin = async (bookData: FormData) => {
   return response.data;
 };
 
-export const getAllBooks = async (page = 1): Promise<Book[]> => {
-  const response = await axiosInstance.get("/Book/all", { params: { page } });
-  const data = response.data;
+export const getAllBooks = async (params: CatalogPaginationParams) => {
+  try {
+    const response = await axiosInstance.get("/Book/all", {
+      params
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching books:", error);
+    throw error;
+  }
+};
+export const browseKeywordSearch = async ({
+  keyword = "",
+  author = "",
+  category = null,
+  page = 1,
+  size = 15,
+}: {
+  keyword?: string;
+  author?: string;
+  category?: number | null;
+  page?: number;
+  size?: number;
+}) => {
+  try {
+    const params: any = {
+      page,
+      size,
+    };
 
-  return data?.data?.books || [];
+    if (keyword.trim()) params.keyword = keyword.trim();
+    if (author.trim()) params.author = author.trim();
+    if (category !== null) params.category = category;
+
+    const response = await axiosInstance.get("/Book/search", { params });
+    return response.data;
+  } catch (error) {
+    console.error("Error searching books:", error);
+    throw error;
+  }
 };
 
 export const keywordSearch = async (keyword: string, page = 1, size = 15) => {

@@ -11,3 +11,29 @@
     color: var(--bg-colour-white) !important;
     background-color: var(--primary-bg-color) !important;   
 }
+.sidebar-item.active {
+  background-color: #3c3f4f; 
+  color: #1976d2;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.sidebar-icon {
+  min-width: 40px;
+  display: flex;
+  justify-content: center;
+  color: inherit;
+}
+
+.sidebar-icon.active {
+  color: #1976d2;
+}
+
+.sidebar-text {
+  color: inherit;
+  font-weight: 400;
+}
+
+.sidebar-text.active {
+  color: #1976d2;
+  font-weight: 600;
+}

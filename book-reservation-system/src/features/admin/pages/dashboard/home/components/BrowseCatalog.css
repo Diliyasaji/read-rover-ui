@@ -258,7 +258,6 @@
   }
 }
 
-/* Large screens (desktop) */
 @media (min-width: 1200px) {
   .bookDialogPaper {
     width: 60vw;

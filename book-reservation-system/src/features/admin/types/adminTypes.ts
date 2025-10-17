@@ -14,7 +14,33 @@ export interface AddBookDetails {
   isbnCode: string;
   category: BookCategory;
 }
+export interface ReservationCardProps {
+  image: string;
+  username: string;
+  bookName: string;
+  isbn: string;
+  requestedDate: string;
+  currentTab: number; 
+  beforeImage?: string;
+  afterImage?: string;
+  userId: number;
+  bookId: number;
+  reservationId:number;
+  coverImageUrl?:string;
+  onUpdateList?: () => void;
+  onApprove?: () => void;
+  onLoaned?: () => void;
+  onReturn?: () => void;
+}
 
+export interface ReserveBookPayload {
+  userId: number;
+  bookId: number;
+}
+export interface ApproveBookPayload {
+  reservationId: number,
+  bookId: number,
+}
 export interface BookSearchParams {
   keyword?: string;
   author?: string;
