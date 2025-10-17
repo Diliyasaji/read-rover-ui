@@ -35,9 +35,9 @@ const ManageBookCatalog = () => {
   );
 
   const [addOpen, setAddOpen] = useState(false);
-  const [addFor, setAddFor] = useState<Book | null>(null);
+  const [selectedBookForAdd, setselectedBookForAdd] = useState<Book | null>(null);
 
-  const [deleteFor, setDeleteFor] = useState<Book | null>(null);
+  const [selectedBookForDelete, setselectedBookForDelete] = useState<Book | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const selected = menuBook;
@@ -48,14 +48,14 @@ const ManageBookCatalog = () => {
 
   const onAddCopiesFromMenu = () => {
     if (!selected) return;
-    setAddFor(selected);
+    setselectedBookForAdd(selected);
     setAddOpen(true);
     closeMenu();
   };
 
   const onDeleteCopiesFromMenu = () => {
     if (!selected) return;
-    setDeleteFor(selected);
+    setselectedBookForDelete(selected);
     setDeleteOpen(true);
     closeMenu();
   };
@@ -94,13 +94,13 @@ const ManageBookCatalog = () => {
   };
 
   const onAddedFromDialog = (res: AddBookCopiesResponse) => {
-    if (addFor) {
-      adjustAvailableCount(addFor.id, res.addedCount ?? 0);
+    if (selectedBookForAdd) {
+      adjustAvailableCount(selectedBookForAdd.id, res.addedCount ?? 0);
     }
     setAddOpen(false);
   };
   const onDeleted = (deletedCount: number) => {
-    adjustAvailableCount(deleteFor!.id, -deletedCount);
+    adjustAvailableCount(selectedBookForDelete!.id, -deletedCount);
     setDeleteOpen(false);
   };
 
@@ -241,15 +241,15 @@ const ManageBookCatalog = () => {
         />
         <AddCopiesDialog
           open={addOpen}
-          bookId={addFor?.id ?? 0}
-          bookTitle={addFor?.title}
+          bookId={selectedBookForAdd?.id ?? 0}
+          bookTitle={selectedBookForAdd?.title}
           onClose={() => setAddOpen(false)}
           onAdded={onAddedFromDialog}
         />
         <DeleteCopiesDialog
           open={deleteOpen}
-          bookId={deleteFor?.id ?? 0}
-          bookTitle={deleteFor?.title}
+          bookId={selectedBookForDelete?.id ?? 0}
+          bookTitle={selectedBookForDelete?.title}
           onClose={() => setDeleteOpen(false)}
           onDeleted={onDeleted}
         />
