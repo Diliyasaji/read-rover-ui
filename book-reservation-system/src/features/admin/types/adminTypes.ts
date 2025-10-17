@@ -133,3 +133,11 @@ export interface ApiResponse<T> {
   isSuccess: boolean;
   error?: string;
 }
+
+
+export enum AvailabilityStatus {
+    AlreadyReserved = "Already Reserved",
+    NotAvailable = "Not Available",
+    Reserve = "Reserve",
+    Error = "Error fetching availability"
+}

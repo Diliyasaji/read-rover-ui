@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, Box, Tooltip } from "@mui/material";
 import { Book } from "../../../../types/adminTypes";
-
+import {backupCoverImg , blobUrl} from "../../../../../../shared/constants/constant"
 interface Props {
   book: Book;
   onClick: (book: Book) => void;
@@ -10,9 +10,8 @@ interface Props {
 const BookCard: React.FC<Props> = ({ book, onClick }) => {
   const validImage =
     book.coverImageUrl &&
-    (book.coverImageUrl.startsWith("http://books.google.com") ||
-      book.coverImageUrl.startsWith(
-        "https://bookreservationsystemsa.blob.core.windows.net"
+    (book.coverImageUrl.startsWith(
+        blobUrl
       ));
 
   return (
@@ -22,7 +21,7 @@ const BookCard: React.FC<Props> = ({ book, onClick }) => {
           src={
             validImage
               ? book.coverImageUrl
-              : "https://www.huber-online.com/daisy_website_files/product_img/no-image.jpg"
+              : backupCoverImg
           }
           alt={book.title}
           className="bookImage"

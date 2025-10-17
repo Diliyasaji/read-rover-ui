@@ -16,11 +16,11 @@ import {
     categoryToLabel,
 } from "../../../../types/adminTypes";
 import { getBookAvailability, reserveBook } from "../../../../services/reservationService";
-import { ApiResponse } from "../../../../../admin/types/adminTypes";
-import {backupCoverImg , blobUrl} from "../../../../../../shared/constants/constant"
+import { ApiResponse, AvailabilityStatus } from "../../../../../admin/types/adminTypes";
+import { backupCoverImg, blobUrl } from "../../../../../../shared/constants/constant"
 
 interface Props {
-    book: Book ;
+    book: Book;
     onClose: () => void;
 }
 
@@ -37,7 +37,7 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
         const response: ApiResponse<number> | null = await getBookAvailability(book.id);
 
         if (!response) {
-            setAvailabilityMessage("Error fetching availability");
+            setAvailabilityMessage(AvailabilityStatus.Error);
             setLoading(false);
             return;
         }
@@ -45,11 +45,11 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
         const { data, message, isSuccess } = response;
 
         if (!isSuccess && message === "Reservation for this book already exisits") {
-            setAvailabilityMessage("Already Reserved");
+            setAvailabilityMessage(AvailabilityStatus.AlreadyReserved);
         } else if (data === 0) {
-            setAvailabilityMessage("Not Available");
+            setAvailabilityMessage(AvailabilityStatus.NotAvailable);
         } else {
-            setAvailabilityMessage("Reserve");
+            setAvailabilityMessage(AvailabilityStatus.Reserve);
         }
 
         setLoading(false);
@@ -130,10 +130,12 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
                                 className="reserveButton"
                                 onClick={() => reservation(book.id)}
                                 variant="contained"
+
                                 disabled={
-                                    availabilityMessage === "Not Available" ||
-                                    availabilityMessage === "Already Reserved"
+                                    availabilityMessage === AvailabilityStatus.NotAvailable ||
+                                    availabilityMessage === AvailabilityStatus.AlreadyReserved
                                 }
+
                                 color={
                                     "primary"
                                 }
