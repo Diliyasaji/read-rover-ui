@@ -4,7 +4,6 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/components/BrowseCatalog.css";
-import { getAllBooks, keywordSearch } from "../../../../folder/adminService";
 import {
   Book,
   BooksResponse,
@@ -14,6 +13,7 @@ import BookGrid from "./BookGrid";
 import BookDialog from "./BookDialog";
 import BookPagination from "./BookPagination";
 import Loader from "./Loader";
+import { browseKeywordSearch, getAllBooks } from "../../../../services/adminService";
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
@@ -41,12 +41,24 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         const { authors, category } = filters;
         let data;
         if (authors) {
-          data = await keywordSearch({ author: searchQuery, page });
-        } else if (category !== null) {
-          data = await keywordSearch({ category, page });
-        } else if (searchQuery?.trim()) {
-          data = await keywordSearch({ keyword: searchQuery, page });
-        } else {
+          data = await browseKeywordSearch({
+            author: searchQuery,
+            page,
+          });
+        }
+        else if (category !== null) {
+          data = await browseKeywordSearch({
+            category,
+            page,
+          });
+        }
+        else if (searchQuery && searchQuery.trim() !== "") {
+          data = await browseKeywordSearch({
+            keyword: searchQuery,
+            page,
+          });
+        }
+        else {
           data = await getAllBooks({ page, size: 18 });
         }
         setBooksData(data.data);
