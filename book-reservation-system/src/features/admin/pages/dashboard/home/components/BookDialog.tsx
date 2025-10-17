@@ -17,10 +17,10 @@ import {
 } from "../../../../types/adminTypes";
 import { getBookAvailability, reserveBook } from "../../../../services/reservationService";
 import { ApiResponse } from "../../../../../admin/types/adminTypes";
-import {NO_IMAGE_URL , BASE_COVER_IMAGE_URL} from "../../../../../../config/constants"
+import {backupCoverImg , blobUrl} from "../../../../../../shared/constants/constant"
 
 interface Props {
-    book: Book | null;
+    book: Book ;
     onClose: () => void;
 }
 
@@ -78,7 +78,7 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
 
     const validImage =
         book.coverImageUrl &&
-        (book.coverImageUrl.startsWith(BASE_COVER_IMAGE_URL));
+        (book.coverImageUrl.startsWith(blobUrl));
 
     return (
         <Dialog
@@ -99,7 +99,7 @@ const BookDialog: React.FC<Props> = ({ book, onClose }) => {
                         src={
                             validImage
                                 ? book.coverImageUrl
-                                : NO_IMAGE_URL
+                                : backupCoverImg
                         }
                         alt={book.title}
                         className="modalImage"

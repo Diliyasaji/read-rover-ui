@@ -101,8 +101,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           )}
         </Paper>
       </Box>
-
-      <BookDialog book={selectedBook} onClose={() => setSelectedBook(null)} />
+      {selectedBook && <BookDialog book={selectedBook} onClose={() => setSelectedBook(null)} />}
     </>
   );
 };
