@@ -84,7 +84,7 @@ const AddCopiesDialog = ({
     setConfirmOpen(true);
   };
 
-  const confrimAddCopies = async () => {
+  const confirmAddCopies = async () => {
     try {
       setConfirmBusy(true);
       const n = Number(count);
@@ -193,7 +193,7 @@ const AddCopiesDialog = ({
         title="Add copies?"
         message={`You are about to add ${count} copy(ies).`}
         confirmText="Add Copies"
-        onConfirm={confrimAddCopies}
+        onConfirm={confirmAddCopies}
         onClose={() => setConfirmOpen(false)}
         loading={confirmBusy}
       />
