@@ -120,6 +120,12 @@ export const toCategoryId = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
+export enum ReservationStatus {
+  Pending = 0,
+  Approved = 1,
+  Loaned = 2,
+  Returned = 3,
+}
 
 export interface ApiResponse<T> {
   data: T;
