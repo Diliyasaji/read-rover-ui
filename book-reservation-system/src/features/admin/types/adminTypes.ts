@@ -174,3 +174,5 @@ export enum AvailabilityStatus {
     Reserve = "Reserve",
     Error = "Error fetching availability"
 }
+
+export type ConfirmKind = "add" | "cancel" | null;

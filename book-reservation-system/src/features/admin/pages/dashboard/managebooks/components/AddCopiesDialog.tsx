@@ -17,6 +17,7 @@ import {
   Severity,
   AddBookCopiesResponse,
   AddCopiesRequest,
+  ConfirmKind,
 } from "../../../../types/adminTypes";
 import {
   addCopiesByAdmin,
@@ -25,7 +26,7 @@ import {
 import "./AddCopiesDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 
-type ConfirmKind = "add" | "cancel" | null;
+
 
 const AddCopiesDialog = ({
   open,
