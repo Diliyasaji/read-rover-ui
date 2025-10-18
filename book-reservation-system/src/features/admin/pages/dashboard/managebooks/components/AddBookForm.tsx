@@ -1,10 +1,31 @@
-import React, { useState } from "react";
-import { Box, TextField, Button, Typography, Grid, Paper, IconButton, Snackbar, Alert, } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import React, { useRef, useState } from "react";
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Grid,
+  Paper,
+  IconButton,
+  Snackbar,
+  Alert,
+} from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import { useForm, Controller } from "react-hook-form";
 import "../ManageBooks.css";
-import { addBookByAdmin, getBookDetailsByGoogle, getBookByIsbn } from "../../../../services/adminService";
-import { AddBookDetails, BookCategory, categoryToLabel } from "../../../../types/adminTypes";
+import {
+  addBookByAdmin,
+  getBookDetailsByGoogle,
+  getBookByIsbn,
+} from "../../../../services/adminService";
+import {
+  AddBookDetails,
+  BookCategory,
+  categoryToLabel,
+} from "../../../../types/adminTypes";
+import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
+import ClickAwayListener from "@mui/material/ClickAwayListener";
+import { MAX_DESCRIPTION_LENGTH, MIN_TRUNCATE_LENGTH } from "../../../../../../shared/constants/constant";
 
 interface AddBookFormProps {
   onClose: () => void;
@@ -26,327 +47,381 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       isbnCode: "",
     },
   });
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [coverBase64, setCoverBase64] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmType, setConfirmType] = useState<"save" | "cancel" | null>(null);
+  const [formDataState, setFormDataState] = useState<any>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
-    "success"
-  );
+  const [snackbarSeverity, setSnackbarSeverity] = useState<
+    "success" | "error"
+  >("success");
   const [loading, setLoading] = useState(false);
-  const [coverFile, setCoverFile] = useState<string | File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const showSnackbar = (message: string, severity: "success" | "error") => {
+    setSnackbarMessage(message);
+    setSnackbarSeverity(severity);
+    setSnackbarOpen(true);
+  };
+  const truncateDescription = (description: string): string => {
+    if (description.length <= MAX_DESCRIPTION_LENGTH) {
+      return description;
+    }
+
+    const truncated = description.slice(0, MAX_DESCRIPTION_LENGTH);
+    const lastPeriodIndex = truncated.lastIndexOf(".");
+
+    return lastPeriodIndex !== -1 && lastPeriodIndex > MIN_TRUNCATE_LENGTH
+      ? truncated.slice(0, lastPeriodIndex + 1)
+      : truncated;
+  };
+
+  const convertBlobToBase64 = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+
+  const processBookImage = async (imageUrl: string) => {
+    try {
+      setPreviewUrl(imageUrl);
+
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const base64String = await convertBlobToBase64(blob);
+
+      setCoverBase64(base64String);
+
+      const filename = imageUrl.split("/").pop()?.split("?")[0] || "cover.jpg";
+      const file = new File([blob], filename, { type: blob.type });
+      setCoverFile(file);
+    } catch (error) {
+      console.warn("Failed to process book image:", error);
+    }
+  };
+
+  const populateFormWithBookData = async (volumeInfo: any) => {
+    setValue("bookTitle", volumeInfo.title || "");
+    setValue("bookAuthor", (volumeInfo.authors || []).join(", "));
+    setValue("bookDescription", truncateDescription(volumeInfo.description || ""));
+
+    if (volumeInfo.imageLinks?.thumbnail) {
+      await processBookImage(volumeInfo.imageLinks.thumbnail);
+    }
+  };
 
   const handleISBNSearch = async () => {
     const isbnCode = getValues("isbnCode").trim();
-
     if (!isbnCode) {
-      setSnackbarMessage("Please enter an ISBN number");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
+      showSnackbar("Please enter an ISBN number", "error");
       return;
     }
-
     setLoading(true);
-
     try {
-      const response = await getBookByIsbn(isbnCode);
-
-      if (response?.data?.isSuccess === true) {
-        setSnackbarMessage("Book already exists in the catalog!");
-        setSnackbarSeverity("error");
-        setSnackbarOpen(true);
-      } else if (response?.data?.isSuccess === false) {
-        const bookData = await getBookDetailsByGoogle(isbnCode);
-
-        if (bookData?.data?.items?.length > 0) {
-          const volumeInfo = bookData.data.items[0].volumeInfo;
-          
-
-          setValue("bookTitle", volumeInfo.title || "");
-          setValue("bookAuthor", (volumeInfo.authors || []).join(", "));
-
-          let desc = volumeInfo.description || "";
-          if (desc.length > 255) {
-            const truncated = desc.slice(0, 255);
-            const lastPeriodIndex = truncated.lastIndexOf(".");
-            desc =
-              lastPeriodIndex !== -1 && lastPeriodIndex > 100
-                ? truncated.slice(0, lastPeriodIndex + 1)
-                : truncated;
-          }
-          setValue("bookDescription", desc);
-
-          if (volumeInfo.imageLinks?.thumbnail) {
-            setPreviewUrl(volumeInfo.imageLinks.thumbnail);
-            setValue("coverImageUrl", volumeInfo.imageLinks.thumbnail);
-          }
-
-          setSnackbarMessage("Book data fetched from Google API!");
-          setSnackbarSeverity("success");
-          setSnackbarOpen(true);
-        } else {
-          setSnackbarMessage("No book found with this ISBN.");
-          setSnackbarSeverity("error");
-          setSnackbarOpen(true);
-        }
+      const existingBookResponse = await getBookByIsbn(isbnCode);
+      if (existingBookResponse?.data?.isSuccess === true) {
+        showSnackbar("Book Already exist", "error");
+        return;
       }
+      const googleBooksResponse = await getBookDetailsByGoogle(isbnCode);
+      const books = googleBooksResponse?.data?.items;
+      if (!books || books.length === 0) {
+        showSnackbar("No book found with this ISBN.", "error");
+        return;
+      }
+      await populateFormWithBookData(books[0].volumeInfo);
+      showSnackbar("Book data fetched from Google API!", "success");
+
     } catch (error) {
       console.error("Error fetching book:", error);
-      setSnackbarMessage("Something went wrong! Try again.");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
+      showSnackbar("Failed to fetch book data. Please try again.", "error");
     } finally {
       setLoading(false);
     }
   };
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
+    if (!file) return;
+
+    setCoverFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onloadend = () => setCoverBase64(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file?.type.startsWith("image/")) {
+      setPreviewUrl(URL.createObjectURL(file));
       setCoverFile(file);
-      const preview = URL.createObjectURL(file);
-      setPreviewUrl(preview);
+
+      const reader = new FileReader();
+      reader.onloadend = () => setCoverBase64(reader.result as string);
+      reader.readAsDataURL(file);
     }
   };
-  const onSubmit = async (data: AddBookDetails) => {
-    try {
-      const formData = new FormData();
-      formData.append("Title", data.bookTitle);
-      formData.append("Author", data.bookAuthor);
-      formData.append("Description", data.bookDescription);
-      formData.append("Category", "1");
-      formData.append("Isbn", data.isbnCode);
-      formData.append("Category", data.category.toString());
-      if (coverFile) {
-        formData.append("CoverImage", coverFile);
-      }
-      for (const [key, value] of formData.entries()) {
-      }
 
-      await addBookByAdmin(formData);
+  const onSubmit = (data: AddBookDetails) => {
+    setFormDataState(data);
+    setConfirmType("save");
+    setConfirmOpen(true);
+  };
+  const createBookFormData = (data: AddBookDetails): FormData => {
+    const formData = new FormData();
+    formData.append("Title", data.bookTitle);
+    formData.append("Author", data.bookAuthor);
+    formData.append("Description", data.bookDescription);
+    formData.append("Category", data.category.toString());
+    formData.append("Isbn", data.isbnCode);
 
-      setSnackbarMessage("Book added successfully!");
-      setSnackbarSeverity("success");
-      setSnackbarOpen(true);
-      setTimeout(() => onClose(), 1500);
-    } catch (error) {
-      console.error("Error adding book:", error);
-      setSnackbarMessage("Failed to add book! Please retry.");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
+    if (coverBase64) {
+      formData.append("CoverImageUrl", coverBase64);
+    }
+
+    return formData;
+  };
+
+  const handleCancel = () => {
+    setConfirmType("cancel");
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmAction = async () => {
+    setConfirmOpen(false);
+
+    if (confirmType === "cancel") {
+      onClose();
+      return;
+    }
+
+    if (confirmType === "save" && formDataState) {
+      try {
+        const formData = createBookFormData(formDataState);
+        await addBookByAdmin(formData);
+        showSnackbar("Book added successfully!", "success");
+        setTimeout(() => onClose(), 1500);
+      } catch (error) {
+        showSnackbar("Failed to add book! Please retry.", "error");
+      }
     }
   };
+
   return (
-    <Box className="addbookContainer">
-      <Paper elevation={3} className="addBookPaper">
-        <IconButton onClick={onClose} className="canclebtnAddBookForm">
-          <CloseIcon />
-        </IconButton>
+    <ClickAwayListener
+      onClickAway={(event) => {
+      }}
+    >
+      <Box className="addbookContainer"  >
+        <Paper elevation={3} className="addBookPaper" >
+          <Typography className="addBookTitle" mb={1}>
+            Add New Book
+          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={3}>
+            Enter book details to add to the catalog
+          </Typography>
 
-        <Typography className="addBookTitle" mb={1}>
-          Add New Book
-        </Typography>
-        <Typography variant="body2" color="text.secondary" mb={3}>
-          Enter book details to add to the catalog
-        </Typography>
-
-        <Box className="isbnTextField">
-          <Controller
-            name="isbnCode"
-            control={control}
-            rules={{ required: "ISBN is required" }}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="ISBN"
-                required
-                fullWidth
-                error={!!errors.isbnCode}
-                helperText={errors.isbnCode?.message}
-                size="small"
-              />
-            )}
-          />
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleISBNSearch}
-            disabled={loading}
-          >
-            {loading ? "Searching..." : "Search"}
-          </Button>
-        </Box>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={2}>
-            <Grid size={12}>
-              <Controller
-                name="bookTitle"
-                control={control}
-                rules={{ required: "Title is required" }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label="Title"
-                    required
-                    size="small"
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid size={6}>
-              <Controller
-                name="bookAuthor"
-                control={control}
-                rules={{ required: "Author is required" }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label="Author"
-                    required
-                    size="small"
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid size={6}>
-              <Controller
-                name="noOfCopies"
-                control={control}
-                rules={{ required: true, min: 1 }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label="Number of Copies"
-                    type="number"
-                    inputProps={{ min: 1 }}
-                    required
-                    size="small"
-                  />
-                )}
-              />
-            </Grid>
-            <Grid size={6}>
-              <Controller
-                name="category"
-                control={control}
-                defaultValue={undefined}
-                rules={{ required: "Category is required" }}
-                render={({ field: { onChange, value, ...restField } }) => (
-                  <TextField
-                    select
-                    fullWidth
-                    label="Category"
-                    required
-                    size="small"
-                    className="selectCategory"
-                    value={value !== undefined ? value : "placeholder"} 
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      onChange(val === "placeholder" ? undefined : Number(val));
-                    }}
-                    {...restField}
-                    SelectProps={{ native: true }}
-                  >
-                    <option value="placeholder" disabled>
-                      Select a category
-                    </option>
-
-                    {Object.values(BookCategory)
-                      .filter((v) => typeof v === "number")
-                      .map((cat) => (
-                        <option key={cat} value={cat}>
-                          {categoryToLabel[cat as BookCategory]}
-                        </option>
-                      ))}
-                  </TextField>
-                )}
-              />
-            </Grid>
-
-            <Grid size={12}>
-              <Controller
-                name="bookDescription"
-                control={control}
-                rules={{ required: "Description is required" }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label="Description"
-                    multiline
-                    minRows={3}
-                    required
-                    size="small"
-                  />
-                )}
-              />
-            </Grid>
-
-            <Grid container spacing={2} alignItems="center">
-              <Grid size={4}>
-                <Button
-                  variant="outlined"
-                  component="label"
-                  className="uploadCoverImage"
-                >
-                  Upload Cover Image
-                  <input
-                    type="file"
-                    hidden
-                    accept="image/*"
-                    onChange={handleImageChange}
-                  />
-                </Button>
-              </Grid>
-
-              {previewUrl && (
-                <Grid size={4} className="previewImage">
-                  <img
-                    src={previewUrl}
-                    alt="Cover Preview"
-                    style={{
-                      width: 120,
-                      height: 120,
-                      borderRadius: "8px",
-                      objectFit: "cover",
-                    }}
-                  />
-                </Grid>
+          <Box className="isbnTextField">
+            <Controller
+              name="isbnCode"
+              control={control}
+              rules={{ required: "ISBN is required" }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  label="ISBN"
+                  required
+                  fullWidth
+                  error={!!errors.isbnCode}
+                  helperText={errors.isbnCode?.message}
+                  size="small"
+                />
               )}
-            </Grid>
-          </Grid>
-
-
-          <Box className="addBookBtn">
-            <Button onClick={onClose} variant="outlined" color="inherit">
-              Cancel
-            </Button>
-            <Button type="submit" variant="contained" color="primary">
-              Save Book
+            />
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleISBNSearch}
+              disabled={loading}
+            >
+              {loading ? "Searching..." : "Search"}
             </Button>
           </Box>
-        </form>
-      </Paper>
 
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={3000}
-        onClose={() => setSnackbarOpen(false)}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      >
-        <Alert
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={2}>
+              <Grid size={12}>
+                <Controller
+                  name="bookTitle"
+                  control={control}
+                  rules={{ required: "Title is required" }}
+                  render={({ field }) => (
+                    <TextField {...field} fullWidth label="Title" required size="small" />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={6}>
+                <Controller
+                  name="bookAuthor"
+                  control={control}
+                  rules={{ required: "Author is required" }}
+                  render={({ field }) => (
+                    <TextField {...field} fullWidth label="Author" required size="small" />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={6}>
+                <Controller
+                  name="noOfCopies"
+                  control={control}
+                  rules={{ required: true, min: 1 }}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label="Number of Copies"
+                      type="number"
+                      inputProps={{ min: 1 }}
+                      required
+                      size="small"
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid size={6}>
+                <Controller
+                  name="category"
+                  control={control}
+                  rules={{ required: "Category is required" }}
+                  render={({ field }) => (
+                    <TextField
+                      select
+                      fullWidth
+                      className="selectCategory"
+                      label="Category"
+                      required
+                      size="small"
+                      value={field.value ?? ""}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      SelectProps={{ native: true }}
+                    >
+                      <option value="" disabled>
+                      </option>
+                      {Object.values(BookCategory)
+                        .filter((v) => typeof v === "number")
+                        .map((cat) => (
+                          <option key={cat} value={cat}>
+                            {categoryToLabel[cat as BookCategory]}
+                          </option>
+                        ))}
+                    </TextField>
+                  )}
+                />
+              </Grid>
+
+              <Grid size={12}>
+                <Controller
+                  name="bookDescription"
+                  control={control}
+                  rules={{ required: "Description is required" }}
+                  render={({ field }) => (
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label="Description"
+                      multiline
+                      minRows={3}
+                      required
+                      size="small"
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={6}>
+                <Box
+                  className="uploadImagePreview"
+                  onClick={() => fileRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  sx={{
+                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`, backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent", width: 180,
+                  }}
+                >
+                  {previewUrl ? (
+                    <Box className="imagePreviewBox">
+                      <img className="previewImage" src={previewUrl} alt="Uploaded Preview" />
+                    </Box>
+                  ) : (
+                    <Box className="plusIcon">
+                      <IconButton>
+                        <AddIcon fontSize="large" color="primary" />
+                      </IconButton>
+                      <Typography variant="body2" color="text.secondary">
+                        Drag & Drop or Click to Upload
+                      </Typography>
+                    </Box>
+                  )}
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={handleImageChange}
+                  />
+                </Box>
+              </Grid>
+            </Grid>
+
+            <Box className="addBookBtn">
+              <Button onClick={handleCancel} variant="outlined" color="inherit">
+                Cancel
+              </Button>
+              <Button type="submit" variant="contained" color="primary">
+                Save Book
+              </Button>
+            </Box>
+          </form>
+        </Paper>
+
+        <ConfirmDialog
+          open={confirmOpen}
+          title={confirmType === "save" ? "Confirm Save" : "Confirm Cancel"}
+          message={
+            confirmType === "save"
+              ? "Are you sure you want to save this book?"
+              : "Are you sure you want to cancel? All entered data will be lost."
+          }
+          onConfirm={handleConfirmAction}
+          onCancel={() => setConfirmOpen(false)}
+        />
+
+        <Snackbar
+          open={snackbarOpen}
+          autoHideDuration={3000}
           onClose={() => setSnackbarOpen(false)}
-          severity={snackbarSeverity}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
         >
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
+          <Alert onClose={() => setSnackbarOpen(false)} severity={snackbarSeverity}>
+            {snackbarMessage}
+          </Alert>
+        </Snackbar>
+      </Box>
+    </ClickAwayListener>
   );
 };
 

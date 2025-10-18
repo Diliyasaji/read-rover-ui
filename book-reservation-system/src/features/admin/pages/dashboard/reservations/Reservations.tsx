@@ -1,31 +1,32 @@
-import React from "react";
-import { Box, Paper } from "@mui/material";
+import React, { useState } from "react";
+import { Box } from "@mui/material";
 import '../reservations/Reservations.css';
 import Navbar from "../../../../../components/layout/navbar/Navbar";
+import ReservationStatusTabs from "./components/ReservationStatusTabs";
+
 interface ReservationsProps {
     sidebarOpen: boolean;
     drawerWidth: number;
     setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const NAVBAR_HEIGHT = 64;
+const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, setSidebarOpen }) => {
+    const [activeTab, setActiveTab] = useState(0);
 
-const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, drawerWidth, setSidebarOpen }) => {
+    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+        setActiveTab(newValue);
+    };
     return (
-        <>
+        <Box className="reservation-book-container">
             <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             <Box
                 component="main"
                 className={`reservations-main ${sidebarOpen ? 'reservations-main-open' : ''}`}
-
             >
-                <Paper className="reservations-paper">
-                    <h1 className="reservations-heading">Welcome to ReadRover!</h1>
-                    <p className="reservations-paragraph">This is admin Reservation Managment portal</p>
-                </Paper>
+                <ReservationStatusTabs />
             </Box>
-        </>
+        </Box>
     );
 };
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Box, Button, Grid, Paper, Typography } from "@mui/material";
+import { Box, Button, ClickAwayListener, Grid, Modal, Paper, Typography } from "@mui/material";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
@@ -46,9 +46,8 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
 
         <Box
           component="main"
-          className={`manageBookMain ${
-            sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`
-          }`}
+          className={`manageBookMain ${sidebarOpen ? "manageBookMainOpen" : `drawerWidth70`
+            }`}
           sx={{ padding: "24px" }}
         >
           <Box className="statsAndButtonContainer">
@@ -82,11 +81,18 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
               </Button>
             </Box>
           </Box>
-          {showForm && <AddBookForm onClose={handleCloseForm} />}
+          <Modal
+            open={showForm}
+            aria-labelledby="add-book-modal" className="manageBookModel"
+          >
+            <Box className='addFormBox'>
+              <AddBookForm onClose={handleCloseForm} />
+            </Box>
+          </Modal>
           <ManageBookCatalog />
         </Box>
       </Box>
-    </>
+    </> 
   );
 };
 

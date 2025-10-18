@@ -27,7 +27,7 @@ const StyledDrawer = styled(Drawer, {
     overflowX: "hidden",
     boxSizing: "border-box",
     top: 88,
-    height: "92.4vh",
+    height: "auto",
     zIndex: theme.zIndex.appBar - 1,
     borderTop: "none",
     backgroundColor: "#17262E",
