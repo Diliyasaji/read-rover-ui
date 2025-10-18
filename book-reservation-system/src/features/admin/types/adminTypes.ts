@@ -141,3 +141,30 @@ export enum AvailabilityStatus {
     Reserve = "Reserve",
     Error = "Error fetching availability"
 }
+ export interface ReservationCardProps {
+  image: string;
+  username: string;
+  bookName: string;
+  isbn: string;
+  requestedDate: string;
+  currentTab: number;
+  beforeImage?: string;
+  afterImage?: string;
+  onApprove?: () => void;
+  onLoaned?: () => void;
+  onReturn?: () => void;
+}
+export interface Reservation {
+  image: string;
+  username: string;
+  bookName: string;
+  isbn: string;
+  requestedDate: string;
+  beforeImage?: string; 
+  afterImage?: string;  
+}
+
+export interface ReservationListProps {
+  currentTab: number; 
+  message?: string;
+}
