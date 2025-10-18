@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   TextField,
   Button,
@@ -23,7 +23,9 @@ import {
   getAvailableCount,
 } from "../../../../services/adminService";
 import "./AddCopiesDialog.css";
-import ConfirmDialog from "../../../../../../components/common/ConfirmDialog";
+import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
+
+type ConfirmKind = "add" | "cancel" | null;
 
 const AddCopiesDialog = ({
   open,
@@ -39,7 +41,6 @@ const AddCopiesDialog = ({
   onClose: () => void;
 }) => {
   const [count, setCount] = useState<number>(1);
-  const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{
     open: boolean;
     msg: string;
@@ -47,18 +48,10 @@ const AddCopiesDialog = ({
   }>({ open: false, msg: "", sev: "success" });
   const [fetchingCount, setFetchingCount] = useState(false);
   const [availableCount, setAvailableCount] = useState<number>(0);
+  const [loading, setLoading] = useState(false);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmBusy, setConfirmBusy] = useState(false);
-
-  const afterAdding = useMemo(
-    () =>
-      Math.max(
-        0,
-        (availableCount ?? 0) + (Number.isFinite(count) ? Number(count) : 0)
-      ),
-    [availableCount, count]
-  );
+  const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
 
   useEffect(() => {
     if (!open || !bookId) return;
@@ -74,6 +67,16 @@ const AddCopiesDialog = ({
     })();
   }, [open, bookId]);
 
+  const afterAdding = Math.max(
+    0,
+    (availableCount ?? 0) + (Number.isFinite(count) ? Number(count) : 0)
+  );
+
+  const openConfirm = (kind: ConfirmKind) => {
+    setConfirmKind(kind);
+    setConfirmOpen(true);
+  };
+
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
     const copiesToAdd = Number(count);
@@ -81,15 +84,15 @@ const AddCopiesDialog = ({
       setSnack({ open: true, msg: "Enter a whole number > 0", sev: "warning" });
       return;
     }
-    setConfirmOpen(true);
+    openConfirm("add");
   };
 
   const confirmAddCopies = async () => {
     try {
-      setConfirmBusy(true);
-      const n = Number(count);
-      const payload: AddCopiesRequest = { addCopies: n };
+      setLoading(true);
+      const payload: AddCopiesRequest = { addCopies: Number(count) };
       const result = await addCopiesByAdmin(bookId, payload);
+
       if (result?.isSuccess && result?.data) {
         setSnack({
           open: true,
@@ -116,8 +119,25 @@ const AddCopiesDialog = ({
         sev: "error",
       });
     } finally {
-      setConfirmBusy(false);
+      setLoading(false);
     }
+  };
+
+  const handleConfirmAction = () => {
+    if (confirmKind === "add") return void confirmAddCopies();
+    if (confirmKind === "cancel") {
+      setConfirmOpen(false);
+      onClose();
+    }
+  };
+
+  const handleDialogClose = (
+    _e: object,
+    reason: "backdropClick" | "escapeKeyDown"
+  ) => {
+    if (reason === "backdropClick") return;
+    if (loading) return;
+    onClose();
   };
 
   return (
@@ -125,7 +145,8 @@ const AddCopiesDialog = ({
       <Dialog
         className="addCopiesDialog"
         open={open}
-        onClose={loading ? undefined : onClose}
+        onClose={handleDialogClose}
+        disableEscapeKeyDown
         fullWidth
         maxWidth="xs"
         slotProps={{ backdrop: { className: "addCopiesDialogBackdrop" } }}
@@ -188,15 +209,21 @@ const AddCopiesDialog = ({
           </form>
         </DialogContent>
       </Dialog>
+
       <ConfirmDialog
         open={confirmOpen}
-        title="Add copies?"
-        message={`You are about to add ${count} copy(ies).`}
-        confirmText="Add Copies"
-        onConfirm={confirmAddCopies}
-        onClose={() => setConfirmOpen(false)}
-        loading={confirmBusy}
+        title={confirmKind === "add" ? "Add copies?" : "Discard changes?"}
+        message={
+          confirmKind === "add"
+            ? `You are about to add ${count} copy(ies).`
+            : "Are you sure you want to cancel? All entered data will be lost."
+        }
+        confirmText={confirmKind === "add" ? "Add" : "Yes"}
+        cancelText="No"
+        onConfirm={handleConfirmAction}
+        onCancel={() => setConfirmOpen(false)}
       />
+
       <Snackbar
         open={snack.open}
         autoHideDuration={3500}

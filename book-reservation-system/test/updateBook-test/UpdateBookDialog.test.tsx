@@ -3,21 +3,18 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import UpdateBookDialog from "../../src/features/admin/pages/dashboard/managebooks/components/UpdateBookDialog";
 import { uploadBookCover } from "../../src/features/admin/services/adminService";
 
-jest.mock(
-  "../../../../../../components/common/ConfirmDialog",
-  () => ({
-    __esModule: true,
-    default: (props: any) =>
-      props.open ? (
-        <div data-testid="mock-confirm-dialog">
-          <button data-testid="confirm-btn" onClick={props.onConfirm}>
-            {props.confirmText ?? "Confirm"}
-          </button>
-          <button onClick={props.onClose}>Close</button>
-        </div>
-      ) : null,
-  })
-);
+jest.mock("../../src/components/common/ConfirmationModel", () => ({
+  __esModule: true,
+  default: (props: any) =>
+    props.open ? (
+      <div data-testid="mock-confirm-dialog">
+        <button data-testid="confirm-btn" onClick={props.onConfirm}>
+          {props.confirmText ?? "Confirm"}
+        </button>
+        <button onClick={props.onCancel}>Close</button>
+      </div>
+    ) : null,
+}));
 
 jest.mock("../../src/features/admin/services/adminService", () => ({
   uploadBookCover: jest.fn(),
@@ -32,7 +29,9 @@ const initialForm = {
   coverImageUrl: "existing.jpg",
 };
 
-function renderOpen(extraProps: Partial<React.ComponentProps<typeof UpdateBookDialog>> = {}) {
+function renderOpen(
+  extraProps: Partial<React.ComponentProps<typeof UpdateBookDialog>> = {}
+) {
   const onSubmit = jest.fn();
   const onUpdated = jest.fn();
   const closeEditDialog = jest.fn();
@@ -63,7 +62,9 @@ test("uploads cover and shows success snackbar", async () => {
   renderOpen();
 
   const wrapperBtn = screen.getByRole("button", { name: /upload image/i });
-  const fileInput = wrapperBtn.querySelector('input[type="file"]') as HTMLInputElement;
+  const fileInput = wrapperBtn.querySelector(
+    'input[type="file"]'
+  ) as HTMLInputElement;
 
   const file = new File(["dummy"], "cover.jpg", { type: "image/jpeg" });
   fireEvent.change(fileInput, { target: { files: [file] } });
@@ -75,8 +76,12 @@ test("uploads cover and shows success snackbar", async () => {
 test("submit shows confirm and calls onSubmit with trimmed payload", async () => {
   const { onSubmit, onUpdated } = renderOpen();
 
-  fireEvent.change(screen.getByLabelText(/Author/i), { target: { value: "  J.K. Rowling " } });
-  fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: "  HP3 " } });
+  fireEvent.change(screen.getByLabelText(/Author/i), {
+    target: { value: "  J.K. Rowling " },
+  });
+  fireEvent.change(screen.getByLabelText(/Title/i), {
+    target: { value: "  HP3 " },
+  });
 
   fireEvent.click(screen.getByRole("button", { name: /^update$/i }));
   fireEvent.click(await screen.findByTestId("confirm-btn"));

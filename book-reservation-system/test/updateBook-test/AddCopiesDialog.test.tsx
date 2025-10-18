@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import AddCopiesDialog from "../../src/features/admin/pages/dashboard/managebooks/components/AddCopiesDialog";
 
 jest.useFakeTimers();
@@ -14,31 +20,26 @@ jest.mock("@mui/material/Alert", () => ({
   default: ({ children }: any) => <div role="alert">{children}</div>,
 }));
 
-jest.mock(
-  "../../src/components/common/ConfirmDialog", 
-  () => ({
-    __esModule: true,
-    default: (props: any) =>
-      props.open ? (
-        <div data-testid="mock-confirm-dialog">
-          <button data-testid="confirm-btn" onClick={props.onConfirm}>
-            {props.confirmText ?? "Confirm"}
-          </button>
-          <button onClick={props.onClose}>Close</button>
-        </div>
-      ) : null,
-  })
-);
-
+jest.mock("../../src/components/common/ConfirmationModel", () => ({
+  __esModule: true,
+  default: (props: any) =>
+    props.open ? (
+      <div data-testid="mock-confirm-dialog">
+        <button data-testid="confirm-btn" onClick={props.onConfirm}>
+          {props.confirmText ?? "Confirm"}
+        </button>
+        <button onClick={props.onCancel}>Close</button>
+      </div>
+    ) : null,
+}));
 
 jest.mock("../../src/features/admin/services/adminService", () => ({
   getAvailableCount: jest.fn(),
   addCopiesByAdmin: jest.fn(),
 }));
-const {
-  getAvailableCount,
-  addCopiesByAdmin,
-} = jest.requireMock("../../src/features/admin/services/adminService");
+const { getAvailableCount, addCopiesByAdmin } = jest.requireMock(
+  "../../src/features/admin/services/adminService"
+);
 
 afterEach(() => {
   jest.clearAllMocks();

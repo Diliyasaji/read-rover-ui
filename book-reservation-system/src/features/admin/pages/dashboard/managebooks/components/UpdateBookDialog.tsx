@@ -23,7 +23,7 @@ import {
 } from "../../../../types/adminTypes";
 import { toCategoryId } from "../../../../types/adminTypes";
 import "./UpdateBookDialog.css";
-import ConfirmDialog from "../../../../../../components/common/ConfirmDialog";
+import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 
 const UpdateBookDialog = ({
   open,
@@ -158,11 +158,21 @@ const UpdateBookDialog = ({
       setSnackBar({ open: true, msg, sev: "error" });
     }
   };
+
+  const handleDialogClose = (
+    _e: object,
+    reason: "backdropClick" | "escapeKeyDown"
+  ) => {
+    if (reason === "backdropClick") return;
+    closeEditDialog();
+  };
+
   return (
     <>
       <Dialog
         open={open}
-        onClose={closeEditDialog}
+        onClose={handleDialogClose}
+        disableEscapeKeyDown
         fullWidth
         maxWidth="sm"
         className="edit-book-dialog"
@@ -267,6 +277,7 @@ const UpdateBookDialog = ({
                   </Button>
                 </Grid>
               </Grid>
+
               <Grid size={12}>
                 <TextField
                   label="Title"
@@ -299,10 +310,11 @@ const UpdateBookDialog = ({
                 variant="outlined"
                 type="button"
                 onClick={closeEditDialog}
+                disabled={submitting}
               >
                 Cancel
               </Button>
-              <Button variant="contained" type="submit">
+              <Button variant="contained" type="submit" disabled={submitting}>
                 Update
               </Button>
             </Stack>
@@ -323,14 +335,15 @@ const UpdateBookDialog = ({
           {snackBar.msg}
         </Alert>
       </Snackbar>
+
       <ConfirmDialog
         open={confirmOpen}
         title="Save changes?"
         message="This will update the book details."
         confirmText="Update"
+        cancelText="Cancel"
         onConfirm={reallySubmit}
-        onClose={() => setConfirmOpen(false)}
-        loading={submitting}
+        onCancel={() => setConfirmOpen(false)}
       />
     </>
   );

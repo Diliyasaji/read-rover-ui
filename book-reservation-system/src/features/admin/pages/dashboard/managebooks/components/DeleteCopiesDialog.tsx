@@ -29,7 +29,7 @@ import {
   Severity,
 } from "../../../../types/adminTypes";
 import "./DeleteCopiesDialog.css";
-import ConfirmDialog from "../../../../../../components/common/ConfirmDialog";
+import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 
 const DeleteCopiesDialog = ({
   open,
@@ -55,17 +55,12 @@ const DeleteCopiesDialog = ({
   const selectedIds = useMemo(() => Object.keys(selected), [selected]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const [snack, setSnack] = useState<{
     open: boolean;
     msg: string;
     sev: Severity;
-  }>({
-    open: false,
-    msg: "",
-    sev: "success",
-  });
+  }>({ open: false, msg: "", sev: "success" });
 
   const totalPages = copies ? Math.ceil(copies.totalItems / copies.size) : 0;
   const pageItems = copies?.items ?? [];
@@ -105,6 +100,7 @@ const DeleteCopiesDialog = ({
       setSelected({});
     }
   }, [open, onlyAvailable]);
+
   useEffect(() => {
     loadCopiesPage();
   }, [open, page, onlyAvailable]);
@@ -132,7 +128,7 @@ const DeleteCopiesDialog = ({
 
   const deleteSelected = async () => {
     try {
-      setConfirmBusy(true);
+      setDeleting(true);
       const res = await deleteCopiesByAdmin(bookId, selectedIds);
       if (res?.isSuccess && res?.data) {
         const msg =
@@ -164,7 +160,7 @@ const DeleteCopiesDialog = ({
         sev: "error",
       });
     } finally {
-      setConfirmBusy(false);
+      setDeleting(false);
       setConfirmOpen(false);
     }
   };
@@ -181,11 +177,21 @@ const DeleteCopiesDialog = ({
     setConfirmOpen(true);
   };
 
+  const handleDialogClose = (
+    _e: object,
+    reason: "backdropClick" | "escapeKeyDown"
+  ) => {
+    if (reason === "backdropClick") return;
+    if (deleting) return;
+    onClose();
+  };
+
   return (
     <>
       <Dialog
         open={open}
-        onClose={deleting ? undefined : onClose}
+        onClose={handleDialogClose}
+        disableEscapeKeyDown
         fullWidth
         maxWidth="sm"
         className="deleteCopiesDialog"
@@ -327,20 +333,22 @@ const DeleteCopiesDialog = ({
           </Stack>
         </DialogContent>
       </Dialog>
+
       <ConfirmDialog
         open={confirmOpen}
         title="Delete selected copies?"
         message={
           <>
-            This will soft-delete <b>{selectedIds.length}</b> selected
+            This will delete <b>{selectedIds.length}</b> selected
             copy(ies). You can’t undo this.
           </>
         }
         confirmText="Delete"
+        cancelText="Cancel"
         onConfirm={deleteSelected}
-        onClose={() => setConfirmOpen(false)}
-        loading={confirmBusy}
+        onCancel={() => setConfirmOpen(false)}
       />
+
       <Snackbar
         open={snack.open}
         autoHideDuration={3200}

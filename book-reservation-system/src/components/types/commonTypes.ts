@@ -1,7 +1,7 @@
 export interface ConfirmDialogProps {
   open: boolean;
-  title?: string;
-  message: string;
+  title?: React.ReactNode;
+  message: React.ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   confirmText?: string;
