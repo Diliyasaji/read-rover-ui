@@ -3,21 +3,8 @@ import { Box, Typography, Button } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
-import { ReservationStatus } from "../../../../types/adminTypes";
+import { ReservationStatus ,ReservationCardProps} from "../../../../types/adminTypes";
 
-interface ReservationCardProps {
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  currentTab: number;
-  beforeImage?: string;
-  afterImage?: string;
-  onApprove?: () => void;
-  onLoaned?: () => void;
-  onReturn?: () => void;
-}
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
@@ -132,7 +119,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             onClick={onApprove}
             className="approve-btn"
           >
-            Approve
+            Assign
           </Button>
         )}
         {currentTab === ReservationStatus.Loaned && (

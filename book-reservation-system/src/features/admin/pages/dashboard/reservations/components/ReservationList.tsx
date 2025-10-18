@@ -2,22 +2,9 @@ import * as React from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ReservationCard from "./ReservationCard";
-import { ReservationStatus } from "../../../../types/adminTypes";
+import { ReservationStatus, ReservationListProps,Reservation } from "../../../../types/adminTypes";
 
-interface Reservation {
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  beforeImage?: string; 
-  afterImage?: string;  
-}
 
-interface ReservationListProps {
-  currentTab: number; 
-  message?: string;
-}
 
 export default function ReservationList({ currentTab, message }: ReservationListProps) {
   //Mock data for demonstration
