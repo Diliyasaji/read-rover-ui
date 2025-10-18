@@ -1,12 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-interface User {
-  firstName: string;
-  lastName: string;
-  email: string;
-  token?: string;
-  role:string;
-}
+import { User } from "../../types/authTypes";
+import { normalizeUser } from "../../services/utils/userNormalizer";
 
 interface AuthState {
   user: User | null;
@@ -23,7 +17,8 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action: PayloadAction<User>) => {
-      state.user = action.payload;
+      state.user = normalizeUser(action.payload);
+
       state.isAuthenticated = true;
     },
     clearUser: (state) => {
