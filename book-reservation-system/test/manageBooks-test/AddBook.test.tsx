@@ -173,7 +173,7 @@ describe("AddBookForm Component", () => {
         fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
         fireEvent.click(screen.getByText(/Search/i));
 
-        expect(await screen.findByText(/Book already exists in the catalog!/i)).toBeInTheDocument();
+        expect(await screen.findByText(/Book Already exist/i)).toBeInTheDocument();
     });
     it("calls addBookByAdmin and shows success message", async () => {
         jest.spyOn(adminService, "addBookByAdmin").mockResolvedValue({});

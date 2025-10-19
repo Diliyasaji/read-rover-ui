@@ -1,10 +1,10 @@
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
-import { store } from "./features/auth/redux/store";
 import App from "./App";
 import { CssBaseline } from "@mui/material";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { store } from "./redux/store";
 
 const theme = createTheme({
   palette: {

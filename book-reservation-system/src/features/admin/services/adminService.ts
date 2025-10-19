@@ -97,7 +97,6 @@ export async function updateBookByAdmin(
     `/Book/${id}`,
     payload
   );
-  console.log(res);
 }
 export async function getBooks(page = 1, size = 12) {
   const { data } = await axiosInstance.get<BookPage>(`/Book/all`, {

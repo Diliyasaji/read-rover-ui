@@ -3,43 +3,20 @@ import axios, { AxiosHeaders } from "axios";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const RESERVATION_API_BASE_URL = import.meta.env.VITE_RESERVATION_API_BASE_URL;
 
- export const axiosInstance = axios.create({
+export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  headers: { "Content-Type": "application/json" },
 });
 
 export const axiosInstanceReservation = axios.create({
   baseURL: RESERVATION_API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  headers: { "Content-Type": "application/json" },
 });
-
-  
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const token = axiosInstance.defaults.headers.common["Authorization"];
-    if (token) config.headers.Authorization = token;
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-    }
-    return Promise.reject(error);
-  }
-);
 
 const attachInterceptors = (instance: any) => {
   instance.interceptors.request.use(
-    (config: { headers: { Authorization: string | number | boolean | AxiosHeaders | string[]; }; }) => {
-      const token = axiosInstance.defaults.headers.common["Authorization"];
+    (config: { headers: any }) => {
+      const token = instance.defaults.headers.common["Authorization"];
       if (token) config.headers.Authorization = token;
       return config;
     },
@@ -48,9 +25,9 @@ const attachInterceptors = (instance: any) => {
 
   instance.interceptors.response.use(
     (response: any) => response,
-    (error: { response: { status: number; }; }) => {
+    (error: { response: { status: number } }) => {
       if (error.response?.status === 401) {
-        console.warn("Unauthorized request — handle logout here if needed");
+        console.warn("Unauthorized request — handle logout or token refresh here");
       }
       return Promise.reject(error);
     }

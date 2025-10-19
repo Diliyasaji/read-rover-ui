@@ -41,7 +41,7 @@ export default function ReservationStatusTabs() {
         <Tab label="Return" className=".custom-tab"/>
       </Tabs>
       <ReservationFilter />
-      <ReservationList currentTab={value} message={getTabMessage()} />
+      <ReservationList key={value} currentTab={value} message={getTabMessage()} />
     </Box>
   );
 }

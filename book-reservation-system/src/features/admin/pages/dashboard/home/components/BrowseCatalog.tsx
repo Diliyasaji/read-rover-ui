@@ -79,7 +79,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         sx={{
           transition: "margin-left 0.3s",
           marginLeft:
-            user.role === "Admin" && !isMobile
+            user?.role === "Admin" && !isMobile
               ? `${getSidebarWidth(sidebarOpen)}px`
               : "0px",
         }}

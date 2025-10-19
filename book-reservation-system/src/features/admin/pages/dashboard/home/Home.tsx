@@ -49,7 +49,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
   }, []);
 
   return (
-    <Box className={`homeContainerBox ${user.role === "Admin" && isMobile ? 'marginAdminMobile' : 'marginUserMobile'}`} >
+    <Box className={`homeContainerBox ${user?.role === "Admin" && isMobile ? 'marginAdminMobile' : 'marginUserMobile'}`} >
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Box
         className="searchButton"
@@ -58,7 +58,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
           alignItems: "center",
           gap: 2,
           transition: "margin-left 0.3s",
-          marginLeft: user.role === "Admin" && !isMobile ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
+          marginLeft: user?.role === "Admin" && !isMobile ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
         }}
       >
         <TextField

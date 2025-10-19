@@ -4,7 +4,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 import { ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
-import { reserveBook, approveBook, rejectBook } from "../../../../services/reservationService";
+import { approveBook, rejectBook } from "../../../../services/reservationService";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
@@ -16,9 +16,10 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   beforeImage,
   afterImage,
   reservationId, 
+  bookId,
   userId,
   coverImageUrl,
-  bookId,
+  
   onUpdateList,
 }) => {
   const [afterImg, setAfterImg] = useState(afterImage || "");
@@ -44,8 +45,6 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
 
   const handleApprove = async () => {
     try {
-      console.log(reservationId,"id1")
-      console.log(bookId,"bookid")
       await approveBook({ reservationId, bookId });
       setSnack({ open: true, message: "Reservation approved successfully!", severity: "success" });
       if (onUpdateList) onUpdateList(); 
@@ -55,8 +54,6 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   };
   const handleReject = async () => {
     try {
-      console.log(reservationId,"id1")
-      console.log(bookId,"bookid")
       await rejectBook({ reservationId, bookId });
       setSnack({ open: true, message: "Reservation rejected successfully!", severity: "success" });
       if (onUpdateList) onUpdateList(); 

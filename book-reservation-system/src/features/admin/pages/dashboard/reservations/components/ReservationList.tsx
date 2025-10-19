@@ -1,82 +1,54 @@
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { CircularProgress } from "@mui/material";
 import ReservationCard from "./ReservationCard";
 import { ReservationStatus } from "../../../../types/adminTypes";
-import { getAllPendingBooks, getAllApprovedBooks, getAllLoanedBooks } from "../../../../services/reservationService";
-import { CircularProgress } from "@mui/material";
-
-interface Reservation {
-  reservationId: number;
-  userId: number;
-  bookId: number;
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  beforeImage?: string;
-  afterImage?: string;
-  coverImageUrl?:string;
-}
+import { useAppDispatch } from "../../../../../../app/hooks/useAppDispatch";
+import { useAppSelector } from "../../../../../../app/hooks/useAppSelector";
+import {
+  fetchApprovedReservations,
+  fetchPendingReservations,
+} from "../redux/reservationThunk";
 
 interface ReservationListProps {
   currentTab: number;
   message?: string;
 }
 
-export default function ReservationList({ currentTab, message }: ReservationListProps) {
-  const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [loading, setLoading] = useState(true);
+const ReservationList: React.FC<ReservationListProps> = ({ currentTab, message }) => {
+  const dispatch = useAppDispatch();
+  const { pending, approved, loaned, loading, error } = useAppSelector(
+    (state) => state.reservations
+  );
 
-  const fetchReservations = async () => {
-    setLoading(true);
-    try {
-      let response;
-      switch (currentTab) {
-        case ReservationStatus.Pending:
-          response = await getAllPendingBooks();
-          break;
-        case ReservationStatus.Loaned:
-          response = await getAllLoanedBooks();
-          break;
-        case ReservationStatus.Approved:
-          response = await getAllApprovedBooks();
-          break;
-        default:
-          response = { data: [] };
-      }
-
-      if (response?.data) {
-        const mappedData: Reservation[] = response.data.map((item: any) => ({
-          reservationId: item.reservationId,
-          userId: item.userId,
-          bookId: item.bookId,
-          image: item.coverImageUrl || "https://m.media-amazon.com/images/I/81YOuOGFCJL.jpg",
-          username: `${item.userFirstName} ${item.userLastName}`,
-          bookName: item.bookTitle,
-          isbn: item.isbn || "",
-          requestedDate: new Date(item.createdDate).toLocaleDateString(),
-          beforeImage: item.beforeImage || "",
-          afterImage: item.afterImage || "",
-        }));
-        setReservations(mappedData);
-      } else {
-        setReservations([]);
-      }
-    } catch (error) {
-      console.error("Error fetching reservations:", error);
-      setReservations([]);
-    } finally {
-      setLoading(false);
-    }
-  };
   useEffect(() => {
-    fetchReservations();
-  }, [currentTab]);
+    switch (currentTab) {
+      case ReservationStatus.Pending:
+        dispatch(fetchPendingReservations());
+        break;
+      case ReservationStatus.Approved:
+        dispatch(fetchApprovedReservations());
+        break;
+      case ReservationStatus.Loaned:
+        dispatch(fetchApprovedReservations());
+        break;
+      default:
+        break;
+    }
+  }, [currentTab, dispatch]);
 
-  if (loading) {
+  const reservations =
+    currentTab === ReservationStatus.Pending
+      ? pending
+      : currentTab === ReservationStatus.Approved
+      ? approved
+      : currentTab === ReservationStatus.Loaned
+      ? loaned
+      : [];
+
+  if (loading && reservations.length === 0) {
     return (
       <Box className="loadingCircularBar">
         <CircularProgress />
@@ -87,21 +59,21 @@ export default function ReservationList({ currentTab, message }: ReservationList
   if (!reservations.length) {
     return (
       <Box className="list-content-box">
-        <Typography variant="h6">No reservations found.</Typography>
+        <Typography variant="h6">{message || "No reservations found."}</Typography>
       </Box>
     );
   }
 
   return (
     <Box className="reservation-list">
-      {reservations.map((r) => (
+      {reservations.map((r: any) => (
         <ReservationCard
           key={r.reservationId}
-          image={r.image}
+          image={r.coverImageUrl || r.image}
           username={r.username}
-          bookName={r.bookName}
+          bookName={r.bookTitle || r.bookName}
           isbn={r.isbn}
-          requestedDate={r.requestedDate}
+          requestedDate={new Date(r.createdDate || r.requestedDate).toLocaleDateString()}
           beforeImage={r.beforeImage}
           afterImage={r.afterImage}
           reservationId={r.reservationId}
@@ -109,9 +81,23 @@ export default function ReservationList({ currentTab, message }: ReservationList
           bookId={r.bookId}
           coverImageUrl={r.coverImageUrl}
           currentTab={currentTab}
-          onUpdateList={fetchReservations}
+          onUpdateList={() => {
+            switch (currentTab) {
+              case ReservationStatus.Pending:
+                dispatch(fetchPendingReservations());
+                break;
+              case ReservationStatus.Approved:
+                dispatch(fetchApprovedReservations());
+                break;
+              case ReservationStatus.Loaned:
+                dispatch(fetchApprovedReservations());
+                break;
+            }
+          }}
         />
       ))}
     </Box>
   );
-}
+};
+
+export default ReservationList;

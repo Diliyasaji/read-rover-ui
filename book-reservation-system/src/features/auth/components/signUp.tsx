@@ -8,9 +8,9 @@ import { useDispatch } from "react-redux";
 import { AuthError } from "../types/authTypes";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import { signUpAdmin } from "../services/authService";
-import { setUser } from "../redux/slice/AuthSlice";
 import { validateUserInputs } from "../services/utils/auth.utils";
 import { setAuthToken } from "../../../service/interceptor/Interceptor";
+import { setUser } from "../../reservation/redux/reservationSlice";
 
 export const Signup = () => {
     const navigate = useNavigate();
