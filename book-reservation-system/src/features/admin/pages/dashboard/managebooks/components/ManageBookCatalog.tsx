@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, CircularProgress, Menu, MenuItem } from "@mui/material";
 import BookCatalog from "../../../../../../components/common/BookCatalog";
 import {
@@ -7,6 +7,7 @@ import {
   pageSize,
   UpdateBookRequest,
   toCategoryId,
+  AddBookCopiesResponse,
 } from "../../../../types/adminTypes";
 import {
   getBooks,
@@ -14,8 +15,10 @@ import {
   updateBookByAdmin,
 } from "../../../../services/adminService";
 import UpdateBookDialog from "./UpdateBookDialog";
+import AddCopiesDialog from "./AddCopiesDialog";
 import "../../home/Home.css";
 import "./../ManageBooks.css";
+import DeleteCopiesDialog from "./DeleteCopiesDialog";
 
 const ManageBookCatalog = () => {
   const [page, setPage] = useState<number>(1);
@@ -30,10 +33,75 @@ const ManageBookCatalog = () => {
   const [editInitial, setEditInitial] = useState<UpdateBookRequest | undefined>(
     undefined
   );
+
+  const [addOpen, setAddOpen] = useState(false);
+  const [selectedBookForAdd, setselectedBookForAdd] = useState<Book | null>(null);
+
+  const [selectedBookForDelete, setselectedBookForDelete] = useState<Book | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
   const selected = menuBook;
 
   const closeEditDialog = () => {
     setEditOpen(false);
+  };
+
+  const onAddCopiesFromMenu = () => {
+    if (!selected) return;
+    setselectedBookForAdd(selected);
+    setAddOpen(true);
+    closeMenu();
+  };
+
+  const onDeleteCopiesFromMenu = () => {
+    if (!selected) return;
+    setselectedBookForDelete(selected);
+    setDeleteOpen(true);
+    closeMenu();
+  };
+
+  const adjustAvailableCount = (bookId: number, delta: number) => {
+    setBooksData((prev) =>
+      !prev
+        ? prev
+        : {
+            ...prev,
+            books: prev.books.map((b) =>
+              b.id === bookId
+                ? {
+                    ...b,
+                    availableCount: Math.max(
+                      0,
+                      (b.availableCount ?? 0) + delta
+                    ),
+                  }
+                : b
+            ),
+          }
+    );
+  };
+
+  const applyCoverLocally = (bookId: number, url: string) => {
+    setBooksData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        books: prev.books.map((b) =>
+          b.id === bookId ? { ...b, coverImageUrl: url } : b
+        ),
+      };
+    });
+  };
+
+  const onAddedFromDialog = (res: AddBookCopiesResponse) => {
+    if (selectedBookForAdd) {
+      adjustAvailableCount(selectedBookForAdd.id, res.addedCount ?? 0);
+    }
+    setAddOpen(false);
+  };
+  const onDeleted = (deletedCount: number) => {
+    adjustAvailableCount(selectedBookForDelete!.id, -deletedCount);
+    setDeleteOpen(false);
   };
 
   const load = useCallback(
@@ -149,10 +217,13 @@ const ManageBookCatalog = () => {
           <MenuItem className="bookMenuItem" onClick={onEditFromMenu}>
             Edit book details
           </MenuItem>
-          <MenuItem className="bookMenuItem" disabled>
+          <MenuItem className="bookMenuItem" onClick={onAddCopiesFromMenu}>
             Update Copies
           </MenuItem>
-          <MenuItem className="bookMenuItem danger" disabled>
+          <MenuItem
+            className="bookMenuItem danger"
+            onClick={onDeleteCopiesFromMenu}
+          >
             Delete book
           </MenuItem>
         </Menu>
@@ -163,10 +234,28 @@ const ManageBookCatalog = () => {
           onSubmit={submitUpdate}
           onUpdated={onUpdated}
           initialForm={editInitial}
+          bookId={selected?.id ?? 0}
+          onCoverUploaded={(url) =>
+            selected && applyCoverLocally(selected.id, url)
+          }
+        />
+        <AddCopiesDialog
+          open={addOpen}
+          bookId={selectedBookForAdd?.id ?? 0}
+          bookTitle={selectedBookForAdd?.title}
+          onClose={() => setAddOpen(false)}
+          onAdded={onAddedFromDialog}
+        />
+        <DeleteCopiesDialog
+          open={deleteOpen}
+          bookId={selectedBookForDelete?.id ?? 0}
+          bookTitle={selectedBookForDelete?.title}
+          onClose={() => setDeleteOpen(false)}
+          onDeleted={onDeleted}
         />
       </Box>
     </Box>
   );
 };
 
-export default ManageBookCatalog; 
+export default ManageBookCatalog;

@@ -1,4 +1,7 @@
 import { axiosInstance, setAuthToken } from "../../../service/interceptor/Interceptor";
+import { mapRoleToEnum } from "../../../utils/roleMapper";  
+import { normalizeUser } from "./utils/userNormalizer";
+
 export interface SignupPayload {
   firstName: string;
   lastName: string;
@@ -7,16 +10,27 @@ export interface SignupPayload {
 
 export const signUpAdmin = async (payload: SignupPayload) => {
   const response = await axiosInstance.post("/users/signup", payload);
-  return response.data;
-};
+  const data = response.data;
 
+  return normalizeUser(data);
+
+};
 export const signinAdmin = async () => {
   const response = await axiosInstance.post("/users/signin");
-  const { token } = response.data;
+  const data = response.data;
+
+  const { token } = data;
 
   if (token) {
     setAuthToken(token);
   }
 
-  return response.data;
+  const normalizedUser = {
+    ...data,
+    role: mapRoleToEnum(data.role),
+  };
+
+  return normalizedUser;
 };
+
+ 

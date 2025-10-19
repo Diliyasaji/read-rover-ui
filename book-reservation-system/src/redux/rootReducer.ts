@@ -1,13 +1,18 @@
-import { adminReducer } from "../features/admin/redux/AdminSlice";
 import { catalogReducer } from "../features/catalog/redux/catalogSlice";
 import { reservationReducer } from "../features/reservation/redux/reservationSlice";
 import { superAdminReducer } from "../features/superAdmin/redux/superAdminSlice";
+import { adminReducer } from "../features/admin/redux/adminSlice";
+import notificationsReducer from "../../src/features/notifications/redux/notificationSlice";
+import { combineReducers } from "@reduxjs/toolkit";
+import authReducer from "../features/admin/redux/slice/authSlice";
 
-export const rootReducer = {
-  
+const rootReducer = combineReducers({
+  auth: authReducer,
   admin: adminReducer,
   catalog: catalogReducer,
   reservation: reservationReducer,
   superAdmin: superAdminReducer,
-};
+  notifications: notificationsReducer,
+});
+
 export default rootReducer;

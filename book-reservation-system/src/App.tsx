@@ -15,8 +15,8 @@ import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardp
 import { setAuthToken } from "./service/interceptor/Interceptor";
 import LoginPage from "./features/auth/pages/login/loginPage";
 import { signinAdmin } from "./features/auth/services/authService";
-import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 import Signup from "./features/auth/components/signUp";
+import { clearUser, setUser } from "./features/reservation/redux/reservationSlice";
 
 
 export default function App() {
@@ -35,11 +35,11 @@ export default function App() {
         if (data.user) {
           dispatch(
             setUser({
-              firstName: data.user.firstName || "Admin",
-              lastName: data.user.lastName || "User",
-              email: data.user.email,
+              firstName: data.firstName || "Admin",
+              lastName: data.lastName || "User",
+              email: data.email,
               token,
-              role: data.user.role,
+              role: String(data.role),
             })
           );
         } else {

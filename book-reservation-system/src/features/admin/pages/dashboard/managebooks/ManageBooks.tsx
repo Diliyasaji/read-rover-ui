@@ -34,7 +34,6 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
   sidebarOpen,
   setSidebarOpen,
 }) => {
-
   const [showForm, setShowForm] = useState(false);
 
   const handleAddBookClick = () => setShowForm(true);

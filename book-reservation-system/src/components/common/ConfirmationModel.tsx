@@ -1,5 +1,12 @@
 import React from "react";
-import {Dialog,DialogActions,DialogContent,DialogContentText,DialogTitle,Button} from "@mui/material";
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Button,
+} from "@mui/material";
 import { ConfirmDialogProps } from "../types/commonTypes";
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
@@ -20,7 +27,12 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <Button onClick={onCancel} color="inherit" variant="outlined">
           {cancelText}
         </Button>
-        <Button onClick={onConfirm} color="primary" variant="contained" autoFocus>
+        <Button
+          onClick={onConfirm}
+          color="primary"
+          variant="contained"
+          autoFocus
+        >
           {confirmText}
         </Button>
       </DialogActions>
