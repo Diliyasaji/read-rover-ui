@@ -129,7 +129,6 @@ describe("AddBookForm Component", () => {
 
     });
     it("shows error message when addBookByAdmin fails", async () => {
-        // Mock the service to reject
         jest.spyOn(adminService, "addBookByAdmin").mockRejectedValue(new Error("Failed"));
 
         const mockOnClose = jest.fn();

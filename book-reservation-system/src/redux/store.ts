@@ -1,4 +1,3 @@
-// src/redux/store.ts
 import { configureStore } from "@reduxjs/toolkit";
 import { reservationReducer } from "../features/admin/pages/dashboard/reservations/redux/slice/reservationSlice";
 import  authReducer from "../features/auth/redux/slice/authSlice"

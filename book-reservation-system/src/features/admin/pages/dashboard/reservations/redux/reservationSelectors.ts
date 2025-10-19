@@ -1,8 +1,6 @@
-// src/features/reservations/reservationSelectors.ts
-import { RootState } from "../../../../../../app/store";
+import { RootState } from "../../../../../../redux/store";
 import { ReservationStatus } from "../../../../types/adminTypes";
 
-// Selector for all reservations by tab
 export const selectReservationsByStatus = (status: ReservationStatus) => (state: RootState) => {
   switch (status) {
     case ReservationStatus.Pending:
