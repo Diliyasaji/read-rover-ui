@@ -10,7 +10,7 @@ import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import { signUpAdmin } from "../services/authService";
 import { validateUserInputs } from "../services/utils/auth.utils";
 import { setAuthToken } from "../../../service/interceptor/Interceptor";
-import { setUser } from "../../reservation/redux/reservationSlice";
+import { setUser } from "../redux/slice/authSlice";
 
 export const Signup = () => {
     const navigate = useNavigate();

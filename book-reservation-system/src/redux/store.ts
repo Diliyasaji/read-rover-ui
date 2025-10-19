@@ -1,11 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { reservationReducer } from "../features/admin/pages/dashboard/reservations/redux/slice/reservationSlice";
-import  authReducer from "../features/auth/redux/slice/authSlice"
+import rootReducer from "./rootReducer";
 export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    reservations: reservationReducer,
-  },
+   reducer: rootReducer,
 });
 
 export type RootState = ReturnType<typeof store.getState>;

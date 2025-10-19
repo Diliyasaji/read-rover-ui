@@ -20,7 +20,7 @@ interface ReservationListProps {
 const ReservationList: React.FC<ReservationListProps> = ({ currentTab, message }) => {
   const dispatch = useAppDispatch();
   const { pending, approved, loaned, loading, error } = useAppSelector(
-    (state) => state.reservations
+    (state) => state.reservation
   );
 
   useEffect(() => {

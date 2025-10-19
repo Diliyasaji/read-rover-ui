@@ -5,7 +5,6 @@ import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
-import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
@@ -16,7 +15,7 @@ import { setAuthToken } from "./service/interceptor/Interceptor";
 import LoginPage from "./features/auth/pages/login/loginPage";
 import { signinAdmin } from "./features/auth/services/authService";
 import Signup from "./features/auth/components/signUp";
-import { clearUser, setUser } from "./features/reservation/redux/reservationSlice";
+import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 
 
 export default function App() {
@@ -35,11 +34,11 @@ export default function App() {
         if (data.user) {
           dispatch(
             setUser({
-              firstName: data.firstName || "Admin",
-              lastName: data.lastName || "User",
-              email: data.email,
+              firstName: data.user.firstName || "Admin",
+              lastName: data.user.lastName || "User",
+              email: data.user.email,
               token,
-              role: String(data.role),
+              role: String(data.user.role),
             })
           );
         } else {
@@ -96,16 +95,6 @@ export default function App() {
         element={
           isAuthenticated ? (
             <CatalogPage />
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      />
-      <Route
-        path="/reservation"
-        element={
-          isAuthenticated ? (
-            <ReservationPage />
           ) : (
             <Navigate to="/" replace />
           )
