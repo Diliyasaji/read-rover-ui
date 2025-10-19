@@ -3,14 +3,14 @@ import { useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { CircularProgress } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
 import ReservationCard from "./ReservationCard";
 import { ReservationStatus } from "../../../../types/adminTypes";
-import { useAppDispatch } from "../../../../../../app/hooks/useAppDispatch";
-import { useAppSelector } from "../../../../../../app/hooks/useAppSelector";
 import {
   fetchApprovedReservations,
   fetchPendingReservations,
 } from "../redux/reservationThunk";
+import { AppDispatch, RootState } from "../../../../../../redux/store";
 
 interface ReservationListProps {
   currentTab: number;
@@ -18,9 +18,9 @@ interface ReservationListProps {
 }
 
 const ReservationList: React.FC<ReservationListProps> = ({ currentTab, message }) => {
-  const dispatch = useAppDispatch();
-  const { pending, approved, loaned, loading, error } = useAppSelector(
-    (state) => state.reservation
+  const dispatch = useDispatch<AppDispatch>();
+  const { pending, approved, loaned, loading, error } = useSelector(
+    (state: RootState) => state.reservation
   );
 
   useEffect(() => {
