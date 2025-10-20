@@ -26,3 +26,25 @@ export const reserveBook = async (bookId: number): Promise<string> => {
     return "Error";
   }
 };
+export const searchReservations = async (
+  params: {
+    Status?: string;
+    Username?: string;
+    ISBN?: string;
+    FromDate?: string;
+    ToDate?: string;
+    page?: number;
+    size?: number;
+  } = {}
+): Promise<ApiResponse<any[]> | null> => {
+  try {
+    const response = await axiosInstanceReservation.get<ApiResponse<any[]>>(
+      `/Reservation/reservations`,
+      { params } 
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error searching reservations:", error);
+    return null;
+  }
+};
