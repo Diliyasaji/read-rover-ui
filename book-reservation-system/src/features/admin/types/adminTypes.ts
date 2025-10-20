@@ -160,6 +160,11 @@ export enum ReservationStatus {
   Returned = 3,
 }
 
+export enum ReservationAction {
+  Loan = "loan",
+  Return = "return",
+  Approve = "approve"
+}
 export interface ApiResponse<T> {
   data: T;
   message: string;
@@ -176,12 +181,15 @@ export enum AvailabilityStatus {
 }
 
 export type ConfirmKind = "add" | "cancel" | null;
- export interface ReservationCardProps {
-  image: string;
+export interface ReservationCardProps {
+  reservationId: number;
+  bookId: number;
+  coverImage: string;
   username: string;
   bookName: string;
+  bookCopyId?: string;
   isbn: string;
-  requestedDate: string;
+  createdDate: string;
   currentTab: number;
   beforeImage?: string;
   afterImage?: string;

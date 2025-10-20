@@ -12,7 +12,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 
-import { ReservationStatus } from "../../../../types/adminTypes";
+import { ReservationAction, ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
 import {
   changeLoanCompletedApi,
   changeStatusCompletedApi,
@@ -21,22 +21,6 @@ import {
 
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 
-interface ReservationCardProps {
-  reservationId: number;
-  bookId: number;
-  coverImage: string;
-  username: string;
-  bookName: string;
-  bookCopyId?: string;
-  isbn: string;
-  createdDate: string;
-  currentTab: number;
-  beforeImage?: string;
-  afterImage?: string;
-  onApprove?: () => void;
-  onLoaned?: () => void;
-  onReturn?: () => void;
-}
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   reservationId,
@@ -59,8 +43,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<"loan" | "return" | null>(null);
-
+  const [confirmAction, setConfirmAction] = useState<ReservationAction | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [snackBar, setSnackBar] = useState({
     open: false,
@@ -84,11 +67,11 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     }
   };
 
-  const openConfirmDialog = (action: "loan" | "return") => {
+  const openConfirmDialog = (action: ReservationAction) => {
     if (!uploadedFile) {
       setSnackBar({
         open: true,
-        msg: `Please upload the '${action === "loan" ? "Before" : "After"}' image.`,
+        msg: `Please upload the '${action === ReservationAction.Loan ? "Before" : "After"}' image.`,
         sev: "error",
       });
       return;
@@ -104,12 +87,12 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       setSubmitting(true);
 
       const payload =
-        confirmAction === "loan"
+        confirmAction === ReservationAction.Loan
           ? { reservationId, bookId, beforeImageUrl: uploadedFile }
           : { reservationId, bookId, afterImageUrl: uploadedFile };
 
       const apiCall =
-        confirmAction === "loan"
+        confirmAction === ReservationAction.Loan
           ? changeLoanCompletedApi
           : changeStatusCompletedApi;
 
@@ -118,11 +101,11 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       if (response.isSuccess) {
         setSnackBar({
           open: true,
-          msg: `${confirmAction === "loan" ? "Loan" : "Return"} successful.`,
+          msg: `${confirmAction === ReservationAction.Loan ? "Loan" : "Return"} successful.`,
           sev: "success",
         });
 
-        if (confirmAction === "loan") {
+        if (confirmAction === ReservationAction.Loan) {
           setIsLoanedComplete(true);
           onLoaned?.();
         } else {
@@ -175,9 +158,9 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       ? Boolean(uploadedFile)
       : true;
 
-  const dialogTitle = confirmAction === "loan" ? "Confirm Loan" : "Confirm Return";
+  const dialogTitle = confirmAction === ReservationAction.Loan ? "Confirm Loan" : "Confirm Return";
   const dialogMessage =
-    confirmAction === "loan"
+    confirmAction === ReservationAction.Loan
       ? `Are you sure you want to loan "${bookName}"?`
       : `Are you sure you want to return "${bookName}"?`;
 
@@ -318,7 +301,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             ) : (
               <Button
                 variant="contained"
-                onClick={() => openConfirmDialog("loan")}
+                onClick={() => openConfirmDialog(ReservationAction.Loan)}
                 className="approve-btn"
                 disabled={!isActionEnabled || submitting}
               >
@@ -335,7 +318,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             ) : (
               <Button
                 variant="contained"
-                onClick={() => openConfirmDialog("return")}
+                onClick={() => openConfirmDialog(ReservationAction.Return)}
                 className="approve-btn"
                 disabled={!isActionEnabled || submitting}
               >
