@@ -4,8 +4,6 @@ import Typography from "@mui/material/Typography";
 import ReservationCard from "./ReservationCard";
 import { ReservationStatus, ReservationListProps,Reservation } from "../../../../types/adminTypes";
 
-
-
 export default function ReservationList({ currentTab, message }: ReservationListProps) {
   //Mock data for demonstration
   const reservations: Reservation[] = [

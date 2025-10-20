@@ -5,7 +5,6 @@ import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 import { ReservationStatus ,ReservationCardProps} from "../../../../types/adminTypes";
 
-
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
   username,
