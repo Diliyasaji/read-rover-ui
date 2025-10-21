@@ -11,7 +11,25 @@
   padding-bottom: 20px;
   transition: margin-left 0.3s;
 }
-
+.manageBookModel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.previewImage {
+  max-width: 90%;
+  max-height: 80%;
+  object-fit: cover;
+}
+.plusIcon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.plusIcon :hover {
+  cursor: pointer;
+}
 .manageBookMainOpen {
   margin-left: 240px;
 }
@@ -84,10 +102,10 @@
 }
 
 .addBookPaper {
-  width: 90%;
+  width: 100%;
   max-width: 1000px;
   padding: 12px;
-  padding-top: 0px;
+  padding-top: 10px;
   border-radius: 12px;
   background-color: #ffffff !important;
   
@@ -160,22 +178,16 @@
 .addBookFormTextfield .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #1976d2 !important;
 }
-
+.addFormBox{
+  border-radius: 2;
+  max-width: 60%;
+  max-height: 80vh;
+}
 .addBookFormBtn {
   font-size: 0.85rem !important;
   padding: 5px 18px !important;
   border-radius: 6px !important;
 }
-
-.canclebtnAddBookForm {
-  position: absolute;
-  top: -30px;
-  left: -50px;
-  background-color: rgb(236, 233, 233) !important;
-  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.2);
-  z-index: 10;
-}
-
 
 @media (max-width: 1024px) {
   .manageBookMainOpen {
@@ -220,13 +232,39 @@
     gap: 10px;
   }
 }
-
 @media (max-width: 480px) {
   .manageBookMain {
-    padding-left: 12px;
     padding-right: 12px;
   }
+  @media (max-width: 1024px) {
+  .uploadImagePreview {
+    max-width: 120px;
+    max-height: 160px;
+    margin-right: 27px;
+  }
 
+  .imagePreviewBox {
+    max-width: 120px;
+  }
+}
+
+@media (max-width: 768px) {
+  .uploadImagePreview {
+    width: 110px;
+    height: 140px;
+  }
+
+  .imagePreviewBox {
+    max-width: 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uploadImagePreview {
+    width: 90px;
+    height: 120px;
+  }
+}
   .addBookPaper {
     width: 100%;
     padding: 16px;
@@ -245,6 +283,37 @@
     width: 100%;
     text-align: center;
   }
+ .uploadImagePreview {
+  width: 100px;
+  height: 180px;
+  border: 2px dashed #bdbdbd;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: 0.2s all;
+  margin-left: 112px; 
+  cursor: pointer;
+  border: #1976d2 !important;
+  width: 180;
+}
+
+.uploadImagePreview:hover {
+  border-color: #1976d2;
+  background-color: rgba(25, 118, 210, 0.03);
+  cursor: pointer;
+}
+
+.imagePreviewBox {
+  width: 100px;
+  height: 100px;
+  background-color: #0a163b !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+}
 
   .uploadCoverImage {
   display: flex;
@@ -256,18 +325,17 @@
   border-radius: 10px;
   padding: 12px;
   transition: all 0.3s ease;
-  width: 220px;
   height: 260px;
 }
 
 .uploadCoverImage img {
   width: 100%;
-  height: 100%;
+  height: 80%;
   object-fit: cover;
   border-radius: 8px;
 }
 .MuiBox-root.uploadCoverImage {
-  background-color: #f9f9f9 !important;
+  background-color: #0f0b0b !important;
 }
 }
 .statsAndButtonContainer {
@@ -284,4 +352,116 @@
     min-height: 100vh;
   background: var(--bg-peach, #fde7d8) !important;
   margin-top: 10px;
+}
+
+.MuiDialog-root {
+  backdrop-filter: blur(0.5px);
+}
+
+.MuiDialog-paper {
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff !important;
+  max-width: 500px;
+  width: 100%;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.MuiDialogTitle-root {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  padding: 0 0 16px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.MuiDialogContent-root {
+  padding: 24px 0;
+}
+
+.MuiDialogContentText-root {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  color: #4a4a4a;
+  line-height: 1.5;
+}
+
+.MuiDialogActions-root {
+  padding: 16px 0;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.MuiButton-root {
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  transition: all 0.2s ease;
+}
+
+.MuiButton-outlined {
+  border: 1px solid #d0d0d0;
+  color: #4a4a4a;
+  background-color: #ffffff;
+}
+
+.MuiButton-outlined:hover {
+  background-color: #f5f5f5;
+  border-color: #b0b0b0;
+}
+
+.MuiButton-containedPrimary {
+  background-color: #1976d2; /* Material-UI primary blue */
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+}
+
+.MuiButton-containedPrimary:hover {
+  background-color: #1565c0;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+}
+
+.MuiButton-containedPrimary:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+}
+
+.MuiButton-containedPrimary[autofocus] {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(25, 118, 210, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(25, 118, 210, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(25, 118, 210, 0);
+  }
+}
+
+@media (max-width: 600px) {
+  .MuiDialog-paper {
+    margin: 16px;
+    padding: 16px;
+  }
+
+  .MuiDialogTitle-root {
+    font-size: 1.25rem;
+  }
+
+  .MuiDialogContentText-root {
+    font-size: 0.9rem;
+  }
+
+  .MuiButton-root {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
 }

@@ -124,7 +124,8 @@
     justify-content: center;
   }
 .pagination{
-  margin-top: 40px;
+  margin-top: 30px;
+  margin-bottom: 30px;
 }
 
 .bookCardContent {
@@ -258,7 +259,6 @@
   }
 }
 
-/* Large screens (desktop) */
 @media (min-width: 1200px) {
   .bookDialogPaper {
     width: 60vw;
