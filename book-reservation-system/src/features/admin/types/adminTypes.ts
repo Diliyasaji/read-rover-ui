@@ -15,6 +15,7 @@ export interface AddBookDetails {
   category: BookCategory;
 }
 export interface ReservationCardProps {
+  id: number;
   image: string;
   username: string;
   bookName: string;
@@ -38,8 +39,9 @@ export interface ReserveBookPayload {
   bookId: number;
 }
 export interface ApproveBookPayload {
-  reservationId: number,
-  bookId: number,
+  id?: number,
+  bookId?: number,
+  reservationId?: number
 }
 export interface BookSearchParams {
   keyword?: string;

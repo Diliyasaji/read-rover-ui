@@ -17,7 +17,8 @@ export const getAllLoanedBooks = async () => {
 };
 
 export const changeStatusToApprove = async (payload: ApproveBookPayload) => {
-  const response = await axiosInstanceReservation.put("/Reservation/approve", payload);
+  console.log("Payload in service:", payload);
+  const response = await axiosInstanceReservation.put("/Reservation/approved", payload);
   return response.data;
 };
 

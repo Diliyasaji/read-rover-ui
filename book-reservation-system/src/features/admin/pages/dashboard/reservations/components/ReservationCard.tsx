@@ -4,7 +4,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 import { ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
-import { changeStatusToApprove, changeStatusToReject } from "../../../../services/reservationService";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../../../../../../redux/store";
 import { approveReservationThunk, rejectReservationThunk } from "../redux/reservationThunk";
@@ -19,6 +18,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   beforeImage,
   afterImage,
   reservationId,
+  id,
   bookId,
   userId,
   coverImageUrl,
@@ -49,6 +49,8 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   const dispatch = useDispatch<AppDispatch>();
 
   const handleApprove = () => {
+    console.log(id,"resID"),
+    console.log(bookId,"bookID");
     dispatch(approveReservationThunk(reservationId, bookId ))
       .then(() => {
         setSnack({ open: true, message: "Reservation approved successfully!", severity: "success" });

@@ -23,7 +23,8 @@ export interface Reservation {
 
 const mapReservationData = (data: any[]): Reservation[] =>
   data.map((item: any) => ({
-    reservationId: item.reservationId,
+    id:item.id,
+    reservationId: item.id,
     userId: item.userId,
     bookId: item.bookId,
     image: item.coverImageUrl || "https://m.media-amazon.com/images/I/81YOuOGFCJL.jpg",
