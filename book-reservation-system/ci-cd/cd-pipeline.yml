@@ -4,6 +4,10 @@ trigger:
   branches:
     include:
       - dev
+pr:
+  branches:
+    include:
+      - dev
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
