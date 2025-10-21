@@ -16,12 +16,12 @@ export const getAllLoanedBooks = async () => {
   return response.data;
 };
 
-export const approveBook = async (payload: ApproveBookPayload) => {
+export const changeStatusToApprove = async (payload: ApproveBookPayload) => {
   const response = await axiosInstanceReservation.put("/Reservation/approve", payload);
   return response.data;
 };
 
-export const rejectBook = async (payload: ApproveBookPayload) => {
+export const changeStatusToReject = async (payload: ApproveBookPayload) => {
   const response = await axiosInstanceReservation.put("/Reservation/reject", payload);
   return response.data;
 };

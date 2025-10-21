@@ -1,5 +1,11 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import { getAllApprovedBooks, getAllPendingBooks } from "../../../../services/reservationService";
+import { AppDispatch } from "../../../../../../redux/store";
+import {
+  getAllApprovedBooks,
+  getAllPendingBooks,
+  changeStatusToApprove,
+  changeStatusToReject,
+} from "../../../../services/reservationService";
+import { setApprovedReservations, setError, setLoading, setPendingReservations } from "./slice/reservationSlice";
 
 export interface Reservation {
   reservationId: number;
@@ -30,28 +36,57 @@ const mapReservationData = (data: any[]): Reservation[] =>
     coverImageUrl: item.coverImageUrl,
   }));
 
-const createReservationThunk = (
-  actionName: string,
-  fetchFunction: () => Promise<any>
-) =>
-  createAsyncThunk<Reservation[], void, { rejectValue: string }>(
-    actionName,
-    async (_, { rejectWithValue }) => {
-      try {
-        const response = await fetchFunction();
-        if (!response?.data) return [];
-        return mapReservationData(response.data);
-      } catch (err: any) {
-        return rejectWithValue(err.message);
-      }
+export const fetchPendingReservations = () => async (dispatch: AppDispatch) => {
+  try {
+    dispatch(setLoading(true));
+    const response = await getAllPendingBooks();
+    if (response?.data) {
+      dispatch(setPendingReservations(mapReservationData(response.data)));
     }
-  );
+  } catch (error: any) {
+    dispatch(setError(error.message));
+  } finally {
+    dispatch(setLoading(false));
+  }
+};
 
-export const fetchPendingReservations = createReservationThunk(
-  "reservations/fetchPending",
-  getAllPendingBooks
-);
-export const fetchApprovedReservations = createReservationThunk(
-  "reservations/fetchApproved",
-  getAllApprovedBooks
-);
+export const fetchApprovedReservations = () => async (dispatch: AppDispatch) => {
+  try {
+    dispatch(setLoading(true));
+    const response = await getAllApprovedBooks();
+    if (response?.data) {
+      dispatch(setApprovedReservations(mapReservationData(response.data)));
+    }
+  } catch (error: any) {
+    dispatch(setError(error.message));
+  } finally {
+    dispatch(setLoading(false));
+  }
+};
+
+export const approveReservationThunk =
+  (reservationId: number, bookId: number) => async (dispatch: AppDispatch) => {
+    try {
+      dispatch(setLoading(true));
+      await changeStatusToApprove({ reservationId, bookId });
+      dispatch(fetchPendingReservations());
+      dispatch(fetchApprovedReservations());
+    } catch (error: any) {
+      dispatch(setError(error.message));
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+export const rejectReservationThunk =
+  (reservationId: number, bookId: number) => async (dispatch: AppDispatch) => {
+    try {
+      dispatch(setLoading(true));
+      await changeStatusToReject({ reservationId, bookId });
+      dispatch(fetchPendingReservations());
+    } catch (error: any) {
+      dispatch(setError(error.message));
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };

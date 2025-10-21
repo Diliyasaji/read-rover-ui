@@ -4,7 +4,10 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 import { ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
-import { approveBook, rejectBook } from "../../../../services/reservationService";
+import { changeStatusToApprove, changeStatusToReject } from "../../../../services/reservationService";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "../../../../../../redux/store";
+import { approveReservationThunk, rejectReservationThunk } from "../redux/reservationThunk";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
@@ -15,11 +18,11 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   currentTab,
   beforeImage,
   afterImage,
-  reservationId, 
+  reservationId,
   bookId,
   userId,
   coverImageUrl,
-  
+
   onUpdateList,
 }) => {
   const [afterImg, setAfterImg] = useState(afterImage || "");
@@ -43,23 +46,28 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
 
   const handleSnackClose = () => setSnack({ ...snack, open: false });
 
-  const handleApprove = async () => {
-    try {
-      await approveBook({ reservationId, bookId });
-      setSnack({ open: true, message: "Reservation approved successfully!", severity: "success" });
-      if (onUpdateList) onUpdateList(); 
-    } catch (error) {
-      setSnack({ open: true, message: "Failed to approve reservation.", severity: "error" });
-    }
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleApprove = () => {
+    dispatch(approveReservationThunk(reservationId, bookId ))
+      .then(() => {
+        setSnack({ open: true, message: "Reservation approved successfully!", severity: "success" });
+        if (onUpdateList) onUpdateList();
+      })
+      .catch(() => {
+        setSnack({ open: true, message: "Failed to approve reservation.", severity: "error" });
+      });
   };
-  const handleReject = async () => {
-    try {
-      await rejectBook({ reservationId, bookId });
-      setSnack({ open: true, message: "Reservation rejected successfully!", severity: "success" });
-      if (onUpdateList) onUpdateList(); 
-    } catch (error) {
-      setSnack({ open: true, message: "Failed to reject reservation.", severity: "error" });
-    }
+
+  const handleReject = () => {
+    dispatch(rejectReservationThunk( reservationId, bookId ))
+      .then(() => {
+        setSnack({ open: true, message: "Reservation rejected successfully!", severity: "success" });
+        if (onUpdateList) onUpdateList();
+      })
+      .catch(() => {
+        setSnack({ open: true, message: "Failed to reject reservation.", severity: "error" });
+      });
   };
 
   return (
@@ -131,13 +139,13 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         )}
 
         {currentTab === ReservationStatus.Loaned && (
-          <Button variant="contained"  className="approve-btn" disabled={!isActionEnabled}>
+          <Button variant="contained" className="approve-btn" disabled={!isActionEnabled}>
             Loan
           </Button>
         )}
 
         {currentTab === ReservationStatus.Returned && (
-          <Button variant="contained"  className="approve-btn" disabled={!isActionEnabled}>
+          <Button variant="contained" className="approve-btn" disabled={!isActionEnabled}>
             Return
           </Button>
         )}
