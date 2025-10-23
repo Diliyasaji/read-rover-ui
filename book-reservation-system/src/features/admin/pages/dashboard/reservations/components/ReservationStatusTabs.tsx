@@ -4,7 +4,7 @@ import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import ReservationFilter from "./ReservationFilter";
 import ReservationList from "./ReservationList";
-import { Reservation } from "../../../../types/adminTypes";
+import { Reservation } from "../../../../types/reservationTypes";
 
 const statusMap = ["Pending", "Approved", "Loaned", "Returned"];
 

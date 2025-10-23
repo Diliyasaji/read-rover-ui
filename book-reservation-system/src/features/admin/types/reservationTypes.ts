@@ -35,6 +35,10 @@ export interface ReservationFilterRequest {
 export interface ReservationListProps {
   currentTab: number; 
   message?: string;
+  reservations: Reservation[];
+  totalPages?: number;
+  page?: number;
+  onPageChange?: (newPage: number) => void;
 }
 export interface ChangeBookStatusRequest {
   reservationId: number;
