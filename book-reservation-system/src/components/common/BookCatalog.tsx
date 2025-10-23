@@ -15,13 +15,13 @@ const BookCatalog = ({
   setSelectedBook?: React.Dispatch<React.SetStateAction<Book | null>>;
   page: number;
   setPage: React.Dispatch<React.SetStateAction<number>>;
-  isAdminAccess? : boolean;
-  onOpenMenu? : (anchorEl: HTMLElement, book: Book) => void;
+  isAdminAccess?: boolean;
+  onOpenMenu?: (anchorEl: HTMLElement, book: Book) => void;
 }) => {
   return (
     <>
       <Grid
-        className="bookGrid"
+        className="bookGrid BookGridManage"
         container
         spacing={{ lg: 5, md: 4, sm: 3, xs: 2 }}
         columns={{ xs: 6, sm: 8, md: 12 }}
@@ -29,7 +29,7 @@ const BookCatalog = ({
       >
         {booksData?.books.map((book: Book) => (
           <Grid key={book.id} className="">
-            <BookCard book={book} setSelectedBook={setSelectedBook} isAdminAccess={isAdminAccess} onOpenMenu={onOpenMenu}/>
+            <BookCard book={book} setSelectedBook={setSelectedBook} isAdminAccess={isAdminAccess} onOpenMenu={onOpenMenu} />
           </Grid>
         ))}
       </Grid>

@@ -5,7 +5,6 @@ import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
-import ReservationPage from "./features/reservation/pages/ReservationPage";
 import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
@@ -40,6 +39,7 @@ export default function App() {
               email: data.user.email,
               token,
               role: data.user.role,
+              id:data.user.id,
             })
           );
         } else {
@@ -96,16 +96,6 @@ export default function App() {
         element={
           isAuthenticated ? (
             <CatalogPage />
-          ) : (
-            <Navigate to="/" replace />
-          )
-        }
-      />
-      <Route
-        path="/reservation"
-        element={
-          isAuthenticated ? (
-            <ReservationPage />
           ) : (
             <Navigate to="/" replace />
           )

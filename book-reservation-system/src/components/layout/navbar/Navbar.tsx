@@ -123,7 +123,7 @@ const Navbar = ({
                   >
                     {user && mapRoleToEnum(user.role) === UserRole.Admin
                       ? "Admin Portal"
-                      : "User Portal"}
+                      : "Reader Portal"}
                   </Typography>
                 </Box>
               </Box>

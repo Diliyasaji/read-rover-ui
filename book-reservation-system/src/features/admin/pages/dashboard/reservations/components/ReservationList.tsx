@@ -1,10 +1,20 @@
-import * as React from "react";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ReservationCard from "./ReservationCard";
-import { ReservationStatus, ReservationListProps, ReservationList as ReservationData } from "../../../../types/adminTypes";
-import { getAllLoanedBooksApi, getAllPendingBooksApi, getAllApprovedBooksApi } from "../../../../services/reservationService"; // adjust path if needed
+
+import {
+  ReservationList as ReservationData,
+  ReservationListProps,
+  ReservationStatus,
+} from "../../../../types/reservationTypes";
+
+import {
+  getAllPendingBooksApi,
+  getAllApprovedBooksApi,
+  getAllLoanedBooksApi,
+  getAllCompletedBooksApi,
+} from "../../../../services/reservationService";
 
 export default function ReservationList({ currentTab, message }: ReservationListProps) {
   const [reservations, setReservations] = useState<ReservationData[]>([]);
@@ -25,18 +35,19 @@ export default function ReservationList({ currentTab, message }: ReservationList
           case ReservationStatus.Loaned:
             response = await getAllLoanedBooksApi();
             break;
-          case ReservationStatus.Returned:
+          case ReservationStatus.Completed:
             response = await getAllLoanedBooksApi();
             break;
           default:
-            response = null;
+            response = { isSuccess: false, data: [] };
+            break;
         }
 
-        if (response && response.isSuccess) {
+        if (response?.isSuccess) {
           setReservations(response.data || []);
         } else {
           setReservations([]);
-          console.error("Failed to fetch data:", response?.message);
+          console.error("Failed to fetch reservations", response?.message);
         }
       } catch (err) {
         console.error("Error fetching reservations:", err);
@@ -64,32 +75,31 @@ export default function ReservationList({ currentTab, message }: ReservationList
       </Box>
     );
   }
-return (
-  <Box className="reservation-list">
-    {reservations.map((res) => {
-      console.log("Requested Date from backend:", res.createdDate);
 
-      return (
+  return (
+    <Box className="reservation-list">
+      {reservations.map((res) => (
         <ReservationCard
           key={res.id}
           reservationId={res.id}
           bookId={res.bookId}
-          coverImage={res.coverImage || ""}
+          coverImage={res.coverImageUrl}
           username={`${res.userFirstName || ""} ${res.userLastName || ""}`}
           bookName={res.bookTitle || ""}
           isbn={res.isbn || ""}
-          bookCopyId={res.bookCopyId} 
+          bookCopyId={res.bookCopyId}
           createdDate={new Date(res.createdDate).toLocaleDateString()}
           currentTab={currentTab}
           beforeImage={res.beforeImageUrl}
           afterImage={res.afterImageUrl}
-          onApprove={() => { }}
-          onLoaned={() => { }}
-          onReturn={() => { }}
+          onApprove={() => {
+          }}
+          onLoaned={() => {
+          }}
+          onReturn={() => {
+          }}
         />
-      );
-    })}
-  </Box>
-);
-
+      ))}
+    </Box>
+  );
 }

@@ -33,3 +33,6 @@
   display: none;
 }
 .bookCard { position: relative !important; overflow: hidden; }
+.BookGridManage{
+  margin-top: -70px !important;
+}

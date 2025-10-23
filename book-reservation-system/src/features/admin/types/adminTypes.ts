@@ -153,18 +153,14 @@ export type GetCopiesResponse = {
   totalItems: number;
   items: BookAvailabilityItem[];
 };
-export enum ReservationStatus {
-  Pending = 0,
-  Approved = 1,
-  Loaned = 2,
-  Returned = 3,
+
+export interface ApproveBookPayload {
+  id?: number,
+  bookId?: number,
+  reservationId?: number
 }
 
-export enum ReservationAction {
-  Loan = "loan",
-  Return = "return",
-  Approve = "approve"
-}
+
 export interface ApiResponse<T> {
   data: T;
   message: string;
@@ -181,76 +177,3 @@ export enum AvailabilityStatus {
 }
 
 export type ConfirmKind = "add" | "cancel" | null;
-export interface ReservationCardProps {
-  reservationId: number;
-  bookId: number;
-  coverImage: string;
-  username: string;
-  bookName: string;
-  bookCopyId?: string;
-  isbn: string;
-  createdDate: string;
-  currentTab: number;
-  beforeImage?: string;
-  afterImage?: string;
-  onApprove?: () => void;
-  onLoaned?: () => void;
-  onReturn?: () => void;
-}
-export interface Reservation {
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  beforeImage?: string; 
-  afterImage?: string;  
-}
-
-export interface ReservationListProps {
-  currentTab: number; 
-  message?: string;
-}
-export interface ChangeBookStatusRequest {
-  reservationId: number;
-  bookId: number;
-}
-
-export interface LoanBookStatusRequest {
-  reservationId: number;
-  bookId: number;
-  beforeImageUrl?: File;
-}
-
-export interface CompletedBookStatusRequest {
-  reservationId: number;
-  bookId: number;
-  afterImageUrl?: File;
-}
-
-export interface ReservationBase {
-  id: number;
-  userId: number;
-  bookAvailabilityId: number;
-  bookCopyId?: string;
-  bookId: number;
-  isbn?: string;
-  bookTitle?: string;
-  bookAuthor?: string;
-  coverImage?: string;
-  beforeImageUrl?: string;
-  afterImageUrl?: string;
-  dueDate?: string | null;
-}
-
-export interface ReservationList extends ReservationBase {
-  createdDate: string | number | Date;
-  userFirstName?: string;
-  userLastName?: string;
-}
-
-export interface ChangeStatusResponse extends ReservationBase {
-  statusId: number;
-  updatedBy?: string;
-  createdBy?: string;
-}

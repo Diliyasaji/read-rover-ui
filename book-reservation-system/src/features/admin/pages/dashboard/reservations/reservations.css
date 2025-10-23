@@ -188,6 +188,18 @@
   color: #fff !important;
   border: 1px solid #ff6600 !important;
 }
+.reject-btn.Mui-disabled {
+  color: #b0b0b0 !important;
+  border: 1px solid #b0b0b0 !important;
+  cursor: not-allowed !important;
+}
+.approve-btn.Mui-disabled {
+  background-color: #e0e0e0  !important;
+  color: #9e9e9e  !important;
+  border: 1px solid #e0e0e0  !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
 
 .reject-btn {
   color: #ff6600 !important;
