@@ -61,8 +61,8 @@
 }
 div.MuiPopover-root .MuiPaper-root.notificationPopover {
   border-radius: 6px !important;
-  background-color: #ffe8d6 !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1) !important;
+  background-color: #0F4259 !important;
+  box-shadow: 10 20px 30px rgba(238, 37, 37, 0.1) !important;
   width: 320px !important;
   max-height: 300px !important;
   padding: 10px 12px !important;

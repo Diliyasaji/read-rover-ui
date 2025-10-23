@@ -1,6 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import { Notification } from "../types";
+import { format, toZonedTime } from "date-fns-tz";
 import "../../../components/layout/navbar/Navbar.css";
+
 
 interface Props {
   notification: Notification;
@@ -8,25 +10,24 @@ interface Props {
 }
 
 const NotificationTile = ({ notification, onClick }: Props) => {
-  const createdDate = new Date(notification.createdDate);
+  const timeZone = "Asia/Kolkata";
 
-  const formattedDate = createdDate.toLocaleDateString(undefined, {
-    month: "2-digit",
-    day: "2-digit",
-    year: "numeric",
-  });
+  const UtcDate = new Date(notification.createdDate);
+  const istDate = toZonedTime(UtcDate, timeZone);
 
-  const formattedTime = createdDate.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const formattedDate = format(istDate, "dd MMM yyyy", { timeZone });
+  const formattedTime = format(istDate, "hh:mm a", { timeZone });
+
+  console.log("Raw:", notification.createdDate, 
+            "| UtcDate:", UtcDate.toISOString(), 
+            "| IST:", istDate);
 
   return (
     <Box
       onClick={() => onClick(notification.id)}
       className={`notification-card ${notification.isRead ? "read" : "unread"}`}
     >
-      <Typography variant="body1" className="notification-card-message">
+      <Typography variant='caption' className="notification-card-message">
         {notification.message}
       </Typography>
 
