@@ -1,44 +1,95 @@
 import * as React from "react";
+import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ReservationCard from "./ReservationCard";
-import { ReservationStatus, ReservationListProps,Reservation } from "../../../../types/adminTypes";
-
-
+import { ReservationStatus, ReservationListProps, ReservationList as ReservationData } from "../../../../types/adminTypes";
+import { getAllLoanedBooksApi, getAllPendingBooksApi, getAllApprovedBooksApi } from "../../../../services/reservationService"; // adjust path if needed
 
 export default function ReservationList({ currentTab, message }: ReservationListProps) {
-  //Mock data for demonstration
-  const reservations: Reservation[] = [
-    { image: "https://m.media-amazon.com/images/I/81YOuOGFCJL.jpg", username: "Jane Smith", bookName: "The Book of Ichigo Ichie", isbn: "978-4027444122", requestedDate: "10/11/2025" },
-    { image: "https://m.media-amazon.com/images/I/81YOuOGFCJL.jpg", username: "Alice Williams", bookName: "Harry Potter and the Sorcerer’s Stone", isbn: "978-1634968234", requestedDate: "10/9/2025" },
-  ];
+  const [reservations, setReservations] = useState<ReservationData[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  let filteredReservations = reservations;
-  if (currentTab === 1) filteredReservations = reservations.slice(0, 1); 
-  if (currentTab === 2) filteredReservations = reservations; 
-  if (currentTab === 3) filteredReservations = reservations; 
-  if (!filteredReservations.length) {
+  useEffect(() => {
+    const fetchReservations = async () => {
+      setLoading(true);
+      try {
+        let response;
+        switch (currentTab) {
+          case ReservationStatus.Pending:
+            response = await getAllPendingBooksApi();
+            break;
+          case ReservationStatus.Approved:
+            response = await getAllApprovedBooksApi();
+            break;
+          case ReservationStatus.Loaned:
+            response = await getAllLoanedBooksApi();
+            break;
+          case ReservationStatus.Returned:
+            response = await getAllLoanedBooksApi();
+            break;
+          default:
+            response = null;
+        }
+
+        if (response && response.isSuccess) {
+          setReservations(response.data || []);
+        } else {
+          setReservations([]);
+          console.error("Failed to fetch data:", response?.message);
+        }
+      } catch (err) {
+        console.error("Error fetching reservations:", err);
+        setReservations([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReservations();
+  }, [currentTab]);
+
+  if (loading) {
     return (
-      <Box className="list-content-box" >
-        <Typography variant="h6" >
-          No reservations found.
-        </Typography>
+      <Box className="list-content-box">
+        <Typography variant="h6">Loading...</Typography>
       </Box>
     );
   }
 
-  return (
-    <Box className="reservation-list">
-      {filteredReservations.map((r, index) => (
+  if (!reservations.length) {
+    return (
+      <Box className="list-content-box">
+        <Typography variant="h6">No reservations found.</Typography>
+      </Box>
+    );
+  }
+return (
+  <Box className="reservation-list">
+    {reservations.map((res) => {
+      console.log("Requested Date from backend:", res.createdDate);
+
+      return (
         <ReservationCard
-          key={index}
-          {...r}
+          key={res.id}
+          reservationId={res.id}
+          bookId={res.bookId}
+          coverImage={res.coverImage || ""}
+          username={`${res.userFirstName || ""} ${res.userLastName || ""}`}
+          bookName={res.bookTitle || ""}
+          isbn={res.isbn || ""}
+          bookCopyId={res.bookCopyId} 
+          createdDate={new Date(res.createdDate).toLocaleDateString()}
           currentTab={currentTab}
-          onApprove={currentTab === ReservationStatus.Pending ? () => alert(`${r.bookName} accepted!`) : undefined}
-          onLoaned={currentTab === ReservationStatus.Loaned ? () => alert(`${r.bookName} marked as loaned!`) : undefined}
-          onReturn={currentTab === ReservationStatus.Returned ? () => alert(`${r.bookName} returned!`) : undefined}
+          beforeImage={res.beforeImageUrl}
+          afterImage={res.afterImageUrl}
+          onApprove={() => { }}
+          onLoaned={() => { }}
+          onReturn={() => { }}
         />
-      ))}
-    </Box>
-  );
+      );
+    })}
+  </Box>
+);
+
 }
