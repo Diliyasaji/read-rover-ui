@@ -8,9 +8,9 @@ import { ReservationStatus ,ReservationCardProps} from "../../../../types/adminT
 const ReservationCard: React.FC<ReservationCardProps> = ({
   image,
   username,
-  bookName,
+  bookTitle,
   isbn,
-  requestedDate,
+  createdAt,
   currentTab,
   beforeImage,
   afterImage,
@@ -34,7 +34,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
 
   return (
     <Box className="reservation-card">
-      <img src={image} alt={bookName} className="reservation-card-image" />
+      <img src={image} alt={bookTitle} className="reservation-card-image" />
 
       <Box className="reservation-card-grid">
         <Box className="reservation-info-pair">
@@ -43,7 +43,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         </Box>
         <Box className="reservation-info-pair">
           <Typography className="reservation-label">Book:</Typography>
-          <Typography className="reservation-value">{bookName}</Typography>
+          <Typography className="reservation-value">{bookTitle}</Typography>
         </Box>
         <Box className="reservation-info-pair">
           <Typography className="reservation-label">ISBN:</Typography>
@@ -51,7 +51,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         </Box>
         <Box className="reservation-info-pair">
           <Typography className="reservation-label">Requested At:</Typography>
-          <Typography className="reservation-value">{requestedDate}</Typography>
+          <Typography className="reservation-value">{createdAt}</Typography>
         </Box>
       </Box>
 
@@ -105,7 +105,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             <Button
               variant="outlined"
               startIcon={<CloseIcon />}
-              onClick={() => alert(`${bookName} rejected!`)}
+              onClick={() => alert(`${bookTitle} rejected!`)}
               className="reject-btn"
             >
               Reject

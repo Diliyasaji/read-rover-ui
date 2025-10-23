@@ -26,6 +26,48 @@ export const reserveBook = async (bookId: number): Promise<string> => {
     return "Error";
   }
 };
+// export const searchReservations = async (
+//   params: {
+//     Status?: string;
+//     Username?: string;
+//     ISBN?: string;
+//     FromDate?: string;
+//     ToDate?: string;
+//     page?: number;
+//     size?: number;
+//   } = {}
+// ): Promise<ApiResponse<any[]> | null> => {
+//   try {
+//     const response = await axiosInstanceReservation.get<ApiResponse<any[]>>(
+//       `/Reservation/reservations`,
+//       { params } 
+//     );
+//     return response.data;
+//   } catch (error) {
+//     console.error("Error searching reservations:", error);
+//     return null;
+//   }
+// };
+export interface ReservationApiResponse {
+  isSuccess: boolean;
+  message: string;
+  data: {
+    totalReservations: number;
+    totalPages: number;
+    currentPage: number;
+    pageSize: number;
+    reservations: {
+      username: string;
+      isbn: string;
+      bookTitle: string;
+      coverImageUrl: string;
+      status: string;
+      createdAt: string;
+    }[];
+  };
+  error: any;
+}
+
 export const searchReservations = async (
   params: {
     Status?: string;
@@ -36,11 +78,11 @@ export const searchReservations = async (
     page?: number;
     size?: number;
   } = {}
-): Promise<ApiResponse<any[]> | null> => {
+): Promise<ReservationApiResponse | null> => {
   try {
-    const response = await axiosInstanceReservation.get<ApiResponse<any[]>>(
+    const response = await axiosInstanceReservation.get<ReservationApiResponse>(
       `/Reservation/reservations`,
-      { params } 
+      { params }
     );
     return response.data;
   } catch (error) {

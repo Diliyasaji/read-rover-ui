@@ -176,18 +176,19 @@ export enum AvailabilityStatus {
 }
 
 export type ConfirmKind = "add" | "cancel" | null;
- export interface ReservationCardProps {
+export interface ReservationCardProps {
   image: string;
   username: string;
-  bookName: string;
+  bookTitle: string;
   isbn: string;
-  requestedDate: string;
+  createdAt: string;
   currentTab: number;
   beforeImage?: string;
   afterImage?: string;
   onApprove?: () => void;
   onLoaned?: () => void;
   onReturn?: () => void;
+  className?: string;
 }
 export interface Reservation {
   image: string;
@@ -202,4 +203,6 @@ export interface Reservation {
 export interface ReservationListProps {
   currentTab: number; 
   message?: string;
+  reservations: Reservation[];
 }
+

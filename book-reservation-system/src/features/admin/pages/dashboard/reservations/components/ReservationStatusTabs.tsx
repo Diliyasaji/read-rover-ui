@@ -4,9 +4,13 @@ import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import ReservationFilter from "./ReservationFilter";
 import ReservationList from "./ReservationList";
+import { Reservation } from "../../../../types/adminTypes";
+
+const statusMap = ["Pending", "Approved", "Loaned", "Returned"];
 
 export default function ReservationStatusTabs() {
   const [value, setValue] = React.useState(0);
+  const [reservations, setReservations] = React.useState<Reservation[]>([]);
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -29,19 +33,19 @@ export default function ReservationStatusTabs() {
 
   return (
     <Box className="tab-content-box">
-      <Tabs
-        value={value}
-        onChange={handleChange}
-        className="tab-content"
-        centered
-      >
+      <Tabs value={value} onChange={handleChange} className="tab-content" centered>
         <Tab label="Pending" className=".custom-tab" />
-        <Tab label="Approve" className=".custom-tab"/>
-        <Tab label="Loan" className=".custom-tab"/>
-        <Tab label="Return" className=".custom-tab"/>
+        <Tab label="Approve" className=".custom-tab" />
+        <Tab label="Loan" className=".custom-tab" />
+        <Tab label="Return" className=".custom-tab" />
       </Tabs>
-      <ReservationFilter />
-      <ReservationList currentTab={value} message={getTabMessage()} />
+
+      <ReservationFilter 
+        status={statusMap[value]} 
+        onResults={(results: Reservation[]) => setReservations(results)} 
+      />
+
+      <ReservationList currentTab={value} message={getTabMessage()} reservations={reservations} />
     </Box>
   );
 }
