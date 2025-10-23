@@ -2,7 +2,7 @@ import { Box, Card, IconButton } from "@mui/material";
 import { Book } from "../../features/admin/types/adminTypes";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import "../../features/admin/pages/dashboard/home/Home.css";
-import "./BookCard.css";
+import "./Common.css";
 import { backupCoverImg, blobUrl, googleUrl } from "../../shared/constants/constant";
 
 const BookCard = ({

@@ -466,9 +466,10 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
 
         <Snackbar
           open={snackbarOpen}
+          className="snackbar"
           autoHideDuration={3000}
           onClose={() => setSnackbarOpen(false)}
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         >
           <Alert onClose={() => setSnackbarOpen(false)} severity={snackbarSeverity}>
             {snackbarMessage}

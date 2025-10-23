@@ -1,14 +1,13 @@
 .reservation-book-container {
   min-height: 100vh;
   background: var(--bg-peach, #fde7d8) !important;
-  margin-top: 100px;
+  margin-top: 90px !important;
 }
 
 .reservations-main {
   padding-top: 24px;
   padding-left: 24px;
   padding-right: 24px;
-  margin-top: 0;
   transition: margin-left 0.3s ease !important;
   display: flex;
   justify-content: center;

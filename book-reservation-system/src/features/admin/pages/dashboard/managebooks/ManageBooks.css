@@ -1,7 +1,7 @@
 .manageBookContainer {
   min-height: 100vh;
   background: var(--bg-peach, #fde7d8) !important;
-  margin-top: 100px;
+  margin-top: 90px;
 }
 .manageBookMain {
   padding-top: 20px;
@@ -155,7 +155,9 @@
 .addBookDescriptionTextField .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #1976d2 !important;
 }
-
+.snackbar {
+  z-index: 1000 !important;
+}
 .addBookDescriptionTextField .MuiInputLabel-root {
   font-size: 0.85rem;
 }
