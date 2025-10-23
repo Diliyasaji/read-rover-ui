@@ -17,7 +17,7 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, setSidebarOpen
         setActiveTab(newValue);
     };
     return (
-        <Box className="reservation-book-container">
+        <Box className="reservationBookContainer">
             <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             <Box

@@ -5,18 +5,20 @@ import Pagination from "@mui/material/Pagination";
 import ReservationCard from "./ReservationCard";
 import { Reservation, ReservationListProps } from "../../../../types/reservationTypes";
 
+interface Props extends ReservationListProps {
+  reservations: Reservation[];
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  currentPage: number;
+}
+
 export default function ReservationList({
   currentTab,
-  message,
   reservations = [],
-}: ReservationListProps & { reservations?: Reservation[] }) {
-  const [page, setPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-
-  React.useEffect(() => {
-    setTotalPages(Math.max(1, Math.ceil(reservations.length / 15)));
-  }, [reservations]);
-
+  totalPages,
+  onPageChange,
+  currentPage,
+}: Props) {
   if (!reservations.length) {
     return (
       <Box className="list-content-box">
@@ -27,10 +29,11 @@ export default function ReservationList({
 
   return (
     <Box className="reservation-list">
-      {/* Pagination Top */}
-      <Box display="flex" justifyContent="center" mt={2} mb={2}>
-        <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-      </Box>
+      {totalPages > 1 && (
+        <Box className="paginationBox">
+          <Pagination color="primary" count={totalPages} page={currentPage} onChange={(_, v) => onPageChange(v)} />
+        </Box>
+      )}
 
       {reservations.map((res) => (
         <ReservationCard
@@ -38,7 +41,8 @@ export default function ReservationList({
           reservationId={res.id}
           bookId={res.bookId}
           coverImage={res.coverImage}
-          username={`${res.userFirstName || ""} ${res.username || ""}`}
+          lastName={res.userLastName || ""}
+          username={`${res.userFirstName || ""}`}
           bookName={res.bookTitle || ""}
           isbn={res.isbn || ""}
           bookCopyId={res.bookCopyId}
@@ -52,10 +56,11 @@ export default function ReservationList({
         />
       ))}
 
-      {/* Pagination Bottom */}
-      <Box display="flex" justifyContent="center" mt={3}>
-        <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-      </Box>
+      {totalPages > 1 && (
+        <Box className="paginationBox">
+          <Pagination color="primary" count={totalPages} page={currentPage} onChange={(_, v) => onPageChange(v)} />
+        </Box>
+      )}
     </Box>
   );
 }

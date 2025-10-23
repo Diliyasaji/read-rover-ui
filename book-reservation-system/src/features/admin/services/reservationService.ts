@@ -1,6 +1,7 @@
 import { axiosInstanceReservation } from "../../../service/interceptor/Interceptor";
 import { ApiResponse, ApproveBookPayload} from "../types/adminTypes";
 import {ChangedBookStatusReject, ChangedBookStatusLoaned, ChangeStatusResponse, ChangedBookStatusReturned, ChangedBookStatusCompleted, ReservationFilterRequest, ReservationList } from '../../admin/types/reservationTypes';
+
 export const getBookAvailability = async (bookId: number): Promise<ApiResponse<number> | null> => {
   try {
     const response = await axiosInstanceReservation.get<ApiResponse<number>>(`/Availability/BookAvailability/${bookId}`);
@@ -108,23 +109,7 @@ export const changeStatusRejectedApi = async (
   );
   return response.data;
 };
-// export const getAllPendingBooksApi = async (): Promise<ApiResponse<ReservationList[]>> => {
-//   const response = await axiosInstanceReservation.get<ApiResponse<ReservationList[]>>(`/Reservation/getAllPendingBooks`);
-//   return response.data;
-// };
-// export const getAllApprovedBooksApi = async (): Promise<ApiResponse<ReservationList[]>> => {
-//   const response = await axiosInstanceReservation.get<ApiResponse<ReservationList[]>>(`/Reservation/getAllApprovedBooks`);
-//   return response.data;
-// };
-// export const getAllLoanedBooksApi = async (): Promise<ApiResponse<ReservationList[]>> => {
-//   const response = await axiosInstanceReservation.get<ApiResponse<ReservationList[]>>(`/Reservation/getAllLoaned`);
-//   return response.data;
-// };
 
-// export const getAllCompletedBooksApi = async (): Promise<ApiResponse<ReservationList[]>> => {
-//   const response = await axiosInstanceReservation.get<ApiResponse<ReservationList[]>>(`/Reservation/getAllCompletedBooks`);
-//   return response.data;
-// };
 export const changeStatusToApprove = async (payload: ApproveBookPayload) => {
   const response = await axiosInstanceReservation.put("/Reservation/approved", payload);
   return response.data;
@@ -144,47 +129,24 @@ export const getAllApprovedBooks = async () => {
   return response.data;
 };
  
- 
-// export const searchReservations = async (
-//   params: {
-//     Status?: string;
-//     Username?: string;
-//     ISBN?: string;
-//     FromDate?: string;
-//     ToDate?: string;
-//     page?: number;
-//     size?: number;
-//   } = {}
-// ): Promise<ApiResponse<any[]> | null> => {
-//   try {
-//     const response = await axiosInstanceReservation.get<ApiResponse<any[]>>(
-//       `/Reservation/reservations`,
-//       { params } 
-//     );
-//     return response.data;
-//   } catch (error) {
-//     console.error("Error searching reservations:", error);
-//     return null;
-//   }
-// };
 export const searchReservations = async ({
-  Status,
+  status,
   Username,
   ISBN,
   page = 1,
   size = 15,
-}: {
-  Status?: string;
-  Username?: string;
-  ISBN?: string;
-  page?: number;
-  size?: number;
-}) => {
+  fromDate,
+  toDate,
+  sortOrder,
+}: ReservationFilterRequest & { page?: number; size?: number; fromDate?: string; toDate?: string; sortOrder?: string }) => {
   try {
     const params: any = { page, size };
-    if (Status) params.Status = Status;
+    if (status) params.Status = status;
     if (Username) params.Username = Username;
     if (ISBN) params.ISBN = ISBN;
+    if (fromDate) params.FromDate = fromDate;
+    if (toDate) params.ToDate = toDate;
+    if (sortOrder) params.SortOrder = sortOrder;
 
     const response = await axiosInstanceReservation.get("/Reservation/reservations", { params });
     return response.data;

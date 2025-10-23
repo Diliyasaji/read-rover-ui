@@ -25,6 +25,7 @@ const mapReservationData = (data: any[]): Reservation[] =>
     reservationId: item.id,
     userId: item.userId,
     bookId: item.bookId,
+    userLastName: item.userLastName,
     coverImage: item.coverImage,
     username: `${item.userFirstName} ${item.userLastName}`,
     bookName: item.bookTitle,

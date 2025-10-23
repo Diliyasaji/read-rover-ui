@@ -15,53 +15,58 @@ import { Reservation } from "../../../../types/reservationTypes";
 
 interface ReservationFilterProps {
   status: string;
-  onResults: (results: Reservation[]) => void;
+  page?: number;
+  size?: number;
+  onResults: (results: Reservation[], totalPages: number) => void;
 }
 
-export default function ReservationFilter({ status, onResults }: ReservationFilterProps) {
-  const [sortOrder, setSortOrder] = useState("newest");
+export default function ReservationFilter({ status, page = 1, size = 15, onResults }: ReservationFilterProps) {
   const [username, setUsername] = useState("");
   const [isbn, setIsbn] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+
   useEffect(() => {
-    if (status) {
-      handleSearch();
-    }
+    if (status) handleSearch(page);
   }, [status]);
-  const handleSearch = async () => {
+
+  const handleSearch = async (currentPage = 1) => {
     try {
-      const params = {
-        Status: status.toLowerCase(),
+      const response = await searchReservations({
+        status: status.toLowerCase(),
         Username: username.trim() || undefined,
         ISBN: isbn.trim() || undefined,
-        page: 1,
-        size: 15,
-      };
-
-      const response = await searchReservations(params);
+        page: currentPage,
+        size,
+        fromDate: fromDate || undefined,
+        toDate: toDate || undefined,
+        sortOrder,
+      });
 
       if (response?.isSuccess && response.data?.reservations) {
         const formatted = response.data.reservations.map((r: any) => ({
           id: r.id,
           bookId: r.bookId,
           bookCopyId: r.bookCopyId,
-          coverImageUrl: r.coverImageUrl,
+          coverImage: r.coverImageUrl,
           bookTitle: r.bookTitle,
           isbn: r.isbn,
           userFirstName: r.userFirstName,
           userLastName: r.userLastName,
           createdDate: r.createdDate,
-          beforeImageUrl: r.beforeImageUrl,
-          afterImageUrl: r.afterImageUrl,
+          beforeImage: r.beforeImageUrl,
+          afterImage: r.afterImageUrl,
         }));
-        onResults(formatted);
+
+        const totalPages = response.data.totalPages && response.data.totalPages > 0 ? response.data.totalPages : 1;
+        onResults(formatted, totalPages);
       } else {
-        onResults([]);
+        onResults([], 1);
       }
     } catch (error) {
       console.error("Error while searching reservations:", error);
-      onResults([]);
+      onResults([], 1);
     }
   };
 
@@ -75,7 +80,6 @@ export default function ReservationFilter({ status, onResults }: ReservationFilt
         <TextField
           label="Requested By (Name)"
           placeholder="Enter name"
-          variant="outlined"
           size="small"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -83,55 +87,40 @@ export default function ReservationFilter({ status, onResults }: ReservationFilt
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" aria-label="search" onClick={handleSearch}>
+                <IconButton edge="end" onClick={() => handleSearch()}>
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
             ),
           }}
         />
-
-        {/* Search by ISBN */}
         <TextField
           label="ISBN"
           placeholder="Enter ISBN"
-          variant="outlined"
           size="small"
           value={isbn}
           onChange={(e) => setIsbn(e.target.value)}
           onKeyDown={handleKeyDown}
         />
-
-        {/* Date Filters */}
         <TextField
           label="Date From"
           type="date"
-          variant="outlined"
           size="small"
           InputLabelProps={{ shrink: true }}
           value={fromDate}
           onChange={(e) => setFromDate(e.target.value)}
         />
-
         <TextField
           label="Date To"
           type="date"
-          variant="outlined"
           size="small"
           InputLabelProps={{ shrink: true }}
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
         />
-
-        {/* Sort */}
-        <FormControl size="small" sx={{ minWidth: 180 }}>
-          <InputLabel id="sort-label">Sort by Date</InputLabel>
-          <Select
-            labelId="sort-label"
-            value={sortOrder}
-            label="Sort by Date"
-            onChange={(e) => setSortOrder(e.target.value)}
-          >
+        <FormControl size="small">
+          <InputLabel>Sort by Date</InputLabel>
+          <Select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}>
             <MenuItem value="newest">Newest to Oldest</MenuItem>
             <MenuItem value="oldest">Oldest to Newest</MenuItem>
           </Select>
