@@ -16,6 +16,12 @@ export interface ReservationCardProps {
 }
 
 export interface Reservation {
+  createdDate: string | number | Date;
+  bookCopyId: string | undefined;
+  bookTitle: string;
+  userFirstName: string;
+  id: number;
+  bookId: number;
   coverImage: string;
   username: string;
   bookName: string;
@@ -40,18 +46,22 @@ export interface ReservationListProps {
   page?: number;
   onPageChange?: (newPage: number) => void;
 }
-export interface ChangeBookStatusRequest {
+export interface ChangedBookStatusLoaned {
+  reservationId: number;
+  bookId: number;
+}
+export interface ChangedBookStatusReject {
   reservationId: number;
   bookId: number;
 }
 
-export interface LoanBookStatusRequest {
+export interface ChangedBookStatusReturned {
   reservationId: number;
   bookId: number;
   beforeImageUrl?: File;
 }
 
-export interface CompletedBookStatusRequest {
+export interface ChangedBookStatusCompleted {
   reservationId: number;
   bookId: number;
   afterImageUrl?: File;
