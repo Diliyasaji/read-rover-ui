@@ -1,31 +1,46 @@
 import React, { useEffect, useState } from "react";
-import { Box, Paper, CircularProgress, Typography } from "@mui/material";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../../../redux/store";
+import { Box, Paper, Typography } from "@mui/material";
+import { useSelector, useDispatch } from "react-redux";
+import { RootState, AppDispatch } from "../../../../../../redux/store";
+import {
+  setBooksData,
+  setLoading,
+  setError,
+  generatePageKey,
+} from "../slice/bookSlice";
 import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/components/BrowseCatalog.css";
 import {
-  Book,
-  BooksResponse,
-  BrowseCatalogProps,
-} from "../../../../types/adminTypes";
+  browseKeywordSearch,
+  getAllBooks,
+} from "../../../../services/adminService";
 import BookGrid from "./BookGrid";
 import BookDialog from "./BookDialog";
 import BookPagination from "./BookPagination";
 import Loader from "./Loader";
-import { browseKeywordSearch, getAllBooks } from "../../../../services/adminService";
+import { UserRole } from "../../../../../../constants/role";
+import { mapRoleToEnum } from "../../../../../../utils/roleMapper";
+import { BrowseCatalogProps, Book , BooksResponse} from "../../../../types/adminTypes";
+
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
   sidebarOpen,
   searchQuery,
   filters,
 }) => {
+
+  const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.auth.user);
-  const [booksData, setBooksData] = useState<BooksResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { books, loading } = useSelector((state: RootState) => state.books);
+
   const [page, setPage] = useState(1);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [currentBooks, setCurrentBooks] = useState<BooksResponse | null>(null);
+
+  const { authors, category } = filters;
+  const bookResponse = generatePageKey({ page, searchQuery, authors, category });
+  const booksData = bookResponse ? books[bookResponse] : null;
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -36,40 +51,41 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   useEffect(() => {
     const fetchBooks = async () => {
+      if (booksData && bookResponse) {
+        setCurrentBooks(booksData);
+        return;
+      }
+
+      dispatch(setLoading(true));
+      dispatch(setError(null));
+
       try {
-        setLoading(true);
-        const { authors, category } = filters;
         let data;
         if (authors) {
-          data = await browseKeywordSearch({
-            author: searchQuery,
-            page,
-          });
-        }
-        else if (category !== null) {
-          data = await browseKeywordSearch({
-            category,
-            page,
-          });
-        }
-        else if (searchQuery && searchQuery.trim() !== "") {
-          data = await browseKeywordSearch({
-            keyword: searchQuery,
-            page,
-          });
-        }
-        else {
+          data = await browseKeywordSearch({ author: searchQuery, page });
+        } else if (category !== null) {
+          data = await browseKeywordSearch({ category, page });
+        } else if (searchQuery && searchQuery.trim() !== "") {
+          data = await browseKeywordSearch({ keyword: searchQuery, page });
+        } else {
           data = await getAllBooks({ page, size: 18 });
         }
-        setBooksData(data.data);
+
+        if (bookResponse) {
+          dispatch(setBooksData({ key: bookResponse, data: data.data }));
+        }
+        
+        setCurrentBooks(data.data);
       } catch (error) {
+        dispatch(setError("Failed to fetch books"));
         console.error(error);
       } finally {
-        setLoading(false);
+        dispatch(setLoading(false));
       }
     };
+
     fetchBooks();
-  }, [page, searchQuery, filters]);
+  }, [page, searchQuery, authors, category]);
 
   return (
     <>
@@ -79,15 +95,15 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         sx={{
           transition: "margin-left 0.3s",
           marginLeft:
-            user.role === "Admin" && !isMobile
+            user != null && mapRoleToEnum(user.role) === UserRole.Admin  && !isMobile
               ? `${getSidebarWidth(sidebarOpen)}px`
               : "0px",
         }}
       >
         <Paper className="homePaper">
-          {loading ? (
+          {loading && !currentBooks ? (
             <Loader />
-          ) : !booksData?.books.length ? (
+          ) : !currentBooks?.books?.length ? (
             <Box className="bookGrid" sx={{ textAlign: "center", mt: 4 }}>
               <Typography variant="h6" color="text.secondary">
                 No matching results found.
@@ -96,16 +112,13 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           ) : (
             <>
               <BookPagination
-                totalPages={booksData.totalPages}
+                totalPages={currentBooks.totalPages}
                 page={page}
                 setPage={setPage}
               />
-              <BookGrid
-                books={booksData.books}
-                onBookClick={setSelectedBook}
-              />
+              <BookGrid books={currentBooks.books} onBookClick={setSelectedBook} />
               <BookPagination
-                totalPages={booksData.totalPages}
+                totalPages={currentBooks.totalPages}
                 page={page}
                 setPage={setPage}
               />
@@ -113,7 +126,9 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
           )}
         </Paper>
       </Box>
-      {selectedBook && <BookDialog book={selectedBook} onClose={() => setSelectedBook(null)} />}
+      {selectedBook && (
+        <BookDialog book={selectedBook} onClose={() => setSelectedBook(null)} />
+      )}
     </>
   );
 };

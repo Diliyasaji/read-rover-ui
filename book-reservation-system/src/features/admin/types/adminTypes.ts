@@ -153,12 +153,13 @@ export type GetCopiesResponse = {
   totalItems: number;
   items: BookAvailabilityItem[];
 };
-export enum ReservationStatus {
-  Pending = 0,
-  Approved = 1,
-  Loaned = 2,
-  Returned = 3,
+
+export interface ApproveBookPayload {
+  id?: number,
+  bookId?: number,
+  reservationId?: number
 }
+
 
 export interface ApiResponse<T> {
   data: T;
@@ -176,33 +177,3 @@ export enum AvailabilityStatus {
 }
 
 export type ConfirmKind = "add" | "cancel" | null;
-export interface ReservationCardProps {
-  image: string;
-  username: string;
-  bookTitle: string;
-  isbn: string;
-  createdAt: string;
-  currentTab: number;
-  beforeImage?: string;
-  afterImage?: string;
-  onApprove?: () => void;
-  onLoaned?: () => void;
-  onReturn?: () => void;
-  className?: string;
-}
-export interface Reservation {
-  image: string;
-  username: string;
-  bookName: string;
-  isbn: string;
-  requestedDate: string;
-  beforeImage?: string; 
-  afterImage?: string;  
-}
-
-export interface ReservationListProps {
-  currentTab: number; 
-  message?: string;
-  reservations: Reservation[];
-}
-

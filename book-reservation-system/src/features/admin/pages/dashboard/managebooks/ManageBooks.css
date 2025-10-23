@@ -415,7 +415,7 @@
 }
 
 .MuiButton-containedPrimary {
-  background-color: #1976d2; /* Material-UI primary blue */
+  background-color: #1976d2;
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
 }
