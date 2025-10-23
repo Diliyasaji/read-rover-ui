@@ -2,7 +2,7 @@
 
 
 .homeContainerBox{
-    margin-top: 100px;
+    margin-top: 90px;
    
 }
 
@@ -37,7 +37,8 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 .homeMain{
-  margin-top: -50px;
+  margin-top: -52px;
+  background-color: #ffebdb;
 }
 
 

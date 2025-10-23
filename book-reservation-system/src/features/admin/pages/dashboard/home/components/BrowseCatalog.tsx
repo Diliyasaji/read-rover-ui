@@ -8,7 +8,6 @@ import {
   setError,
   generatePageKey,
 } from "../slice/bookSlice";
-import { getSidebarWidth } from "../../../../../../components/layout/sidebarAdmin/SidebarAdmin";
 import "../../home/components/BrowseCatalog.css";
 import {
   browseKeywordSearch,
@@ -21,6 +20,7 @@ import Loader from "./Loader";
 import { UserRole } from "../../../../../../constants/role";
 import { mapRoleToEnum } from "../../../../../../utils/roleMapper";
 import { BrowseCatalogProps, Book , BooksResponse} from "../../../../types/adminTypes";
+import { getSidebarWidth } from "../../../../../../Global.Helper";
 
 
 const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
@@ -89,7 +89,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   return (
     <>
-      <Box
+      <Box      
         component="main"
         className="homeMain"
         sx={{
