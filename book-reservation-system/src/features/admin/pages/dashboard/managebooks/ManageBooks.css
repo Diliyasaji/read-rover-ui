@@ -72,6 +72,7 @@
   border-radius: 4px;
   padding: 8px 16px;
   transition: background-color 0.3s ease;
+  width: 150px;
 }
 
 .addButton:hover {
@@ -79,7 +80,7 @@
 }
 
 .isbnTextField{
-  margin-bottom: 25px;
+  margin-bottom: 18px;
   display: flex;
   margin-right: 5px;
   gap: 3px;
@@ -114,7 +115,7 @@
 .addBtnContainer {
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
+  justify-content: flex-end !important;
   margin-top: 10px;
 }
 .addBookTitle {
@@ -307,7 +308,7 @@
 
 .imagePreviewBox {
   width: 100px;
-  height: 100px;
+  min-height: 130px;
   background-color: #0a163b !important;
   align-items: center;
   justify-content: center;
@@ -342,11 +343,6 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
- 
-.addBtnContainer {
-  display: flex;
-  justify-content: flex-end;
 }
 .manageBookCatalog{
     min-height: 100vh;
@@ -465,3 +461,10 @@
     font-size: 0.8rem;
   }
 }
+.MuiButton-root {
+  text-transform: none !important;
+  border-radius: 19px !important;
+}
+/* .addBookFormBtns{
+  border-radius: 20px !important;
+} */

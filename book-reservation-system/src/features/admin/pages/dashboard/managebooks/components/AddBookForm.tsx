@@ -250,7 +250,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
               variant="contained"
               color="primary"
               onClick={handleISBNSearch}
-              disabled={loading}
+              disabled={loading} className="addBookFormBtns"
             >
               {loading ? "Searching..." : "Search"}
             </Button>
@@ -348,7 +348,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                 />
               </Grid>
 
-              <Grid size={6}>
+              <Grid
+                size={12}
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+              >
                 <Box
                   className="uploadImagePreview"
                   onClick={() => fileRef.current?.click()}
@@ -359,15 +364,28 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   sx={{
-                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`, backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent", width: 180,
+                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`,
+                    backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent",
+                    width: 180,
+                    height: 210,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    borderRadius: 2,
+                    cursor: "pointer",
                   }}
                 >
                   {previewUrl ? (
                     <Box className="imagePreviewBox">
-                      <img className="previewImage" src={previewUrl} alt="Uploaded Preview" />
+                      <img
+                        style={{ width: "100%", maxHeight: "220px", objectFit: "cover", borderRadius: "8px" }}
+                        className="previewImage"
+                        src={previewUrl}
+                        alt="Uploaded Preview"
+                      />
                     </Box>
                   ) : (
-                    <Box className="plusIcon">
+                    <Box className="plusIcon" textAlign="center">
                       <IconButton>
                         <AddIcon fontSize="large" color="primary" />
                       </IconButton>
@@ -385,14 +403,15 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   />
                 </Box>
               </Grid>
+
             </Grid>
 
             <Box className="addBookBtn">
-              <Button onClick={handleCancel} variant="outlined" color="inherit">
+              <Button onClick={handleCancel} variant="outlined" color="inherit" className="addBookFormBtns">
                 Cancel
               </Button>
-              <Button type="submit" variant="contained" color="primary">
-                Save Book
+              <Button type="submit" variant="contained" color="primary" className="addBookFormBtns">
+                Save
               </Button>
             </Box>
           </form>

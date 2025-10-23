@@ -235,9 +235,6 @@ const ManageBookCatalog = () => {
           onUpdated={onUpdated}
           initialForm={editInitial}
           bookId={selected?.id ?? 0}
-          onCoverUploaded={(url) =>
-            selected && applyCoverLocally(selected.id, url)
-          }
         />
         <AddCopiesDialog
           open={addOpen}
