@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import { searchReservations } from "../../../../services/reservationService";
@@ -25,10 +25,24 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
   const [isbn, setIsbn] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [sortOrder, setSortOrder] = useState<"" | "asc">("");
+  
+  const prevStatusRef = useRef(status);
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
-    if (status) handleSearch(page);
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      handleSearch(1);
+    } else if (prevStatusRef.current !== status) {
+      setUsername("");
+      setIsbn("");
+      setFromDate("");
+      setToDate("");
+      setSortOrder("");
+      prevStatusRef.current = status;
+      handleSearch(1);
+    }
   }, [status]);
 
   const handleSearch = async (currentPage = 1) => {
@@ -41,7 +55,7 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
         size,
         fromDate: fromDate || undefined,
         toDate: toDate || undefined,
-        sortOrder,
+        sortOrder: sortOrder === "" ? undefined : sortOrder,
       });
 
       if (response?.isSuccess && response.data?.reservations) {
@@ -75,8 +89,8 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
   };
 
   return (
-    <Box className="filter-box">
-      <Box className="filter-form" display="flex" gap={2} alignItems="center" flexWrap="wrap">
+    <Box className="filterBox">
+      <Box className="filterForm" display="flex" gap={2} alignItems="center" flexWrap="wrap">
         <TextField
           label="Requested By (Name)"
           placeholder="Enter name"
@@ -118,11 +132,22 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
         />
-        <FormControl size="small">
-          <InputLabel>Sort by Date</InputLabel>
-          <Select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}>
-            <MenuItem value="newest">Newest to Oldest</MenuItem>
-            <MenuItem value="oldest">Oldest to Newest</MenuItem>
+        <FormControl className="dropDownComponent" size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Sort by order</InputLabel>
+          <Select 
+            className="dropDownComponent"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as "" | "asc")}
+            MenuProps={{
+              PaperProps: {
+                sx: {
+                  backgroundColor: "white",
+                },
+              },
+            }}
+          >
+            <MenuItem value="">Newest to Oldest</MenuItem>
+            <MenuItem value="asc">Oldest to Newest</MenuItem>
           </Select>
         </FormControl>
       </Box>

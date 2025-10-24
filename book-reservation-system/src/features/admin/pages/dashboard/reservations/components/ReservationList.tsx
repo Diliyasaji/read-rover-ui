@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Pagination from "@mui/material/Pagination";
@@ -19,46 +19,65 @@ export default function ReservationList({
   onPageChange,
   currentPage,
 }: Props) {
+  const handleApprove = useCallback(() => {
+  }, []);
+
+  const handleLoaned = useCallback(() => {
+  }, []);
+
+  const handleReturn = useCallback(() => {
+  }, []);
+
   if (!reservations.length) {
     return (
-      <Box className="list-content-box">
+      <Box className="listContentBox">
         <Typography variant="h6">No reservations found.</Typography>
       </Box>
     );
   }
 
   return (
-    <Box className="reservation-list">
+    <Box className="reservationList">
       {totalPages > 1 && (
         <Box className="paginationBox">
-          <Pagination color="primary" count={totalPages} page={currentPage} onChange={(_, v) => onPageChange(v)} />
+          <Pagination 
+            color="primary" 
+            count={totalPages} 
+            page={currentPage} 
+            onChange={(_, v) => onPageChange(v)} 
+          />
         </Box>
       )}
-
-      {reservations.map((res) => (
-        <ReservationCard
-          key={res.id}
-          reservationId={res.id}
-          bookId={res.bookId}
-          coverImage={res.coverImage}
-          lastName={res.userLastName || ""}
-          username={`${res.userFirstName || ""}`}
-          bookName={res.bookTitle || ""}
-          isbn={res.isbn || ""}
-          bookCopyId={res.bookCopyId}
-          createdDate={new Date(res.createdDate).toLocaleDateString()}
-          currentTab={currentTab}
-          beforeImage={res.beforeImage}
-          afterImage={res.afterImage}
-          onApprove={() => {}}
-          onLoaned={() => {}}
-          onReturn={() => {}}
-        />
-      ))}
-
+      <Box>
+        {reservations.map((res) => (
+          <ReservationCard
+            key={res.id}
+            reservationId={res.id}
+            bookId={res.bookId}
+            coverImage={res.coverImage}
+            lastName={res.userLastName || ""}
+            username={`${res.userFirstName || ""}`}
+            bookName={res.bookTitle || ""}
+            isbn={res.isbn || ""}
+            bookCopyId={res.bookCopyId}
+            createdDate={new Date(res.createdDate).toLocaleDateString()}
+            currentTab={currentTab}
+            beforeImage={res.beforeImage}
+            afterImage={res.afterImage}
+            onApprove={handleApprove}
+            onLoaned={handleLoaned}
+            onReturn={handleReturn}
+          />
+        ))}
+      </Box>
       {totalPages > 1 && (
         <Box className="paginationBox">
-          <Pagination color="primary" count={totalPages} page={currentPage} onChange={(_, v) => onPageChange(v)} />
+          <Pagination 
+            color="primary" 
+            count={totalPages} 
+            page={currentPage} 
+            onChange={(_, v) => onPageChange(v)} 
+          />
         </Box>
       )}
     </Box>

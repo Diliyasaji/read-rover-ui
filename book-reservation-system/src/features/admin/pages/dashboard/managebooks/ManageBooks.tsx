@@ -51,26 +51,7 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
           sx={{ padding: "24px" }}
         >
           <Box className="statsAndButtonContainer">
-            <Grid container spacing={2}>
-              {dashboardStats.map((stat, index) => {
-                const { color, icon: Icon } = statConfig[stat.label];
-                return (
-                  <Grid size={3} key={index}>
-                    <Paper elevation={1} className="manageBookPaper">
-                      <Box>
-                        <Typography variant="body2" color="text.secondary">
-                          {stat.label}
-                        </Typography>
-                        <Typography variant="h5" fontWeight="bold">
-                          {stat.value}
-                        </Typography>
-                      </Box>
-                      <Icon fontSize="large" />
-                    </Paper>
-                  </Grid>
-                );
-              })}
-            </Grid>
+           
             <Box className="addBtnContainer">
               <Button
                 className="addButton"

@@ -6,7 +6,7 @@
 
 }
 
-.reservations-main {
+.reservationsMain {
   padding-top: 24px;
   padding-left: 24px;
   padding-right: 24px;
@@ -18,7 +18,7 @@
   z-index: 1;
 }
 
-.reservations-main-open {
+.reservationsMainOpen {
   margin-left: 240px;
 }
 
@@ -30,15 +30,15 @@
   margin-left: 70px;
 }
 
-.reservations-main,
-.tab-content,
-.filter-box,
-.reservation-list {
+.reservationsMain,
+.tabContent,
+.filterBox,
+.reservationList {
   position: relative;
   z-index: 10;
 }
 
-.tab-content {
+.tabContent {
   min-width: 1300px !important;
   max-width: 1400px !important;
   width: 100%;
@@ -51,13 +51,13 @@
   justify-content: center;
 }
 
-.tab-context-box {
+.tabContextBox {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.custom-tab {
+.customTab {
   font-weight: 600 !important;
   text-transform: none !important;
   font-size: 15px !important;
@@ -66,7 +66,7 @@
   min-width: 120px !important;
 }
 
-.filter-box {
+.filterBox {
   padding: 30px 30px;
   text-align: center;
   border: 1px solid #e0e0e0;
@@ -80,7 +80,7 @@
   margin-right: auto;
 }
 
-.filter-form {
+.filterForm {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -89,12 +89,9 @@
   width: 100%;
 }
 
-.search-button {
-  width: 450px;
-  max-width: 100%;
-}
 
-.list-content-box {
+
+.listContentBox {
   padding: 100px;
   text-align: center;
   border: 1px solid #e0e0e0;
@@ -103,9 +100,6 @@
   margin-top: 16px;
 }
 
-/* reservations.css */
-
-/* Table container for all cards */
 .reservationContainer {
   display: flex;
   flex-direction: column;
@@ -116,7 +110,6 @@
   background-color: #fff;
 }
 
-/* Each reservation row */
 .reservationCard {
   display: flex;
   justify-content: space-between;
@@ -135,7 +128,6 @@
   background-color: #f9f9f9;
 }
 
-/* Book cover image */
 .reservationCardImage {
   width: 60px;
   height: 80px;
@@ -144,7 +136,6 @@
   border-radius: 4px;
 }
 
-/* Text info */
 .reservationInfo {
   display: flex;
   flex-direction: column;
@@ -161,16 +152,29 @@
   font-size: 0.85rem;
   color: #222;
 }
-
+.buttonUpload{
+  max-width: 100px !important;
+  font-size: 15px !important;
+  display: flex;
+  
+}
 .reservationUpload {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
+  height: 170px;
+  margin-left: auto;
 }
-
+.actionButtonsApprove{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .uploadBtn {
   font-size: 0.8rem;
   padding: 4px 10px;
+  min-width: 130px !important;
 }
 
 .previewContainer {
@@ -206,18 +210,32 @@
   cursor: not-allowed;
 }
 
+/* Action container for Pending / Loan / Return buttons */
 .reservationCardActions {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: end;
   gap: 8px;
+  margin-left: auto;
+  height: 180px;
 }
+
+/* For grouped buttons inside Approved tab (Approve + Cancel) */
+.actionButtonsApprove {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
 
 .approveBtn,
 .rejectBtn,
 .completedBtn {
   font-size: 0.8rem;
-  min-width: 80px;
+  min-width: 130px !important;
   text-transform: none;
 }
 
@@ -225,20 +243,155 @@
   background-color: #e0e0e0 !important;
 }
 
-
 .paginationBox{
   display: flex;
   justify-content: center;
   margin: 20px 0;
 }
-.reservationInfo {
+
+.reservationCardContainer {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 24px;
+  background: #fff8f4;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin: 20px auto;
 }
 
-.reservationLabel {
+.reservationCardContainer:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.bookCoverSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bookCoverImage {
+  width: 130px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.bookDetailsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bookDetailsSectionMain{
+  
+  width: 100%;
+}
+
+.bookTitle {
+  font-size:25px !important;
+  font-weight: bolder !important;
+  color: #2b1d0e;
+  margin-bottom: 6px;
+}
+
+.divider {
+  width: 45px;
+  border: 2px solid var(--primary-orange-color);
+  border-radius: 2px;
+  margin: 4px 0 12px 0;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  margin-bottom: 4px;
+}
+
+.detailLabel {
   font-weight: 600;
-  min-width: 100px;
+  color: #7c5a41;
+  font-size: 14px !important;
 }
 
+.detailValue {
+  color: #3a2a1b;
+  font-weight: 500;
+  font-size: 13px !important;
+}
+
+.loanStatus {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  background-color: #ffe8d9;
+  color: #f27c36;
+  font-weight: 600;
+  border-radius: 20px;
+  width: fit-content;
+  padding: 6px 16px;
+  gap: 8px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  background-color: #f27c36;
+  border-radius: 50%;
+}
+
+.statusText {
+  font-size: 14px;
+}
+
+.completedImages{
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+.completedImages {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.completedImageContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+}
+
+.completedImage{
+  width: 100px;
+  height: 120px;
+}
+
+.imageLabel {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+@media (max-width: 768px) {
+  .reservationCardContainer {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .bookCoverImage {
+    margin: 0 auto;
+  }
+
+  .detailRow {
+    grid-template-columns: 1fr;
+  }
+
+  .loanStatus {
+    margin: 12px auto 0 auto;
+  }
+}

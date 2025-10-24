@@ -222,7 +222,7 @@ describe('ReservationFilter Component', () => {
 
   it('should render filter box with correct nested structure', () => {
     render(<ReservationFilter />);
-    const filterBox = screen.getByRole('textbox', { name: /search by requested by/i }).closest('.filter-box');
+    const filterBox = screen.getByRole('textbox', { name: /search by requested by/i }).closest('.filterBox');
     
     expect(filterBox).toBeInTheDocument();
   });

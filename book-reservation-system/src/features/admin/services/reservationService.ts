@@ -110,6 +110,16 @@ export const changeStatusRejectedApi = async (
   return response.data;
 };
 
+export const changeStatusCancelApi = async (
+  payload: ChangedBookStatusReject
+): Promise<ApiResponse<ChangeStatusResponse>> => {
+  const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
+    `/Reservation/canceled`,
+    payload
+  );
+  return response.data;
+};
+
 export const changeStatusToApprove = async (payload: ApproveBookPayload) => {
   const response = await axiosInstanceReservation.put("/Reservation/approved", payload);
   return response.data;

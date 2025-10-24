@@ -13,10 +13,13 @@ import {
   ChangedBookStatusReturned,
   ChangedBookStatusCompleted,
   Reservation,
+  ChangeStatusResponse,
 
 } from "../../types/reservationTypes";
-import { changeStatusToApprove, changeStatusToReject, getAllApprovedBooks, getAllPendingBooks } from "../../services/reservationService";
+import { changeStatusToApprove, getAllApprovedBooks, getAllPendingBooks } from "../../services/reservationService";
 import { AppDispatch } from "../../../../redux/store";
+import { axiosInstanceReservation } from "../../../../service/interceptor/Interceptor";
+import { ApiResponse } from "../../types/adminTypes";
   
 
 const mapReservationData = (data: any[]): Reservation[] =>
@@ -31,8 +34,8 @@ const mapReservationData = (data: any[]): Reservation[] =>
     bookName: item.bookTitle,
     isbn: item.isbn || "",
     requestedDate: new Date(item.createdDate).toLocaleDateString(),
-    beforeImage: item.beforeImage || "",
-    afterImage: item.afterImage || "",
+    beforeImage: item.BeforeImageUrl,
+    afterImage: item.AfterImageUrl ,
     coverImageUrl: item.coverImageUrl,
     createdDate: item.createdDate,
     bookCopyId: item.bookCopyId,
@@ -67,6 +70,8 @@ export const fetchApprovedReservations = () => async (dispatch: AppDispatch) => 
   }
 };
 
+
+
 export const approveReservationThunk =
   (reservationId: number, bookId: number) => async (dispatch: AppDispatch) => {
     try {
@@ -80,6 +85,7 @@ export const approveReservationThunk =
       dispatch(setLoading(false));
     }
   };
+
 export const approveReservation =
   (payload: ChangedBookStatusLoaned) => async (dispatch: AppDispatch) => {
     try {

@@ -60,7 +60,6 @@ export interface Reservation {
   afterImage?: string;
 }
 
-// Request filters for search API
 export interface ReservationFilterRequest {
   status?: string;
   Username?: string;
@@ -69,7 +68,7 @@ export interface ReservationFilterRequest {
   size?: number;
   fromDate?: string;
   toDate?: string;
-  sortOrder?: "newest" | "oldest";
+  sortOrder?: "" | "asc";
 }
 
 // Reservation list props for component

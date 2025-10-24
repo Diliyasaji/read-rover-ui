@@ -22,7 +22,7 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, setSidebarOpen
 
             <Box
                 component="main"
-                className={`reservations-main ${sidebarOpen ? 'reservations-main-open' : ''}`}
+                className={`reservationsMain ${sidebarOpen ? 'reservationsMain-open' : ''}`}
                 sx={{
                     transition: "margin-left 0.3s ease",
                 }}

@@ -15,7 +15,7 @@ jest.mock(
   '../../src/features/admin/pages/dashboard/reservations/components/ReservationList',
   () => {
     return jest.fn((props: any) => (
-      <div data-testid="reservation-list">
+      <div data-testid="reservationList">
         <span data-testid="tab-value">{props.currentTab}</span>
         <span data-testid="tab-message">{props.message}</span>
       </div>
@@ -56,7 +56,7 @@ describe('ReservationStatusTabs Component', () => {
 
   it('should render ReservationList component', () => {
     render(<ReservationStatusTabs />);
-    expect(screen.getByTestId('reservation-list')).toBeInTheDocument();
+    expect(screen.getByTestId('reservationList')).toBeInTheDocument();
   });
 
   it('should initialize with tab value 0 (Pending)', () => {
@@ -138,6 +138,6 @@ describe('ReservationStatusTabs Component', () => {
   it('should render both ReservationFilter and ReservationList components', () => {
     render(<ReservationStatusTabs />);
     expect(screen.getByTestId('reservation-filter')).toBeInTheDocument();
-    expect(screen.getByTestId('reservation-list')).toBeInTheDocument();
+    expect(screen.getByTestId('reservationList')).toBeInTheDocument();
   });
 });
