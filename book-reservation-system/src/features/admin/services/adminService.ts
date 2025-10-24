@@ -25,7 +25,7 @@ export const addBookByAdmin = async (bookData: FormData) => {
 export const getAllBooks = async (params: CatalogPaginationParams) => {
   try {
     const response = await axiosInstance.get("/Book/all", {
-      params
+      params,
     });
     return response.data;
   } catch (error) {
@@ -172,7 +172,9 @@ export async function uploadBookCover(
     headers: { "Content-Type": "multipart/form-data" },
   });
 
-  const url = data?.url ?? data?.data?.url;
-  if (!url) throw new Error("Upload failed: no URL returned");
-  return url;
+  if (data?.isSuccess && data?.data) {
+    return data.data;
+  }
+
+  throw new Error(data?.message || "Upload failed: no URL returned");
 }

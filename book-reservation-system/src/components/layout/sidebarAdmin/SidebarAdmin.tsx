@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Drawer, List, ListItemButton, ListItemText, Divider, Box, Tooltip } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import { styled } from "@mui/material/styles";
 import './SidebarAdmin.css';
-
-const collapsedWidth = 70;
-const drawerWidth = 240;
-export const getSidebarWidth = (open: boolean) =>
-    open ? drawerWidth : collapsedWidth;
-
+import { collapsedWidth } from "../../../constants/sidebar";
+import QueryStatsIcon from '@mui/icons-material/QueryStats';
 const StyledDrawer = styled(Drawer, {
   shouldForwardProp: (prop) => prop !== "open" && prop !== "drawerWidth",
 })<{ open: boolean; drawerWidth: number }>(({ theme, open, drawerWidth }) => ({
@@ -30,7 +26,8 @@ const StyledDrawer = styled(Drawer, {
     height: "auto",
     zIndex: theme.zIndex.appBar - 1,
     borderTop: "none",
-    backgroundColor: "#17262E",
+    backgroundColor: "#0b2633ff",
+    boxShadow: "none",
   },
 }));
 
@@ -41,7 +38,7 @@ type AdminSidebarProps = {
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
   const navigate = useNavigate();
-
+  const location = useLocation();
   const [drawerWidth, setDrawerWidth] = useState(window.innerWidth < 768 ? 540 : 240);
 
   useEffect(() => {
@@ -49,9 +46,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
       setDrawerWidth(window.innerWidth < 768 ? 540 : 240);
     };
 
-    handleResize(); 
+    handleResize();
     window.addEventListener("resize", handleResize);
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -65,27 +61,32 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
     <StyledDrawer variant="permanent" open={open} drawerWidth={drawerWidth}>
       <Box className="sidebar">
         <List className="sidebarList">
-          {items.map((item, index) => (
-            <Tooltip
-              key={index}
-              title={!open ? item.text : ""}
-              placement="right"
-              arrow
-            >
-              <ListItemButton
-                onClick={() => navigate(item.path)}
-                sx={{
-                  justifyContent: open ? "initial" : "center",
-                  px: open ? 2 : 0,
-                }}
+          {items.map((item, index) => {
+            const isSelected = location.pathname === item.path; 
+            return (
+              <Tooltip
+                key={index}
+                title={!open ? item.text : ""}
+                placement="right"
+                arrow
               >
-                <Box sx={{ minWidth: 40, display: "flex", justifyContent: "center" }}>
-                  {item.icon}
-                </Box>
-                {open && <ListItemText primary={item.text} />}
-              </ListItemButton>
-            </Tooltip>
-          ))}
+                <ListItemButton
+                  onClick={() => navigate(item.path)}
+                  sx={{
+                    justifyContent: open ? "initial" : "center",
+                    px: open ? 2 : 0,
+                    backgroundColor: isSelected ? "#3f4248ff" : "transparent", 
+                    borderRadius: "3px"
+                  }}
+                >
+                  <Box sx={{ minWidth: 40, display: "flex", justifyContent: "center",color:"#ffebdb" }}>
+                    {item.icon}
+                  </Box>
+                  {open && <ListItemText primary={item.text} sx={{ color: isSelected ? "#fff" : "#ecf0f1" }} />}
+                </ListItemButton>
+              </Tooltip>
+            );
+          })}
         </List>
         <Divider />
       </Box>

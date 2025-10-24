@@ -9,7 +9,7 @@ export interface AddBookDetails {
   bookTitle: string;
   bookDescription: string;
   bookAuthor: string;
-  coverImageUrl: string | File;
+  coverImage: string | File;
   noOfCopies: number;
   isbnCode: string;
   category: BookCategory;
@@ -121,17 +121,17 @@ export const toCategoryId = (v: unknown): number => {
   return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
 export interface AddCopiesRequest {
-    addCopies: number;
+  addCopies: number;
 }export interface AddBookCopiesResponse {
-    bookId: number;
-    addedCount: number;
-    bookCopyIds: string[];
-    message: string;
+  bookId: number;
+  addedCount: number;
+  bookCopyIds: string[];
+  message: string;
 }
-export interface DeleteCopiesRequest{
+export interface DeleteCopiesRequest {
   bookCopyIds: string[];
 }
-export interface DeleteCopiesResponse{
+export interface DeleteCopiesResponse {
   bookId: number;
   requested: number;
   deleted: number;
@@ -170,10 +170,83 @@ export interface ApiResponse<T> {
 
 
 export enum AvailabilityStatus {
-    AlreadyReserved = "Already Reserved",
-    NotAvailable = "Not Available",
-    Reserve = "Reserve",
-    Error = "Error fetching availability"
+  AlreadyReserved = "Already Reserved",
+  NotAvailable = "Not Available",
+  Reserve = "Reserve",
+  Error = "Error fetching availability"
 }
 
 export type ConfirmKind = "add" | "cancel" | null;
+export interface ReservationCardProps {
+  reservationId: number;
+  bookId: number;
+  coverImage: string;
+  username: string;
+  bookName: string;
+  bookCopyId?: string;
+  isbn: string;
+  createdDate: string;
+  currentTab: number;
+  beforeImage?: string;
+  afterImage?: string;
+  onApprove?: () => void;
+  onLoaned?: () => void;
+  onReturn?: () => void;
+}
+export interface Reservation {
+  image: string;
+  username: string;
+  bookName: string;
+  isbn: string;
+  requestedDate: string;
+  beforeImage?: string;
+  afterImage?: string;
+}
+
+export interface ReservationListProps {
+  currentTab: number;
+  message?: string;
+}
+export interface ChangeBookStatusRequest {
+  reservationId: number;
+  bookId: number;
+}
+
+export interface LoanBookStatusRequest {
+  reservationId: number;
+  bookId: number;
+  beforeImageUrl?: File;
+}
+
+export interface CompletedBookStatusRequest {
+  reservationId: number;
+  bookId: number;
+  afterImageUrl?: File;
+}
+
+export interface ReservationBase {
+  id: number;
+  userId: number;
+  bookAvailabilityId: number;
+  bookCopyId?: string;
+  bookId: number;
+  isbn?: string;
+  bookTitle?: string;
+  bookAuthor?: string;
+  coverImage?: string;
+  beforeImageUrl?: string;
+  afterImageUrl?: string;
+  dueDate?: string | null;
+}
+
+export interface ReservationList extends ReservationBase {
+  createdDate: string | number | Date;
+  userFirstName?: string;
+  userLastName?: string;
+}
+
+export interface ChangeStatusResponse extends ReservationBase {
+  statusId: number;
+  updatedBy?: string;
+  createdBy?: string;
+}

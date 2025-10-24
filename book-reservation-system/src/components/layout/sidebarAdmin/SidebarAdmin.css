@@ -1,13 +1,7 @@
 .sidebar{
-    color: var(--bg-colour-white) !important;
-    background-color: var(--primary-bg-color) !important; 
     overflow: hidden;
     height: 100vh !important; 
 }
 .home{
     margin-right: 24px !important;
-}
-.sidebarList{
-    color: var(--bg-colour-white) !important;
-    background-color: var(--primary-bg-color) !important;   
 }

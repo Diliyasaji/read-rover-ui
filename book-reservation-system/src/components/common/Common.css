@@ -1,0 +1,92 @@
+.bookImage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.bookImageOverlay {
+  display: none !important;
+}
+.bookMenuBtn { width: 28px; height: 28px; padding: 0; }
+.bookMenuIcon { font-size: 20px; }
+.bookImageContainer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+.bookMenuWrap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+}
+.bookMenuBtn:hover,
+.bookMenuBtn:focus,
+.bookMenuBtn.Mui-focusVisible {
+  background: transparent !important;
+  color: rgba(0, 0, 0, 0.7);
+}
+.bookMenuBtn .MuiTouchRipple-root {
+  display: none;
+}
+.bookCard { position: relative !important; overflow: hidden; }
+.BookGridManage{
+  margin-top: -70px !important;
+}
+.loadingContainer {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.loadingBackgroundVideo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.loadingOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+  transform: translateY(-160px); 
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 6px solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgb(105, 103, 103);
+  border-radius: 50%;
+  animation: spin 2s linear infinite;
+  margin-left: -50px !important;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loadingText {
+  color: #1a1914;
+  font-weight: bolder;
+  letter-spacing: 14px;
+  margin-left: -57px !important;
+}

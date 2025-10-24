@@ -50,6 +50,7 @@ const DeleteCopiesDialog = ({
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [eligibility, setEligibility] = useState<Record<string, boolean>>({});
 
   const [selected, setSelected] = useState<Record<string, true>>({});
   const selectedIds = useMemo(() => Object.keys(selected), [selected]);
@@ -64,9 +65,22 @@ const DeleteCopiesDialog = ({
 
   const totalPages = copies ? Math.ceil(copies.totalItems / copies.size) : 0;
   const pageItems = copies?.items ?? [];
+  const selectableIds = useMemo(
+    () =>
+      pageItems
+        .filter((i) => i.isAvailable && !i.isDeleted)
+        .map((i) => i.bookCopyId),
+    [pageItems]
+  );
+  const deletableSelectedIds = useMemo(
+    () => selectedIds.filter((id) => eligibility[id]),
+    [selectedIds, eligibility]
+  );
+  const delCount = deletableSelectedIds.length;
+  const copyLabel = delCount === 1 ? "copy" : "copies";
   const pageAllChecked =
-    pageItems.length > 0 && pageItems.every((i) => selected[i.bookCopyId]);
-  const pageSomeChecked = pageItems.some((i) => selected[i.bookCopyId]);
+    selectableIds.length > 0 && selectableIds.every((id) => selected[id]);
+  const pageSomeChecked = selectableIds.some((id) => selected[id]);
 
   const loadCopiesPage = async () => {
     if (!open || !bookId) return;
@@ -82,6 +96,13 @@ const DeleteCopiesDialog = ({
       );
       if (res?.isSuccess && res?.data) {
         setCopies(res.data);
+        const deletableOnThisPageById: Record<string, boolean> = {};
+        for (const it of res.data.items ?? []) {
+          deletableOnThisPageById[it.bookCopyId] = !!(
+            it.isAvailable && !it.isDeleted
+          );
+        }
+        setEligibility((prev) => ({ ...prev, ...deletableOnThisPageById }));
       } else {
         setCopies(null);
         setError(res?.message || "Failed to load copies");
@@ -98,6 +119,7 @@ const DeleteCopiesDialog = ({
     if (open) {
       setPage(1);
       setSelected({});
+      setEligibility({});
     }
   }, [open, onlyAvailable]);
 
@@ -114,13 +136,12 @@ const DeleteCopiesDialog = ({
     });
 
   const togglePage = () => {
-    if (!copies) return;
     const allChecked = pageAllChecked;
     setSelected((prev) => {
       const next = { ...prev };
-      for (const i of pageItems) {
-        if (allChecked) delete next[i.bookCopyId];
-        else next[i.bookCopyId] = true;
+      for (const id of selectableIds) {
+        if (allChecked) delete next[id];
+        else next[id] = true;
       }
       return next;
     });
@@ -129,7 +150,18 @@ const DeleteCopiesDialog = ({
   const deleteSelected = async () => {
     try {
       setDeleting(true);
-      const res = await deleteCopiesByAdmin(bookId, selectedIds);
+      if (delCount === 0) {
+        setSnack({
+          open: true,
+          msg: "Nothing deletable was selected.",
+          sev: "info",
+        });
+        setDeleting(false);
+        setConfirmOpen(false);
+        return;
+      }
+      const res = await deleteCopiesByAdmin(bookId, deletableSelectedIds);
+
       if (res?.isSuccess && res?.data) {
         const msg =
           res.data.deleted === 1
@@ -139,6 +171,7 @@ const DeleteCopiesDialog = ({
         onDeleted?.(res.data.deleted);
         setSelected({});
         await loadCopiesPage();
+
         if ((res.data.notDeletedIds ?? []).length > 0) {
           setSnack({
             open: true,
@@ -164,7 +197,6 @@ const DeleteCopiesDialog = ({
       setConfirmOpen(false);
     }
   };
-
   const openDeleteConfirmation = () => {
     if (selectedIds.length === 0) {
       setSnack({
@@ -173,6 +205,14 @@ const DeleteCopiesDialog = ({
         sev: "warning",
       });
       return;
+    }
+    const notDeletable = selectedIds.filter((id) => !eligibility[id]);
+    if (notDeletable.length > 0) {
+      setSnack({
+        open: true,
+        msg: `Some selected copies cannot be deleted: ${notDeletable.join(", ")}`,
+        sev: "warning",
+      });
     }
     setConfirmOpen(true);
   };
@@ -339,8 +379,8 @@ const DeleteCopiesDialog = ({
         title="Delete selected copies?"
         message={
           <>
-            This will delete <b>{selectedIds.length}</b> selected
-            copy(ies). You can’t undo this.
+            This will delete <b>{delCount}</b> selected {copyLabel}. You can’t
+            undo this.
           </>
         }
         confirmText="Delete"
