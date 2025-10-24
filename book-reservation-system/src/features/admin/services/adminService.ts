@@ -20,6 +20,8 @@ export const addBookByAdmin = async (bookData: FormData) => {
   return response.data;
 };
 
+
+
 export const getAllBooks = async (params: CatalogPaginationParams) => {
   try {
     const response = await axiosInstance.get("/Book/all", {
@@ -31,6 +33,7 @@ export const getAllBooks = async (params: CatalogPaginationParams) => {
     throw error;
   }
 };
+
 export const browseKeywordSearch = async ({
   keyword = "",
   author = "",

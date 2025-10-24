@@ -1,47 +1,57 @@
-import * as React from "react";
+import React, { useState, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import ReservationFilter from "./ReservationFilter";
 import ReservationList from "./ReservationList";
+import { Reservation } from "../../../../types/reservationTypes";
+
+const statusMap = ["Pending", "Approved", "Loaned", "Completed"];
 
 export default function ReservationStatusTabs() {
-  const [value, setValue] = React.useState(0);
+  const [currentTab, setCurrentTab] = useState(0);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
+  const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
+    setCurrentTab(newValue);
+    setCurrentPage(1);
   };
 
-  const getTabMessage = () => {
-    switch (value) {
-      case 0:
-        return "You are in Pending Reservations";
-      case 1:
-        return "You are in Approved Reservations";
-      case 2:
-        return "You are in Loaned Reservations";
-      case 3:
-        return "You are in Returned Reservations";
-      default:
-        return "";
-    }
-  };
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handleFilterResults = useCallback((results: Reservation[], pages: number) => {
+    setReservations(results);
+    setTotalPages(pages);
+    setCurrentPage(1);
+  }, []);
 
   return (
-    <Box className="tab-content-box">
-      <Tabs
-        value={value}
-        onChange={handleChange}
-        className="tab-content"
-        centered
-      >
-        <Tab label="Pending" className=".custom-tab" />
-        <Tab label="Approve" className=".custom-tab"/>
-        <Tab label="Loan" className=".custom-tab"/>
-        <Tab label="Return" className=".custom-tab"/>
+    <Box className="tabContent-box">
+      <Tabs value={currentTab} onChange={handleTabChange} centered>
+        <Tab label="Pending" />
+        <Tab label="Approved" />
+        <Tab label="Loaned" />
+        <Tab label="Completed" />
       </Tabs>
-      <ReservationFilter />
-      <ReservationList currentTab={value} message={getTabMessage()} />
+
+      <ReservationFilter
+        status={statusMap[currentTab]}
+        page={currentPage}
+        size={15}
+        onResults={handleFilterResults}
+      />
+
+      <ReservationList
+        currentTab={currentTab}
+        reservations={reservations}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        onPageChange={handlePageChange}
+      />
     </Box>
   );
 }
