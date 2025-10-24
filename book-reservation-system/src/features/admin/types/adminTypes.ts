@@ -9,7 +9,7 @@ export interface AddBookDetails {
   bookTitle: string;
   bookDescription: string;
   bookAuthor: string;
-  coverImageUrl: string | File;
+  coverImage: string | File;
   noOfCopies: number;
   isbnCode: string;
   category: BookCategory;

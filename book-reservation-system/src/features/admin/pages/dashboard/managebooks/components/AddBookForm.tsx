@@ -42,7 +42,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       bookTitle: "",
       bookDescription: "",
       bookAuthor: "",
-      coverImageUrl: "",
+      coverImage: "",
       noOfCopies: 1,
       isbnCode: "",
     },
@@ -184,7 +184,9 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     formData.append("Isbn", data.isbnCode);
 
     if (coverBase64) {
-      formData.append("CoverImageUrl", coverBase64);
+      formData.append("CoverImage", coverFile as Blob);
+    } else if (data.coverImage) {
+      formData.append("CoverImage", data.coverImage);
     }
 
     return formData;
@@ -250,7 +252,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
               variant="contained"
               color="primary"
               onClick={handleISBNSearch}
-              disabled={loading}
+              disabled={loading} className="addBookFormBtns"
             >
               {loading ? "Searching..." : "Search"}
             </Button>
@@ -333,22 +335,60 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                 <Controller
                   name="bookDescription"
                   control={control}
-                  rules={{ required: "Description is required" }}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      label="Description"
-                      multiline
-                      minRows={3}
-                      required
-                      size="small"
-                    />
+                  rules={{
+                    required: "Description is required",
+                    maxLength: {
+                      value: 255,
+                      message: "Description cannot exceed 255 characters",
+                    },
+                  }}
+                  render={({ field, fieldState: { error } }) => (
+                    <Box position="relative">
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label="Description"
+                        multiline
+                        minRows={3}
+                        required
+                        size="small"
+                        error={!!error}
+                        helperText={
+                          error ? (
+                            error.message
+                          ) : (
+                            <span
+                              style={{
+                                color: (field.value?.length || 0) >= 255 ? "red" : "gray",
+                              }}
+                            >
+                              {field.value?.length || 0}/255
+                            </span>
+                          )
+                        }
+                        inputProps={{
+                          maxLength: 255,
+                        }}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value.length <= 255) {
+                            field.onChange(value);
+                          }
+                        }}
+                      />
+                    </Box>
+
                   )}
                 />
               </Grid>
 
-              <Grid size={6}>
+
+              <Grid
+                size={12}
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+              >
                 <Box
                   className="uploadImagePreview"
                   onClick={() => fileRef.current?.click()}
@@ -359,15 +399,28 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   sx={{
-                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`, backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent", width: 180,
+                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`,
+                    backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent",
+                    width: 180,
+                    height: 210,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    borderRadius: 2,
+                    cursor: "pointer",
                   }}
                 >
                   {previewUrl ? (
                     <Box className="imagePreviewBox">
-                      <img className="previewImage" src={previewUrl} alt="Uploaded Preview" />
+                      <img
+                        style={{ width: "100%", maxHeight: "220px", objectFit: "cover", borderRadius: "8px" }}
+                        className="previewImage"
+                        src={previewUrl}
+                        alt="Uploaded Preview"
+                      />
                     </Box>
                   ) : (
-                    <Box className="plusIcon">
+                    <Box className="plusIcon" textAlign="center">
                       <IconButton>
                         <AddIcon fontSize="large" color="primary" />
                       </IconButton>
@@ -385,14 +438,15 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   />
                 </Box>
               </Grid>
+
             </Grid>
 
             <Box className="addBookBtn">
-              <Button onClick={handleCancel} variant="outlined" color="inherit">
+              <Button onClick={handleCancel} variant="outlined" color="inherit" className="addBookFormBtns">
                 Cancel
               </Button>
-              <Button type="submit" variant="contained" color="primary">
-                Save Book
+              <Button type="submit" variant="contained" color="primary" className="addBookFormBtns">
+                Save
               </Button>
             </Box>
           </form>
