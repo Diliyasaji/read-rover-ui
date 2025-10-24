@@ -49,10 +49,15 @@ const notificationsSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
+
+    setUnreadCount: (state, action: PayloadAction<number>) => {
+      state.unreadCount = action.payload;
+    },
+
   },
 });
 
-export const { setNotifications, setLoading, markAsRead, clearNotifications } =
+export const { setNotifications, setLoading, markAsRead, clearNotifications, setUnreadCount } =
   notificationsSlice.actions;
 
 export default notificationsSlice.reducer;

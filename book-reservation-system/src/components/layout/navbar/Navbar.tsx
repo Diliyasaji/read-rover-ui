@@ -47,12 +47,12 @@ const Navbar = ({
   const [anchorUser, setAnchorUser] = useState<null | HTMLElement>(null);
   const [anchorNotif, setAnchorNotification] = useState<null | HTMLElement>(null);
 
-  const { fetchNotifications } = useNotifications();
+  const { fetchNotifications, fetchUnreadCount } = useNotifications();
 
   useEffect(() => {
-    fetchNotifications();
-  }, []); 
-  
+    fetchUnreadCount();
+  }, []);
+
   const getInitials = (name: string) =>
     name
       .split(" ")

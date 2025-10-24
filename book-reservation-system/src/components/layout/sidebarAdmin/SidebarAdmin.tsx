@@ -7,7 +7,7 @@ import AssignmentIcon from "@mui/icons-material/Assignment";
 import { styled } from "@mui/material/styles";
 import './SidebarAdmin.css';
 import { collapsedWidth } from "../../../constants/sidebar";
-
+import QueryStatsIcon from '@mui/icons-material/QueryStats';
 const StyledDrawer = styled(Drawer, {
   shouldForwardProp: (prop) => prop !== "open" && prop !== "drawerWidth",
 })<{ open: boolean; drawerWidth: number }>(({ theme, open, drawerWidth }) => ({
@@ -54,7 +54,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
   const items = [
     { text: "Home", icon: <DashboardIcon />, path: "/home" },
     { text: "Manage Books", icon: <MenuBookIcon />, path: "/ManageBooks" },
-    { text: "Reports & Analytics", icon: <AssignmentIcon />, path: "/Reports" },
+    { text: "Reports & Analytics", icon: <QueryStatsIcon />, path: "/Reports" },
     { text: "Reservation Overview", icon: <AssignmentIcon />, path: "/Reservations" },
   ];
 

@@ -18,6 +18,7 @@ import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 import Signup from "./features/auth/components/signUp";
 import ProtectedRoute from "./components/ProtectedRoutes";
 import LoadingRoutes from "./components/common/LoadingRoutes";
+import SnackbarContainer from "./components/common/snackbarContainer";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -27,7 +28,7 @@ export default function App() {
   const drawerWidth = 240;
 
   const [authChecked, setAuthChecked] = useState(false);
-    const [minTimePassed, setMinTimePassed] = useState(false);
+  const [minTimePassed, setMinTimePassed] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setMinTimePassed(true), 1700);
@@ -70,87 +71,91 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={isAuthenticated ? <Navigate to="/home" /> : <Navigate to="/login" />} />
+    <>
+      <Routes>
+        <Route path="/" element={isAuthenticated ? <Navigate to="/home" /> : <Navigate to="/login" />} />
 
-      <Route path="/login" element={isAuthenticated ? <Navigate to="/home" /> : <LoginPage />} />
+        <Route path="/login" element={isAuthenticated ? <Navigate to="/home" /> : <LoginPage />} />
 
-      <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={<Signup />} />
 
-      <Route
-        path="/home"
-        element={
-          <ProtectedRoute>
-            <Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute>
+              <Home sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute>
-            <AdminDashboardPage />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/catalog"
-        element={
-          <ProtectedRoute>
-            <CatalogPage />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/catalog"
+          element={
+            <ProtectedRoute>
+              <CatalogPage />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/super-admin"
-        element={
-          <ProtectedRoute>
-            <SuperAdminDashboard />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/super-admin"
+          element={
+            <ProtectedRoute>
+              <SuperAdminDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/ManageBooks"
-        element={
-          <ProtectedRoute>
-            <ManageBooks
-              sidebarOpen={sidebarOpen}
-              drawerWidth={drawerWidth}
-              setSidebarOpen={setSidebarOpen}
-            />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/ManageBooks"
+          element={
+            <ProtectedRoute>
+              <ManageBooks
+                sidebarOpen={sidebarOpen}
+                drawerWidth={drawerWidth}
+                setSidebarOpen={setSidebarOpen}
+              />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/Reservations"
-        element={
-          <ProtectedRoute>
-            <Reservations
-              sidebarOpen={sidebarOpen}
-              drawerWidth={drawerWidth}
-              setSidebarOpen={setSidebarOpen}
-            />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/Reservations"
+          element={
+            <ProtectedRoute>
+              <Reservations
+                sidebarOpen={sidebarOpen}
+                drawerWidth={drawerWidth}
+                setSidebarOpen={setSidebarOpen}
+              />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route
-        path="/Reports"
-        element={
-          <ProtectedRoute>
-            <Reports
-              sidebarOpen={sidebarOpen}
-              drawerWidth={drawerWidth}
-              setSidebarOpen={setSidebarOpen}
-            />
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
+        <Route
+          path="/Reports"
+          element={
+            <ProtectedRoute>
+              <Reports
+                sidebarOpen={sidebarOpen}
+                drawerWidth={drawerWidth}
+                setSidebarOpen={setSidebarOpen}
+              />
+            </ProtectedRoute>
+          }
+        />
+
+      </Routes>
+      <SnackbarContainer />
+    </>
   );
 }
