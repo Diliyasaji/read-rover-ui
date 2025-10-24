@@ -26,8 +26,6 @@ import {
 import "./AddCopiesDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 
-
-
 const AddCopiesDialog = ({
   open,
   bookId,
@@ -41,7 +39,7 @@ const AddCopiesDialog = ({
   onAdded?: (res: AddBookCopiesResponse) => void;
   onClose: () => void;
 }) => {
-  const [count, setCount] = useState<number>(1);
+  const [count, setCount] = useState<string>("");
   const [snack, setSnack] = useState<{
     open: boolean;
     msg: string;
@@ -56,7 +54,7 @@ const AddCopiesDialog = ({
 
   useEffect(() => {
     if (!open || !bookId) return;
-    setCount(1);
+    setCount("0");
     (async () => {
       setFetchingCount(true);
       try {
@@ -85,6 +83,15 @@ const AddCopiesDialog = ({
       setSnack({ open: true, msg: "Enter a whole number > 0", sev: "warning" });
       return;
     }
+    if (!Number.isInteger(copiesToAdd)) {
+      setCount("No. of copies must be a whole number");
+      return;
+    }
+    if (copiesToAdd < 1 || copiesToAdd > 20) {
+      setCount("No. of copies to be added should be between 1 to 20");
+      return;
+    }
+    setCount("");
     openConfirm("add");
   };
 
@@ -182,9 +189,18 @@ const AddCopiesDialog = ({
                   label="Add Copies"
                   type="number"
                   value={count}
-                  onChange={(e) => setCount(Number(e.target.value))}
+                  onChange={(e) => {
+                    const v = e.target.value === "" ? "" : Number(e.target.value);
+                    const n = typeof v === "number" ? v : NaN;
+                    setCount(Number.isFinite(n) ? n : (e.target.value === "" ? ("" as any) : count));
+                    if (!Number.isInteger(n)) setCount("No. of copies must be a whole number");
+                    else if (n < 1 || n > 20) setCount("No. of copies to be added should be between 1 to 20");
+                    else setCount("");
+                  }}
                   fullWidth
                   inputProps={{ min: 1, step: 1 }}
+                  error={ !!count }
+                  helperText={count || "Enter a number between 1 to 20"}
                 />
               </Grid>
             </Grid>
@@ -203,7 +219,7 @@ const AddCopiesDialog = ({
               >
                 Cancel
               </Button>
-              <Button variant="contained" type="submit" disabled={loading}>
+              <Button variant="contained" type="submit" disabled={loading || !!count}>
                 {loading ? <CircularProgress size={20} /> : "Add"}
               </Button>
             </Stack>

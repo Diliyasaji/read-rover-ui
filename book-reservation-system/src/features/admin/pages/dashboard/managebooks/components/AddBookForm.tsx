@@ -281,25 +281,6 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   )}
                 />
               </Grid>
-
-              <Grid size={6}>
-                <Controller
-                  name="noOfCopies"
-                  control={control}
-                  rules={{ required: true, min: 1 }}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      label="Number of Copies"
-                      type="number"
-                      inputProps={{ min: 1 }}
-                      required
-                      size="small"
-                    />
-                  )}
-                />
-              </Grid>
               <Grid size={6}>
                 <Controller
                   name="category"
