@@ -302,9 +302,13 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             )}
             {currentTab === ReservationStatus.Loaned && (
               <Box className="detailRow">
-                <Typography className="detailLabel">Loaned Date</Typography>
+                <Typography className="detailLabel">Due Date</Typography>
                 <Typography className="detailValue" title={loanedDate}>
-                  {loanedDate.slice(0, 10)}
+                  {loanedDate
+                    ? new Date(new Date(loanedDate).getTime() + 30 * 24 * 60 * 60 * 1000) // add 30 days
+                      .toISOString()
+                      .slice(0, 10) // YYYY-MM-DD
+                    : "N/A"}
                 </Typography>
               </Box>
             )}
