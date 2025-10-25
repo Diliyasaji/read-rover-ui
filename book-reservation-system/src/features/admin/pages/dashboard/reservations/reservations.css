@@ -88,8 +88,6 @@
   width: 100%;
 }
 
-
-
 .listContentBox {
   padding: 100px;
   text-align: center;
@@ -118,7 +116,11 @@
   padding: 8px 12px;
   transition: background-color 0.2s ease;
 }
-
+.tabContentBox{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 .reservationCard:last-child {
   border-bottom: none;
 }
@@ -179,7 +181,7 @@
 .previewContainer {
   position: relative;
   width: 60px;
-  height: 80px;
+  height: 100px;
   cursor: pointer;
 }
 
@@ -209,18 +211,16 @@
   cursor: not-allowed;
 }
 
-/* Action container for Pending / Loan / Return buttons */
 .reservationCardActions {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: start;
   align-items: end;
   gap: 8px;
   margin-left: auto;
-  height: 180px;
+  height: 190px;
 }
 
-/* For grouped buttons inside Approved tab (Approve + Cancel) */
 .actionButtonsApprove {
   display: flex;
   justify-content: flex-end;
@@ -360,8 +360,7 @@
 .completedImageContainer {
   display: flex;
   flex-direction: column;
-  align-items: center;
-
+  /* align-items: center; */
 }
 
 .completedImage{
@@ -370,16 +369,28 @@
 }
 
 .imageLabel {
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 5px;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  margin-bottom: 5px !important;
+  text-align: left;
+}
+.snackbarZ{
+  position: absolute;
+  z-index: 999 !important;
+}
+.dateRow{
+  width: 120px !important;
+  display: flex;
+  gap: 10px;
+  flex-direction: row;
 }
 
 @media (max-width: 768px) {
   .reservationCardContainer {
-    grid-template-columns: 1fr;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
     padding: 20px;
+    max-width: 300px;
   }
 
   .bookCoverImage {
@@ -392,5 +403,26 @@
 
   .loanStatus {
     margin: 12px auto 0 auto;
+  }
+  .reservationUpload {
+    display: flex;
+    flex-direction: row;
+    height: 70px;
+    margin-left: auto;
+  }
+  .uploadBtn{
+    width: 100px !important;
+  }
+  .filterBox{
+    max-width: 300px;
+    height: 400px;
+  }
+  .tabContentBox{
+    width: 300px !important;
+    font-size: 12px !important;
+  }
+  .tabStatus{
+    width: 300px !important;
+    overflow: scroll;
   }
 }

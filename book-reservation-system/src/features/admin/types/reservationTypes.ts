@@ -1,4 +1,3 @@
-// Reservation card props for UI
 export interface ReservationCardProps {
   reservationId: number;
   bookId: number;
@@ -9,15 +8,17 @@ export interface ReservationCardProps {
   bookCopyId?: string;
   isbn: string;
   createdDate: string;
+  loanedDate: string;
+  decisionDate: string;
   currentTab: number;
   beforeImage?: string;
+  completedDate?: string;
   afterImage?: string;
   onApprove?: () => void;
   onLoaned?: () => void;
   onReturn?: () => void;
 }
 
-// Base reservation structure returned from API
 export interface ReservationBase {
   id: number;
   userId: number;
@@ -33,15 +34,16 @@ export interface ReservationBase {
   dueDate?: string | null;
   username: string;
   createdDate: string;
+   loanedDate: string;
+  decisionDate: string;
+  completedDate?: string;
 }
 
-// Extended reservation for listing with optional names
 export interface ReservationList extends ReservationBase {
   userFirstName?: string;
   userLastName?: string;
 }
 
-// Frontend reservation format
 export interface Reservation {
   reservationId?: number;
   id: number;
@@ -56,6 +58,9 @@ export interface Reservation {
   bookName: string;
   isbn: string;
   requestedDate?: string;
+  loanedDate: string;
+  decisionDate: string;
+  completedDate?: string;
   beforeImage?: string;
   afterImage?: string;
 }
@@ -68,10 +73,9 @@ export interface ReservationFilterRequest {
   size?: number;
   fromDate?: string;
   toDate?: string;
-  sortOrder?: "" | "asc";
+  sortOrder?: "" | "oldestToNewest";
 }
 
-// Reservation list props for component
 export interface ReservationListProps {
   currentTab: number;
   message?: string;
@@ -81,8 +85,7 @@ export interface ReservationListProps {
   onPageChange?: (newPage: number) => void;
 }
 
-// Status change interfaces
-export interface ChangedBookStatusLoaned {
+export interface ChangedBookStatusApprove {
   reservationId: number;
   bookId: number;
 }
@@ -92,7 +95,7 @@ export interface ChangedBookStatusReject {
   bookId: number;
 }
 
-export interface ChangedBookStatusReturned {
+export interface ChangedBookStatusLoaned {
   reservationId: number;
   bookId: number;
   beforeImageUrl?: File;
@@ -104,14 +107,12 @@ export interface ChangedBookStatusCompleted {
   afterImageUrl?: File;
 }
 
-// API response for status change
 export interface ChangeStatusResponse extends ReservationBase {
   statusId: number;
   updatedBy?: string;
   createdBy?: string;
 }
 
-// Enums for reservation status and actions
 export enum ReservationStatus {
   Pending = 0,
   Approved = 1,

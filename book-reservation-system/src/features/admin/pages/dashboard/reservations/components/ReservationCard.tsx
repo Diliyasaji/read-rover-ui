@@ -18,10 +18,10 @@ import {
 } from "../../../../types/reservationTypes";
 import {
   changeStatusApproveToLoanedApi,
-  changeStatusLoanedToReturnedApi,
-  changeStatusReturnedToCompletedApi,
   changeStatusRejectedApi,
   changeStatusCancelApi,
+  changeStatusLoanedToCompletedApi,
+  changeStatusPendingToApproveApi,
 } from "../../../../services/reservationService";
 
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
@@ -32,6 +32,7 @@ import {
   googleUrl,
 } from "../../../../../../shared/constants/constant";
 import { AppDispatch } from "../../../../../../redux/store";
+import { dueDateParse } from "../../../../../../Global.Helper";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   reservationId,
@@ -48,6 +49,9 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   afterImage,
   onApprove,
   onLoaned,
+  decisionDate,
+  completedDate,
+  loanedDate,
   onReturn,
 }) => {
 
@@ -55,7 +59,8 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   const [previewImg, setPreviewImg] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [isCancelSuccess, setIsCancelSuccess] = useState(false);
-
+  const [submittingCancel, setSubmittingCancel] = useState(false);
+  const [submittingLoan, setSubmittingLoan] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ReservationAction | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -70,15 +75,13 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   const [pendingStatus, setPendingStatus] = useState<PendingStatus>(PendingStatus.None);
 
   const dispatch = useDispatch<AppDispatch>();
-
+  console.log(decisionDate, 'decisionDate');
   useEffect(() => {
     setIsApprovedComplete(!!beforeImage);
     setIsLoanedComplete(!!afterImage);
 
-    // Reset uploaded file and preview when tab changes
     setUploadedFile(null);
-    
-    // Set preview based on current tab and existing images
+
     if (currentTab === ReservationStatus.Approved && beforeImage) {
       setPreviewImg(beforeImage);
     } else if (currentTab === ReservationStatus.Loaned && afterImage) {
@@ -86,8 +89,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     } else {
       setPreviewImg("");
     }
-    
-    // Reset file input
+
     if (fileRef.current) {
       fileRef.current.value = "";
     }
@@ -123,7 +125,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
 
       if (confirmAction === ReservationAction.Loan) {
         const payload = { reservationId, bookId, beforeImageUrl: uploadedFile };
-        response = await changeStatusLoanedToReturnedApi(payload);
+        response = await changeStatusApproveToLoanedApi(payload);
 
         if (response.isSuccess) {
           setSnackBar({
@@ -137,7 +139,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         }
       } else if (confirmAction === ReservationAction.Return) {
         const payload = { reservationId, bookId, afterImageUrl: uploadedFile };
-        response = await changeStatusReturnedToCompletedApi(payload);
+        response = await changeStatusLoanedToCompletedApi(payload);
 
         if (response.isSuccess) {
           setSnackBar({
@@ -166,7 +168,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     try {
       setSubmitting(true);
       const payload = { reservationId, bookId };
-      const response = await changeStatusApproveToLoanedApi(payload);
+      const response = await changeStatusPendingToApproveApi(payload);
 
       if (response.isSuccess) {
         setSnackBar({
@@ -254,7 +256,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       <Box className="reservationCardContainer">
         <Box className="bookCoverSection">
           <img
-          loading="lazy"
+            loading="lazy"
             src={
               coverImage &&
                 (coverImage.startsWith(googleUrl) || coverImage.startsWith(blobUrl))
@@ -266,7 +268,6 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
           />
         </Box>
         <Box className="bookDetailsSectionMain">
-
           <Box className="bookDetailsSection">
             <Typography maxWidth={"400px"} className="bookTitle" title={bookName}>{bookName}</Typography>
             <hr className="divider" />
@@ -284,22 +285,49 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
               </Typography>
             </Box>
 
-            <Box className="detailRow">
-              <Typography className="detailLabel">Requested Date</Typography>
-              <Typography noWrap className="detailValue" title={createdDate}>
-                {createdDate}
-              </Typography>
-            </Box>
+            {currentTab === ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Requested Date</Typography>
+                <Typography className="detailValue" title={createdDate}>
+                  {createdDate}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Approved && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Approved Date</Typography>
+                <Typography className="detailValue" title={decisionDate}>
+                  {decisionDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Due Date</Typography>
+                <Typography className="detailValue" title={loanedDate}>
+                  {dueDateParse(loanedDate, 30) || "N/A"}
+                </Typography>
+              </Box>
+            )}
+            {completedDate && currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Returned Date</Typography>
+                <Typography className="detailValue" title={completedDate}>
+                  {completedDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
 
-            <Box className="detailRow">
-              <Typography className="detailLabel">Copy ID</Typography>
-              <Typography noWrap className="detailValue" title={bookCopyId ?? "N/A"}>
-                {bookCopyId ?? "N/A"}
-              </Typography>
-            </Box>
+            {currentTab !== ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Copy ID</Typography>
+
+                <Typography noWrap className="detailValue" title={bookCopyId ?? "N/A"}>
+                  {bookCopyId ?? "N/A"}
+                </Typography>
+              </Box>
+            )}
           </Box>
-
-
         </Box>
 
         {currentTab === ReservationStatus.Completed && (
@@ -307,14 +335,14 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             <Box className="completedImages">
               {beforeImage && (
                 <Box className="completedImageContainer">
-                  <Typography className="imageLabel">Before</Typography>
-                  <img loading="lazy" src={beforeImage} alt="Before condition" className="completedImage" />
+                  <Typography className="imageLabel">Before Image:</Typography>
+                  <img loading="lazy" src={beforeImage} alt="Before condition" className="bookCoverImage" />
                 </Box>
               )}
               {afterImage && (
                 <Box className="completedImageContainer">
-                  <Typography className="imageLabel">After</Typography>
-                  <img loading="lazy" src={afterImage} alt="After condition" className="completedImage" />
+                  <Typography className="imageLabel">After Image:</Typography>
+                  <img loading="lazy" src={afterImage} alt="After condition" className="bookCoverImage" />
                 </Box>
               )}
             </Box>
@@ -338,7 +366,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                     <input
                       type="file"
                       hidden
-                      accept="image/*"
+                      accept="image/jpeg, image/png"
                       ref={fileRef}
                       onChange={handleImageChange}
                       disabled={
@@ -374,7 +402,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                   <input
                     type="file"
                     hidden
-                    accept="image/*"
+                    accept="image/jpeg, image/png"
                     ref={fileRef}
                     onChange={handleImageChange}
                     disabled={
@@ -393,19 +421,27 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                   <Box className="actionButtonsApprove">
                     <Button
                       variant="contained"
-                      onClick={handleCancelreq}
-                      disabled={submitting || isCancelSuccess}
+                      onClick={async () => {
+                        setSubmittingCancel(true);
+                        await handleCancelreq();
+                        setSubmittingCancel(false);
+                      }}
+                      disabled={submittingCancel || isCancelSuccess}
                       className="approveBtn"
                     >
-                      {submitting ? "Processing..." : isCancelSuccess ? "Canceled" : "Cancel"}
+                      {submittingCancel ? "Processing..." : isCancelSuccess ? "Canceled" : "Cancel"}
                     </Button>
                     <Button
                       variant="contained"
-                      onClick={() => openConfirmDialog(ReservationAction.Loan)}
+                      onClick={async () => {
+                        setSubmittingLoan(true);
+                        openConfirmDialog(ReservationAction.Loan);
+                        setSubmittingLoan(false);
+                      }}
                       className="approveBtn"
-                      disabled={!isActionEnabled || submitting}
+                      disabled={!isActionEnabled || submittingLoan}
                     >
-                      {submitting ? "Processing..." : "Approve"}
+                      {submittingLoan ? "Processing..." : "Loan"}
                     </Button>
                   </Box>
                 )
@@ -422,15 +458,15 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                     className="approveBtn"
                     disabled={!isActionEnabled || submitting}
                   >
-                    {submitting ? "Processing..." : "Loan"}
+                    {submitting ? "Processing..." : "Return"}
                   </Button>
                 )
               )}
             </Box>
           )}
 
-        <Box className="reservationCardActions" >
-          {currentTab === ReservationStatus.Pending && (
+        {currentTab === ReservationStatus.Pending && (
+          <Box className="reservationCardActions" >
             <>
               <Button
                 variant="contained"
@@ -451,12 +487,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                 {pendingStatus === PendingStatus.Rejected ? "Rejected" : "Reject"}
               </Button>
             </>
-          )}
-        </Box>
-        {currentTab === ReservationStatus.Completed && (
-          <Button variant="contained" disabled className="completedBtn">
-            Returned
-          </Button>
+          </Box>
         )}
       </Box>
 
@@ -475,6 +506,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         autoHideDuration={4000}
         onClose={() => setSnackBar({ ...snackBar, open: false })}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+
       >
         <Alert
           severity={snackBar.sev}

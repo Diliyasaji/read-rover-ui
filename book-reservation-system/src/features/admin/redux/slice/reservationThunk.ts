@@ -10,17 +10,14 @@ import {
 import {
   ChangedBookStatusLoaned,
   ChangedBookStatusReject,
-  ChangedBookStatusReturned,
   ChangedBookStatusCompleted,
   Reservation,
   ChangeStatusResponse,
+  ChangedBookStatusApprove,
 
 } from "../../types/reservationTypes";
 import { changeStatusToApprove, getAllApprovedBooks, getAllPendingBooks } from "../../services/reservationService";
 import { AppDispatch } from "../../../../redux/store";
-import { axiosInstanceReservation } from "../../../../service/interceptor/Interceptor";
-import { ApiResponse } from "../../types/adminTypes";
-  
 
 const mapReservationData = (data: any[]): Reservation[] =>
   data.map((item: any) => ({
@@ -33,15 +30,22 @@ const mapReservationData = (data: any[]): Reservation[] =>
     username: `${item.userFirstName} ${item.userLastName}`,
     bookName: item.bookTitle,
     isbn: item.isbn || "",
-    requestedDate: new Date(item.createdDate).toLocaleDateString(),
-    beforeImage: item.BeforeImageUrl,
-    afterImage: item.AfterImageUrl ,
-    coverImageUrl: item.coverImageUrl,
+    requestedDate: item.createdDate
+      ? new Date(item.createdDate).toLocaleDateString()
+      : "N/A",
+    beforeImage: item.BeforeImageUrl || "",
+    afterImage: item.AfterImageUrl || "",
+    coverImageUrl: item.coverImageUrl || "",
     createdDate: item.createdDate,
     bookCopyId: item.bookCopyId,
     bookTitle: item.bookTitle,
-    userFirstName: item.userFirstName
+    userFirstName: item.userFirstName,
+
+    decisionDate: new Date(item.decisionDate).toLocaleDateString(),
+    loanedDate: new Date(item.loanedDate).toLocaleDateString(),
+    completedDate: new Date(item.completedDate).toLocaleDateString(),
   }));
+
  export const fetchPendingReservations = () => async (dispatch: AppDispatch) => {
   try {
     dispatch(setLoading(true));
@@ -87,10 +91,10 @@ export const approveReservationThunk =
   };
 
 export const approveReservation =
-  (payload: ChangedBookStatusLoaned) => async (dispatch: AppDispatch) => {
+  (payload: ChangedBookStatusApprove) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusApproveToLoanedApi(payload);
+      const response = await reservationService.changeStatusPendingToApproveApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {
@@ -102,10 +106,10 @@ export const approveReservation =
   };
 
 export const loanReservation =
-  (payload: ChangedBookStatusReturned) => async (dispatch: AppDispatch) => {
+  (payload: ChangedBookStatusLoaned) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusLoanedToReturnedApi(payload);
+      const response = await reservationService.changeStatusApproveToLoanedApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {
@@ -121,7 +125,7 @@ export const completeReservation =
   (payload: ChangedBookStatusCompleted) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusReturnedToCompletedApi(payload);
+      const response = await reservationService.changeStatusLoanedToCompletedApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {

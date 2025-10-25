@@ -60,6 +60,9 @@ export default function ReservationList({
             bookName={res.bookTitle || ""}
             isbn={res.isbn || ""}
             bookCopyId={res.bookCopyId}
+            loanedDate={res.loanedDate || ""}
+            completedDate={res.completedDate || ""}
+            decisionDate={res.decisionDate || ""}
             createdDate={new Date(res.createdDate).toLocaleDateString()}
             currentTab={currentTab}
             beforeImage={res.beforeImage}

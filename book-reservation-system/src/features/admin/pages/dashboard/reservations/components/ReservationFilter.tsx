@@ -10,6 +10,7 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  Button,
 } from "@mui/material";
 import { Reservation } from "../../../../types/reservationTypes";
 
@@ -20,33 +21,42 @@ interface ReservationFilterProps {
   onResults: (results: Reservation[], totalPages: number) => void;
 }
 
-export default function ReservationFilter({ status, page = 1, size = 15, onResults }: ReservationFilterProps) {
+export default function ReservationFilter({
+  status,
+  page = 1,
+  size = 15,
+  onResults,
+}: ReservationFilterProps) {
   const [username, setUsername] = useState("");
   const [isbn, setIsbn] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [sortOrder, setSortOrder] = useState<"" | "asc">("");
-  
+  const [sortOrder, setSortOrder] = useState("newest");
+
   const prevStatusRef = useRef(status);
   const isInitialMount = useRef(true);
 
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      handleSearch(1);
+      handleSearch(page);
     } else if (prevStatusRef.current !== status) {
       setUsername("");
       setIsbn("");
       setFromDate("");
       setToDate("");
-      setSortOrder("");
+      setSortOrder("newest");
       prevStatusRef.current = status;
       handleSearch(1);
+    } else {
+      handleSearch(page);
     }
-  }, [status]);
+  }, [status, page]);
 
   const handleSearch = async (currentPage = 1) => {
     try {
+      const sortParam = sortOrder === "oldestToNewest" ? "oldestToNewest" : undefined;
+
       const response = await searchReservations({
         status: status.toLowerCase(),
         Username: username.trim() || undefined,
@@ -55,7 +65,7 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
         size,
         fromDate: fromDate || undefined,
         toDate: toDate || undefined,
-        sortOrder: sortOrder === "" ? undefined : sortOrder,
+        sortOrder: sortParam,
       });
 
       if (response?.isSuccess && response.data?.reservations) {
@@ -71,9 +81,15 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
           createdDate: r.createdDate,
           beforeImage: r.beforeImageUrl,
           afterImage: r.afterImageUrl,
+          decisionDate: r.decisionDate,
+          loanedDate: r.loanedDate,
+          completedDate: r.completedDate,
         }));
 
-        const totalPages = response.data.totalPages && response.data.totalPages > 0 ? response.data.totalPages : 1;
+        const totalPages =
+          response.data.totalPages && response.data.totalPages > 0
+            ? response.data.totalPages
+            : 1;
         onResults(formatted, totalPages);
       } else {
         onResults([], 1);
@@ -85,12 +101,18 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSearch();
+    if (e.key === "Enter") handleSearch(1);
   };
 
   return (
     <Box className="filterBox">
-      <Box className="filterForm" display="flex" gap={2} alignItems="center" flexWrap="wrap">
+      <Box
+        className="filterForm"
+        display="flex"
+        gap={1}
+        alignItems="center"
+        flexWrap="wrap"
+      >
         <TextField
           label="Requested By (Name)"
           placeholder="Enter name"
@@ -101,13 +123,14 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch()}>
+                <IconButton edge="end" onClick={() => handleSearch(1)}>
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
             ),
           }}
         />
+
         <TextField
           label="ISBN"
           placeholder="Enter ISBN"
@@ -115,7 +138,17 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
           value={isbn}
           onChange={(e) => setIsbn(e.target.value)}
           onKeyDown={handleKeyDown}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                  <SearchSharpIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
         />
+
         <TextField
           label="Date From"
           type="date"
@@ -132,24 +165,31 @@ export default function ReservationFilter({ status, page = 1, size = 15, onResul
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
         />
-        <FormControl className="dropDownComponent" size="small" sx={{ minWidth: 180 }}>
+
+        <FormControl className="dropDownComponent" size="small">
           <InputLabel>Sort by order</InputLabel>
-          <Select 
-            className="dropDownComponent"
+          <Select
             value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as "" | "asc")}
+            onChange={(e) => setSortOrder(e.target.value)}
             MenuProps={{
               PaperProps: {
-                sx: {
-                  backgroundColor: "white",
-                },
+                sx: { backgroundColor: "white" },
               },
             }}
           >
-            <MenuItem value="">Newest to Oldest</MenuItem>
-            <MenuItem value="asc">Oldest to Newest</MenuItem>
+            <MenuItem value="newest">Newest to Oldest</MenuItem>
+            <MenuItem value="oldestToNewest">Oldest to Newest</MenuItem>
           </Select>
         </FormControl>
+
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => handleSearch(1)}
+          startIcon={<SearchSharpIcon />}
+        >
+          Search
+        </Button>
       </Box>
     </Box>
   );
