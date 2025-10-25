@@ -19,7 +19,7 @@ module.exports = {
   },
   collectCoverage: false,
   collectCoverageFrom: [
-    "src/**/*.{ts,tsx}",
+    "src/**/*.{tsx}",
     "!src/**/*.d.ts",
     "!src/main.tsx",
     "!src/testSetup.ts",
@@ -28,6 +28,9 @@ module.exports = {
     "!src/types/**/*",
     "!src/**/__tests__/**/*",
     "!src/**/__mocks__/**/*",
+    "src/**/*.tsx",
+    "!src/**/*.test.tsx",
+    "!src/**/*.spec.tsx",
   ],
   coverageDirectory: "coverage",
   coverageReporters: ["text", "lcov", "html", "json-summary"],

@@ -344,23 +344,23 @@ const UpdateBookDialog = ({
 
               <Grid size={12}>
                 <TextField
-                  label="Author"
+                  label="Title"
                   required
-                  value={form.author}
+                  value={form.title}
                   onChange={(e) => {
-                    const v = e.target.value.slice(0, MAX_AUTHOR);
-                    setField("author", v);
+                    const v = e.target.value.slice(0, MAX_TITLE);
+                    setField("title", v);
                     if (v.trim()) {
                       setErrors((p) => {
-                        const { author, ...rest } = p;
+                        const { title, ...rest } = p;
                         return rest;
                       });
                     }
                   }}
-                  onBlur={(e) => setField("author", e.target.value.trim())}
+                  onBlur={(e) => setField("title", e.target.value.trim())}
                   fullWidth
-                  error={!!errors.author}
-                  helperText={errors.author || ""}
+                  error={!!errors.title}
+                  helperText={errors.title || ""}
                 />
               </Grid>
 
