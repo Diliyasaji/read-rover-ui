@@ -32,6 +32,7 @@ import {
   googleUrl,
 } from "../../../../../../shared/constants/constant";
 import { AppDispatch } from "../../../../../../redux/store";
+import { dueDateParse } from "../../../../../../Global.Helper";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   reservationId,
@@ -304,11 +305,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
               <Box className="detailRow">
                 <Typography className="detailLabel">Due Date</Typography>
                 <Typography className="detailValue" title={loanedDate}>
-                  {loanedDate
-                    ? new Date(new Date(loanedDate).getTime() + 30 * 24 * 60 * 60 * 1000) // add 30 days
-                      .toISOString()
-                      .slice(0, 10) // YYYY-MM-DD
-                    : "N/A"}
+                  {dueDateParse(loanedDate, 30) || "N/A"}
                 </Typography>
               </Box>
             )}

@@ -18,9 +18,7 @@ import {
 } from "../../types/reservationTypes";
 import { changeStatusToApprove, getAllApprovedBooks, getAllPendingBooks } from "../../services/reservationService";
 import { AppDispatch } from "../../../../redux/store";
-import { axiosInstanceReservation } from "../../../../service/interceptor/Interceptor";
-import { ApiResponse } from "../../types/adminTypes";
-  
+
 const mapReservationData = (data: any[]): Reservation[] =>
   data.map((item: any) => ({
     id: item.id,
