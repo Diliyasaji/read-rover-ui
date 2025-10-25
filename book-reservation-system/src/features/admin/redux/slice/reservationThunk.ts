@@ -10,10 +10,10 @@ import {
 import {
   ChangedBookStatusLoaned,
   ChangedBookStatusReject,
-  ChangedBookStatusReturned,
   ChangedBookStatusCompleted,
   Reservation,
   ChangeStatusResponse,
+  ChangedBookStatusApprove,
 
 } from "../../types/reservationTypes";
 import { changeStatusToApprove, getAllApprovedBooks, getAllPendingBooks } from "../../services/reservationService";
@@ -87,10 +87,10 @@ export const approveReservationThunk =
   };
 
 export const approveReservation =
-  (payload: ChangedBookStatusLoaned) => async (dispatch: AppDispatch) => {
+  (payload: ChangedBookStatusApprove) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusApproveToLoanedApi(payload);
+      const response = await reservationService.changeStatusPendingToApproveApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {
@@ -102,10 +102,10 @@ export const approveReservation =
   };
 
 export const loanReservation =
-  (payload: ChangedBookStatusReturned) => async (dispatch: AppDispatch) => {
+  (payload: ChangedBookStatusLoaned) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusLoanedToReturnedApi(payload);
+      const response = await reservationService.changeStatusApproveToLoanedApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {
@@ -121,7 +121,7 @@ export const completeReservation =
   (payload: ChangedBookStatusCompleted) => async (dispatch: AppDispatch) => {
     try {
       dispatch(setLoading(true));
-      const response = await reservationService.changeStatusReturnedToCompletedApi(payload);
+      const response = await reservationService.changeStatusLoanedToCompletedApi(payload);
       if (response.isSuccess) {
         dispatch(setLastResponse(response.data || null));
       } else {

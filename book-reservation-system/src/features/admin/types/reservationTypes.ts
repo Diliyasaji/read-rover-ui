@@ -81,8 +81,7 @@ export interface ReservationListProps {
   onPageChange?: (newPage: number) => void;
 }
 
-// Status change interfaces
-export interface ChangedBookStatusLoaned {
+export interface ChangedBookStatusApprove {
   reservationId: number;
   bookId: number;
 }
@@ -92,7 +91,7 @@ export interface ChangedBookStatusReject {
   bookId: number;
 }
 
-export interface ChangedBookStatusReturned {
+export interface ChangedBookStatusLoaned {
   reservationId: number;
   bookId: number;
   beforeImageUrl?: File;

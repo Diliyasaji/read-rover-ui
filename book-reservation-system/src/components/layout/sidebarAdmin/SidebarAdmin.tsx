@@ -58,7 +58,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
   ];
 
   return (
-    <StyledDrawer variant="permanent" open={open} drawerWidth={drawerWidth}>
+    <StyledDrawer  variant="permanent" open={open} drawerWidth={drawerWidth}>
       <Box className="sidebar">
         <List className="sidebarList">
           {items.map((item, index) => {

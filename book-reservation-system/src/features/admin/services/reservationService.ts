@@ -1,6 +1,6 @@
 import { axiosInstanceReservation } from "../../../service/interceptor/Interceptor";
 import { ApiResponse, ApproveBookPayload} from "../types/adminTypes";
-import {ChangedBookStatusReject, ChangedBookStatusLoaned, ChangeStatusResponse, ChangedBookStatusReturned, ChangedBookStatusCompleted, ReservationFilterRequest, ReservationList } from '../../admin/types/reservationTypes';
+import {ChangedBookStatusReject, ChangedBookStatusLoaned, ChangeStatusResponse, ChangedBookStatusCompleted, ReservationFilterRequest, ReservationList, ChangedBookStatusApprove } from '../../admin/types/reservationTypes';
 
 export const getBookAvailability = async (bookId: number): Promise<ApiResponse<number> | null> => {
   try {
@@ -46,8 +46,8 @@ export const getReservationsApi = async (
   return response.data;
 };
 
-export const changeStatusApproveToLoanedApi = async (
-  payload: ChangedBookStatusLoaned
+export const changeStatusPendingToApproveApi = async (
+  payload: ChangedBookStatusApprove
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
   const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
     `/Reservation/approved`,
@@ -57,8 +57,8 @@ export const changeStatusApproveToLoanedApi = async (
 };
 
 
-export const changeStatusLoanedToReturnedApi = async (
-  payload: ChangedBookStatusReturned
+export const changeStatusApproveToLoanedApi = async (
+  payload: ChangedBookStatusLoaned
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
   const formData = new FormData();
   formData.append("reservationId", payload.reservationId.toString());
@@ -79,7 +79,7 @@ export const changeStatusLoanedToReturnedApi = async (
   return response.data;
 };
 
-export const changeStatusReturnedToCompletedApi = async (
+export const changeStatusLoanedToCompletedApi = async (
   payload: ChangedBookStatusCompleted
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
   const formData = new FormData();

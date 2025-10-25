@@ -26,12 +26,12 @@ export default function ReservationStatusTabs() {
   const handleFilterResults = useCallback((results: Reservation[], pages: number) => {
     setReservations(results);
     setTotalPages(pages);
-    setCurrentPage(1);
   }, []);
 
   return (
-    <Box className="tabContent-box">
-      <Tabs value={currentTab} onChange={handleTabChange} centered>
+    <Box className="tabContentBox">
+      <Tabs className="tabStatus" variant="scrollable"
+        scrollButtons="auto" value={currentTab} onChange={handleTabChange} centered>
         <Tab label="Pending" />
         <Tab label="Approved" />
         <Tab label="Loaned" />
