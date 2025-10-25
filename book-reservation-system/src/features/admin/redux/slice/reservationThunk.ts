@@ -21,7 +21,6 @@ import { AppDispatch } from "../../../../redux/store";
 import { axiosInstanceReservation } from "../../../../service/interceptor/Interceptor";
 import { ApiResponse } from "../../types/adminTypes";
   
-
 const mapReservationData = (data: any[]): Reservation[] =>
   data.map((item: any) => ({
     id: item.id,
@@ -33,15 +32,22 @@ const mapReservationData = (data: any[]): Reservation[] =>
     username: `${item.userFirstName} ${item.userLastName}`,
     bookName: item.bookTitle,
     isbn: item.isbn || "",
-    requestedDate: new Date(item.createdDate).toLocaleDateString(),
-    beforeImage: item.BeforeImageUrl,
-    afterImage: item.AfterImageUrl ,
-    coverImageUrl: item.coverImageUrl,
+    requestedDate: item.createdDate
+      ? new Date(item.createdDate).toLocaleDateString()
+      : "N/A",
+    beforeImage: item.BeforeImageUrl || "",
+    afterImage: item.AfterImageUrl || "",
+    coverImageUrl: item.coverImageUrl || "",
     createdDate: item.createdDate,
     bookCopyId: item.bookCopyId,
     bookTitle: item.bookTitle,
-    userFirstName: item.userFirstName
+    userFirstName: item.userFirstName,
+
+    decisionDate: new Date(item.decisionDate).toLocaleDateString(),
+    loanedDate: new Date(item.loanedDate).toLocaleDateString(),
+    completedDate: new Date(item.completedDate).toLocaleDateString(),
   }));
+
  export const fetchPendingReservations = () => async (dispatch: AppDispatch) => {
   try {
     dispatch(setLoading(true));

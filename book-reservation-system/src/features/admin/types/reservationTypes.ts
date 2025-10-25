@@ -8,8 +8,11 @@ export interface ReservationCardProps {
   bookCopyId?: string;
   isbn: string;
   createdDate: string;
+  loanedDate: string;
+  decisionDate: string;
   currentTab: number;
   beforeImage?: string;
+  completedDate?: string;
   afterImage?: string;
   onApprove?: () => void;
   onLoaned?: () => void;
@@ -31,6 +34,9 @@ export interface ReservationBase {
   dueDate?: string | null;
   username: string;
   createdDate: string;
+   loanedDate: string;
+  decisionDate: string;
+  completedDate?: string;
 }
 
 export interface ReservationList extends ReservationBase {
@@ -52,6 +58,9 @@ export interface Reservation {
   bookName: string;
   isbn: string;
   requestedDate?: string;
+  loanedDate: string;
+  decisionDate: string;
+  completedDate?: string;
   beforeImage?: string;
   afterImage?: string;
 }
@@ -64,7 +73,7 @@ export interface ReservationFilterRequest {
   size?: number;
   fromDate?: string;
   toDate?: string;
-  sortOrder?: "" | "asc";
+  sortOrder?: "" | "oldestToNewest";
 }
 
 export interface ReservationListProps {

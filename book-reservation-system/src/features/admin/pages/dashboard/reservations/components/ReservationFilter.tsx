@@ -55,7 +55,7 @@ export default function ReservationFilter({
 
   const handleSearch = async (currentPage = 1) => {
     try {
-      const sortParam = sortOrder === "asc" ? "asc" : undefined;
+      const sortParam = sortOrder === "oldestToNewest" ? "oldestToNewest" : undefined;
 
       const response = await searchReservations({
         status: status.toLowerCase(),
@@ -81,6 +81,9 @@ export default function ReservationFilter({
           createdDate: r.createdDate,
           beforeImage: r.beforeImageUrl,
           afterImage: r.afterImageUrl,
+          decisionDate: r.decisionDate,
+          loanedDate: r.loanedDate,
+          completedDate: r.completedDate,
         }));
 
         const totalPages =
@@ -175,7 +178,7 @@ export default function ReservationFilter({
             }}
           >
             <MenuItem value="newest">Newest to Oldest</MenuItem>
-            <MenuItem value="asc">Oldest to Newest</MenuItem>
+            <MenuItem value="oldestToNewest">Oldest to Newest</MenuItem>
           </Select>
         </FormControl>
 

@@ -48,6 +48,9 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   afterImage,
   onApprove,
   onLoaned,
+  decisionDate,
+  completedDate,
+  loanedDate,
   onReturn,
 }) => {
 
@@ -71,7 +74,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   const [pendingStatus, setPendingStatus] = useState<PendingStatus>(PendingStatus.None);
 
   const dispatch = useDispatch<AppDispatch>();
-
+  console.log(decisionDate, 'decisionDate');
   useEffect(() => {
     setIsApprovedComplete(!!beforeImage);
     setIsLoanedComplete(!!afterImage);
@@ -281,19 +284,48 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
               </Typography>
             </Box>
 
-            <Box className="detailRow">
-              <Typography className="detailLabel">Requested Date</Typography>
-              <Typography noWrap className="detailValue" title={createdDate}>
-                {createdDate}
-              </Typography>
-            </Box>
+            {currentTab === ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Requested Date</Typography>
+                <Typography className="detailValue" title={createdDate}>
+                  {createdDate}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Approved && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Approved Date</Typography>
+                <Typography className="detailValue" title={decisionDate}>
+                  {decisionDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Loaned Date</Typography>
+                <Typography className="detailValue" title={loanedDate}>
+                  {loanedDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
+            {completedDate && currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Returned Date</Typography>
+                <Typography className="detailValue" title={completedDate}>
+                  {completedDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
 
-            <Box className="detailRow">
-              <Typography className="detailLabel">Copy ID</Typography>
-              <Typography noWrap className="detailValue" title={bookCopyId ?? "N/A"}>
-                {bookCopyId ?? "N/A"}
-              </Typography>
-            </Box>
+            {currentTab !== ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Copy ID</Typography>
+
+                <Typography noWrap className="detailValue" title={bookCopyId ?? "N/A"}>
+                  {bookCopyId ?? "N/A"}
+                </Typography>
+              </Box>
+            )}
           </Box>
         </Box>
 
@@ -432,8 +464,8 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
             </Box>
           )}
 
-          {currentTab === ReservationStatus.Pending && (
-        <Box className="reservationCardActions" >
+        {currentTab === ReservationStatus.Pending && (
+          <Box className="reservationCardActions" >
             <>
               <Button
                 variant="contained"
@@ -454,8 +486,8 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                 {pendingStatus === PendingStatus.Rejected ? "Rejected" : "Reject"}
               </Button>
             </>
-        </Box>
-          )}
+          </Box>
+        )}
       </Box>
 
       <ConfirmDialog
@@ -471,7 +503,6 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       <Snackbar
         open={snackBar.open}
         autoHideDuration={4000}
-        className="snackbarZ"
         onClose={() => setSnackBar({ ...snackBar, open: false })}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
 
