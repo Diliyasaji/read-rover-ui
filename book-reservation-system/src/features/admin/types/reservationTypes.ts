@@ -1,4 +1,3 @@
-// Reservation card props for UI
 export interface ReservationCardProps {
   reservationId: number;
   bookId: number;
@@ -17,7 +16,6 @@ export interface ReservationCardProps {
   onReturn?: () => void;
 }
 
-// Base reservation structure returned from API
 export interface ReservationBase {
   id: number;
   userId: number;
@@ -35,13 +33,11 @@ export interface ReservationBase {
   createdDate: string;
 }
 
-// Extended reservation for listing with optional names
 export interface ReservationList extends ReservationBase {
   userFirstName?: string;
   userLastName?: string;
 }
 
-// Frontend reservation format
 export interface Reservation {
   reservationId?: number;
   id: number;
@@ -71,7 +67,6 @@ export interface ReservationFilterRequest {
   sortOrder?: "" | "asc";
 }
 
-// Reservation list props for component
 export interface ReservationListProps {
   currentTab: number;
   message?: string;
@@ -103,14 +98,12 @@ export interface ChangedBookStatusCompleted {
   afterImageUrl?: File;
 }
 
-// API response for status change
 export interface ChangeStatusResponse extends ReservationBase {
   statusId: number;
   updatedBy?: string;
   createdBy?: string;
 }
 
-// Enums for reservation status and actions
 export enum ReservationStatus {
   Pending = 0,
   Approved = 1,
