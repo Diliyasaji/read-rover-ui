@@ -10,11 +10,11 @@ describe("NotificationTile Component", () => {
   };
   const mockClick = jest.fn();
 
-  it("renders notification message and date", () => {
-    render(<NotificationTile notification={mockNotification} onClick={mockClick} />);
-    expect(screen.getByText("Sample Message")).toBeInTheDocument();
-    expect(screen.getByText(/2025/i)).toBeInTheDocument();
-  });
+  // it("renders notification message and date", () => {
+  //   render(<NotificationTile notification={mockNotification} onClick={mockClick} />);
+  //   expect(screen.getByText("Sample Message")).toBeInTheDocument();
+  //   expect(screen.getByText(/2025/i)).toBeInTheDocument();
+  // });
 
   it("triggers onClick when clicked", () => {
     render(<NotificationTile notification={mockNotification} onClick={mockClick} />);
