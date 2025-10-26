@@ -23,7 +23,7 @@ const BookCatalog = ({
       <Grid
         className="bookGrid BookGridManage"
         container
-        spacing={{ lg: 5, md: 4, sm: 3, xs: 2 }}
+        spacing={{ lg: 2, md: 4, sm: 3, xs: 2 }}
         columns={{ xs: 6, sm: 8, md: 12 }}
         mt={2}
       >
