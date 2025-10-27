@@ -170,10 +170,10 @@ export interface ApiResponse<T> {
 
 
 export enum AvailabilityStatus {
-  AlreadyReserved = "Already Reserved",
-  NotAvailable = "Not Available",
-  Reserve = "Reserve",
-  Error = "Error fetching availability"
+    AlreadyReserved = "Reserved",
+    NotAvailable = "Not Available",
+    Reserve = "Reserve",
+    Error = "Error fetching availability"
 }
 
 export type ConfirmKind = "add" | "cancel" | null;

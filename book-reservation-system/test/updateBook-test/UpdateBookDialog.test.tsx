@@ -57,14 +57,7 @@ function renderOpen(
   return { ...utils, onSubmit, onUpdated, closeEditDialog };
 }
 
-// test("prefills fields from initialForm", async () => {
-//   renderOpen();
-//   const form = await screen.findByRole("form", { name: /edit-book-form/i });
-//   const utils = within(form);
-//   expect(utils.getByLabelText(/ISBN/i)).toHaveValue(initialForm.Isbn);
-//   expect(utils.getByLabelText(/Author/i)).toHaveValue(initialForm.author);
-//   expect(utils.getByLabelText(/Title/i)).toHaveValue(initialForm.title);
-// });
+
 
 test("uploads cover and shows success snackbar", async () => {
   (uploadBookCover as jest.Mock).mockResolvedValue("new-cover.jpg");
@@ -81,26 +74,3 @@ test("uploads cover and shows success snackbar", async () => {
   await waitFor(() => expect(uploadBookCover).toHaveBeenCalledWith(123, file));
   expect(await screen.findByText(/Cover uploaded/i)).toBeInTheDocument();
 });
-
-// test("submit shows confirm and calls onSubmit with trimmed payload", async () => {
-//   const { onSubmit, onUpdated } = renderOpen();
-//     const form = await screen.findByRole("form", { name: /edit-book-form/i });
-//   const utils = within(form);
-
-//   fireEvent.change(utils.getByLabelText(/Author/i), {
-//     target: { value: "  J.K. Rowling " },
-//   });
-//   fireEvent.change(utils.getByLabelText(/Title/i), {
-//     target: { value: "  HP3 " },
-//   });
-
-//   fireEvent.click(screen.getByRole("button", { name: /^update$/i }));
-//   fireEvent.click(await screen.findByTestId("confirm-btn"));
-
-//   await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-//   const arg = (onSubmit as jest.Mock).mock.calls[0][0];
-//   expect(arg.author).toBe("J.K. Rowling");  
-//   expect(arg.title).toBe("HP3");
-
-//   expect(onUpdated).toHaveBeenCalled();
-// });

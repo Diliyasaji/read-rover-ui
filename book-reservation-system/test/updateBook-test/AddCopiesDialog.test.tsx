@@ -55,40 +55,9 @@ describe("AddCopiesDialog", () => {
   test("shows current available count", async () => {
     render(<AddCopiesDialog open bookId={42} onClose={jest.fn()} />);
 
-    // wait for the service call and for the loading spinner to disappear
     await waitFor(() => expect(getAvailableCount).toHaveBeenCalledWith(42));
     await waitFor(() => expect(screen.queryByRole("progressbar")).not.toBeInTheDocument());
-    // find numeric values in the dialog and assert our mocked value is present
     const nums = await screen.findAllByText(/\d+/);
     expect(nums.map((n) => n.textContent)).toContain("7");
   });
-
-  // test("confirms and calls addCopiesByAdmin; triggers onAdded and onClose", async () => {
-  //   const onClose = jest.fn();
-  //   const onAdded = jest.fn();
-  //   render(<AddCopiesDialog open bookId={99} onClose={onClose} onAdded={onAdded} />);
-
-  //   const user = userEvent.setup();
-
-  //   // target the actual input element rendered by MUI (role=spinbutton)
-  //   const input = screen.getByRole("spinbutton", { name: /Add Copies/i });
-
-  //   await user.clear(input);
-  //   await user.type(input, "5");
-
-  //   await user.click(screen.getByRole("button", { name: /^add$/i }));
-
-  //   const confirmBtn = await screen.findByTestId("confirm-btn");
-  //   await user.click(confirmBtn);
-
-  //   // wait for the service to be called
-  //   await waitFor(() => expect(addCopiesByAdmin).toHaveBeenCalledWith(99, { addCopies: 5 }));
-  //   // ensure any error snackbar is gone (component finished its success path)
-  //   await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
-  //   // now assert callbacks were invoked
-  //   await waitFor(() => {
-  //     expect(onAdded).toHaveBeenCalled();
-  //     expect(onClose).toHaveBeenCalled();
-  //   });
-  // });
 });

@@ -7,16 +7,20 @@ interface Props {
   setPage: (page: number) => void;
 }
 
-const BookPagination: React.FC<Props> = ({ totalPages, page, setPage }) => (
-  <Box className="paginationContainer">
-    <Pagination
-      className="pagination"
-      count={totalPages}
-      page={page}
-      onChange={(_, newPage) => setPage(newPage)}
-      color="primary"
-    />
-  </Box>
-);
+const BookPagination: React.FC<Props> = ({ totalPages, page, setPage }) => {
+  if (totalPages <= 1) return null;
+
+  return (
+    <Box className="paginationContainer">
+      <Pagination
+        className="pagination"
+        count={totalPages}
+        page={page}
+        onChange={(_, newPage) => setPage(newPage)}
+        color="primary"
+      />
+    </Box>
+  );
+};
 
 export default BookPagination;

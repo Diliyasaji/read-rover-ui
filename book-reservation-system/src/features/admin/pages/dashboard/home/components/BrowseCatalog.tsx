@@ -48,7 +48,9 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, authors, category]);
   useEffect(() => {
     const fetchBooks = async () => {
       if (booksData && bookResponse) {
@@ -74,7 +76,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
         if (bookResponse) {
           dispatch(setBooksData({ key: bookResponse, data: data.data }));
         }
-        
+
         setCurrentBooks(data.data);
       } catch (error) {
         dispatch(setError("Failed to fetch books"));
@@ -89,7 +91,7 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
   return (
     <>
-      <Box      
+      <Box
         component="main"
         className="homeMain"
         sx={{

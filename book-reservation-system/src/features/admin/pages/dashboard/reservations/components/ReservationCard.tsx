@@ -5,6 +5,7 @@ import {
   Button,
   Snackbar,
   Alert,
+  CircularProgress,
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
@@ -429,7 +430,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                       disabled={submittingCancel || isCancelSuccess}
                       className="approveBtn"
                     >
-                      {submittingCancel ? "Processing..." : isCancelSuccess ? "Canceled" : "Cancel"}
+                      {submittingCancel ? (<CircularProgress size={20} color="inherit" />) : isCancelSuccess ? "Canceled" : "Cancel"}
                     </Button>
                     <Button
                       variant="contained"
@@ -441,7 +442,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                       className="approveBtn"
                       disabled={!isActionEnabled || submittingLoan}
                     >
-                      {submittingLoan ? "Processing..." : "Loan"}
+                      {submittingLoan ? (<CircularProgress size={20} color="inherit" />) : "Loan"}
                     </Button>
                   </Box>
                 )
@@ -458,7 +459,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
                     className="approveBtn"
                     disabled={!isActionEnabled || submitting}
                   >
-                    {submitting ? "Processing..." : "Return"}
+                    {submitting ? (<CircularProgress size={20} color="inherit" />) : "Return"}
                   </Button>
                 )
               )}

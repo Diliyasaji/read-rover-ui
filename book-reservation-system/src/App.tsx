@@ -78,6 +78,7 @@ export default function App() {
         <Route path="/login" element={isAuthenticated ? <Navigate to="/home" /> : <LoginPage />} />
 
         <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<Navigate to="/home" replace />} />
 
         <Route
           path="/home"
