@@ -144,13 +144,32 @@ export default function ReservationFilter({
           }}
         />
 
+        <TextField
+          label="ISBN"
+          placeholder="Enter ISBN"
+          size="small"
+          value={isbn}
+          onChange={(e) => setIsbn(e.target.value)}
+          onKeyDown={handleKeyDown}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                  <SearchSharpIcon />
+                </IconButton>
+              </InputAdornment>
+            ),
+          }}
+        />
+
         <LocalizationProvider dateAdapter={AdapterDateFns}>
           <DatePicker
             label="Date From"
+            sx={{ width: 180 }}
             value={fromDate ? new Date(fromDate) : null}
             onChange={(newValue) => {
               if (!newValue) return setFromDate("");
-              const formatted = newValue.toISOString().split("T")[0];
+              const formatted = format(newValue, "yyyy-MM-dd");
               if (formatted > today || (toDate && formatted > toDate)) return;
               setFromDate(formatted);
             }}
@@ -165,10 +184,11 @@ export default function ReservationFilter({
 
           <DatePicker
             label="Date To"
+            sx={{ width: 180 }}
             value={toDate ? new Date(toDate) : null}
             onChange={(newValue) => {
               if (!newValue) return setToDate("");
-              const formatted = newValue.toISOString().split("T")[0];
+              const formatted = format(newValue, "yyyy-MM-dd");
               if (formatted > today || (fromDate && formatted < fromDate))
                 return;
               setToDate(formatted);
@@ -186,8 +206,10 @@ export default function ReservationFilter({
         </LocalizationProvider>
 
         <FormControl className="dropDownComponent" size="small">
-          <InputLabel>Sort by order</InputLabel>
+          <InputLabel id="sort-order">Sort by order</InputLabel>
           <Select
+            labelId="sort-order"
+            label="Sort by order"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
             MenuProps={{
