@@ -11,6 +11,9 @@ import {
   MenuItem,
   Select,
   Button,
+  Snackbar,
+  Alert,
+  Portal
 } from "@mui/material";
 import { Reservation } from "../../../../types/reservationTypes";
 
@@ -32,9 +35,49 @@ export default function ReservationFilter({
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
+    "error"
+  );
 
   const prevStatusRef = useRef(status);
   const isInitialMount = useRef(true);
+
+  const showSnackbar = (message: string, severity: "success" | "error") => {
+    setSnackbarMessage(message);
+    setSnackbarSeverity(severity);
+    setSnackbarOpen(true);
+  };
+
+  const handleIsbnChange = (value: string) => {
+    const digitsOnly = value.replace(/\D/g, "");
+    if (digitsOnly.length <= 13) {
+      setIsbn(digitsOnly);
+    } else {
+      showSnackbar("ISBN cannot be more than 13 digits.", "error");
+    }
+  };
+
+  const validateIsbn = (): boolean => {
+    if (isbn && !/^\d+$/.test(isbn)) {
+      showSnackbar("ISBN can only contain digits.", "error");
+      return false;
+    }
+    if (isbn.length > 13) {
+      showSnackbar("ISBN cannot be more than 13 digits.", "error");
+      return false;
+    }
+    return true;
+  };
+
+  const validateUsername = (): boolean => {
+    if (username.length > 100) {
+      showSnackbar("Requested By name cannot exceed 100 characters.", "error");
+      return false;
+    }
+    return true;
+  };
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -101,7 +144,10 @@ export default function ReservationFilter({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSearch(1);
+    if (e.key === "Enter") {
+      if (!validateIsbn() || !validateUsername()) return;
+      handleSearch(1);
+    }
   };
 
   return (
@@ -118,12 +164,27 @@ export default function ReservationFilter({
           placeholder="Enter name"
           size="small"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e) => {
+            if (e.target.value.length <= 100) {
+              setUsername(e.target.value);
+            } else {
+              showSnackbar(
+                "Requested By name cannot exceed 100 characters.",
+                "error"
+              );
+            }
+          }}
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                <IconButton
+                  edge="end"
+                  onClick={() => {
+                    if (!validateUsername()) return;
+                    handleSearch(1);
+                  }}
+                >
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
@@ -136,12 +197,18 @@ export default function ReservationFilter({
           placeholder="Enter ISBN"
           size="small"
           value={isbn}
-          onChange={(e) => setIsbn(e.target.value)}
+          onChange={(e) => handleIsbnChange(e.target.value)}
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                <IconButton
+                  edge="end"
+                  onClick={() => {
+                    if (!validateIsbn() || !validateUsername()) return;
+                    handleSearch(1);
+                  }}
+                >
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
@@ -167,10 +234,11 @@ export default function ReservationFilter({
         />
 
         <FormControl className="dropDownComponent" size="small">
-          <InputLabel>Sort by order</InputLabel>
+          <InputLabel shrink>Sort by order</InputLabel>
           <Select
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
+            label="Sort by order"
             MenuProps={{
               PaperProps: {
                 sx: { backgroundColor: "white" },
@@ -191,6 +259,20 @@ export default function ReservationFilter({
           Search
         </Button>
       </Box>
+      <Portal>
+        <Snackbar
+          open={snackbarOpen}
+          autoHideDuration={4000}
+          onClose={() => setSnackbarOpen(false)}
+          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+          sx={{
+            position: "fixed",
+            zIndex: (theme) => theme.zIndex.modal + 10,
+          }}
+        >
+          <Alert severity={snackbarSeverity}>{snackbarMessage}</Alert>
+        </Snackbar>
+      </Portal>
     </Box>
   );
 }

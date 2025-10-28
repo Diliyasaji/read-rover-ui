@@ -26,7 +26,6 @@ import {
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import { MAX_DESCRIPTION_LENGTH, MIN_TRUNCATE_LENGTH } from "../../../../../../shared/constants/constant";
-
 interface AddBookFormProps {
   onClose: () => void;
 }
@@ -38,6 +37,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     getValues,
     formState: { errors },
   } = useForm<AddBookDetails>({
+    mode: "onChange",
     defaultValues: {
       bookTitle: "",
       bookDescription: "",
@@ -121,6 +121,16 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       showSnackbar("Please enter an ISBN number", "error");
       return;
     }
+    if (!/^\d+$/.test(isbnCode)) {
+      showSnackbar("ISBN can't have alphabets", "error");
+      return;
+    }
+
+    if (isbnCode.length !== 13) {
+      showSnackbar("ISBN must be exactly 13 digits", "error");
+      return;
+    }
+
     setLoading(true);
     try {
       const existingBookResponse = await getBookByIsbn(isbnCode);
@@ -144,31 +154,45 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       setLoading(false);
     }
   };
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
 
-    setCoverFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+  if (!["image/png", "image/jpeg"].includes(file.type)) {
+    showSnackbar("Only PNG and JPG image formats are allowed.", "error");
+    e.target.value = ""; // clear invalid file
+    return;
+  }
 
-    const reader = new FileReader();
-    reader.onloadend = () => setCoverBase64(reader.result as string);
-    reader.readAsDataURL(file);
-  };
+  setCoverFile(file);
+  setPreviewUrl(URL.createObjectURL(file));
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file?.type.startsWith("image/")) {
-      setPreviewUrl(URL.createObjectURL(file));
-      setCoverFile(file);
+  const reader = new FileReader();
+  reader.onloadend = () => setCoverBase64(reader.result as string);
+  reader.readAsDataURL(file);
+};
 
-      const reader = new FileReader();
-      reader.onloadend = () => setCoverBase64(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
+const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  e.preventDefault();
+  setIsDragging(false);
+
+  const file = e.dataTransfer.files?.[0];
+  if (!file) return;
+
+  if (!["image/png", "image/jpeg"].includes(file.type)) {
+    showSnackbar("Only PNG and JPG image formats are allowed.","error");
+    setSnackbarOpen(true);
+    return;
+  }
+
+  setCoverFile(file);
+  setPreviewUrl(URL.createObjectURL(file));
+
+  const reader = new FileReader();
+  reader.onloadend = () => setCoverBase64(reader.result as string);
+  reader.readAsDataURL(file);
+};
+
 
   const onSubmit = (data: AddBookDetails) => {
     setFormDataState(data);
@@ -245,6 +269,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   error={!!errors.isbnCode}
                   helperText={errors.isbnCode?.message}
                   size="small"
+                  inputProps={{ maxLength: 13 }}
                 />
               )}
             />
@@ -264,12 +289,25 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                 <Controller
                   name="bookTitle"
                   control={control}
-                  rules={{ required: "Title is required" }}
+                  rules={{
+                    required: "Title is required",
+                    maxLength: { value: 100, message: "Title can’t exceed 100 characters" },
+                  }}
                   render={({ field }) => (
-                    <TextField {...field} fullWidth label="Title" required size="small" />
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label="Title"
+                      required
+                      error={!!errors.bookTitle}
+                      helperText={errors.bookTitle?.message}
+                      size="small"
+                      inputProps={{ maxLength: 100 }}
+                    />
                   )}
                 />
               </Grid>
+
 
               <Grid size={6}>
                 <Controller
@@ -277,7 +315,15 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   control={control}
                   rules={{ required: "Author is required" }}
                   render={({ field }) => (
-                    <TextField {...field} fullWidth label="Author" required size="small" />
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label="Author"
+                      required
+                      error={!!errors.bookAuthor}
+                      helperText={errors.bookAuthor?.message}
+                      inputProps={{ maxlength: 100 }}
+                      size="small" />
                   )}
                 />
               </Grid>
@@ -413,7 +459,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/png, image/jpeg"
                     style={{ display: "none" }}
                     onChange={handleImageChange}
                   />
