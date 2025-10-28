@@ -13,7 +13,7 @@ import {
   Button,
 } from "@mui/material";
 import { Reservation } from "../../../../types/reservationTypes";
-
+import { format } from "date-fns";
 interface ReservationFilterProps {
   status: string;
   page?: number;
@@ -35,6 +35,14 @@ export default function ReservationFilter({
 
   const prevStatusRef = useRef(status);
   const isInitialMount = useRef(true);
+
+  const today = format(new Date(), "yyyy-MM-dd");
+
+  useEffect(() => {
+    if (toDate && fromDate && toDate < fromDate) {
+      setToDate("");
+    }
+  }, [fromDate]);
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -155,7 +163,14 @@ export default function ReservationFilter({
           size="small"
           InputLabelProps={{ shrink: true }}
           value={fromDate}
-          onChange={(e) => setFromDate(e.target.value)}
+          onChange={(e) =>{
+            const value = e.target.value;
+            if (value > today) return ;
+            setFromDate(value);
+          }}
+          inputProps={{
+            max: today,
+          }}
         />
         <TextField
           label="Date To"
@@ -163,7 +178,16 @@ export default function ReservationFilter({
           size="small"
           InputLabelProps={{ shrink: true }}
           value={toDate}
-          onChange={(e) => setToDate(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (value > today || (fromDate && value < fromDate )) return ;
+            setToDate(value);
+          }}
+          inputProps={{
+            max: today,
+            min: fromDate || "",
+          }}
+          disabled ={fromDate === today }
         />
 
         <FormControl className="dropDownComponent" size="small">

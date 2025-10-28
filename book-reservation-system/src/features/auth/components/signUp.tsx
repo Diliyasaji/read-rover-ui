@@ -47,6 +47,7 @@ export const Signup = () => {
                 email: data.user.email,
                 token,
                 role: data.user.role,
+                id: data.user.id,
             }));
 
             navigate("/home");
