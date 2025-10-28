@@ -1,36 +1,22 @@
 import { Box, Typography } from "@mui/material";
-import {  Notification } from "../types";
+import { Notification } from "../types";
 import "../../../components/layout/navbar/Navbar.css";
+import { formatToLocalTime } from "../../../utils/dateUtils";
 interface Props {
   notification: Notification;
   onClick: (id: number) => void;
 }
 
 const NotificationTile = ({ notification, onClick }: Props) => {
-  const createdDate = new Date(notification.createdDate + "Z");
+  const formattedDateTime = formatToLocalTime(notification.createdDate);
 
-  const formattedDate = createdDate.toLocaleDateString(undefined, {
-    month: "2-digit",
-    day: "2-digit",
-    year: "numeric",
-  });
-
-  const formattedTime = createdDate.toLocaleTimeString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-
-
+  const [formattedDate, formattedTime] = formattedDateTime.split(",");
 
   return (
     <Box
       onClick={() => onClick(notification.id)}
       className={`notification-card ${notification.isRead ? "read" : "unread"}`}
     >
-
       <Box className="notification-card-content">
         <Box className="notification-card-header">
           {!notification.isRead && <span className="notification-dot" />}
