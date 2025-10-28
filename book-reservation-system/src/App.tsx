@@ -93,7 +93,7 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <AdminDashboardPage />
             </ProtectedRoute>
           }
@@ -120,7 +120,7 @@ export default function App() {
         <Route
           path="/ManageBooks"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <ManageBooks
                 sidebarOpen={sidebarOpen}
                 drawerWidth={drawerWidth}
@@ -133,7 +133,7 @@ export default function App() {
         <Route
           path="/Reservations"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <Reservations
                 sidebarOpen={sidebarOpen}
                 drawerWidth={drawerWidth}
@@ -142,20 +142,6 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
-        <Route
-          path="/Reports"
-          element={
-            <ProtectedRoute>
-              <Reports
-                sidebarOpen={sidebarOpen}
-                drawerWidth={drawerWidth}
-                setSidebarOpen={setSidebarOpen}
-              />
-            </ProtectedRoute>
-          }
-        />
-
       </Routes>
       <SnackbarContainer />
     </>

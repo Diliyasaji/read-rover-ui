@@ -150,10 +150,8 @@ const UpdateBookDialog = ({
     const isbn = String(form.Isbn ?? "").trim();
     if (!isbn) {
       error.isbn = "ISBN is required";
-      setSnackBar({ open: true, sev: "error", msg: error.isbn });
     } else if (!/^\d{13}$/.test(isbn)) {
       error.isbn = "ISBN must be exactly 13 digits";
-      setSnackBar({ open: true, sev: "error", msg: error.isbn });
     }
 
     else if (!title) {
@@ -173,11 +171,9 @@ const UpdateBookDialog = ({
       Number.isNaN(Number(category))
     ) {
       error.category = "Category is required";
-      setSnackBar({ open: true, sev: "error", msg: error.category });
     }
     if (description.length > MAX_DESC) {
       error.description = `Description must be ≤ ${MAX_DESC} characters`;
-      setSnackBar({ open: true, sev: "error", msg: error.description });
     }
     setErrors(error);
     if (Object.keys(error).length > 0) {

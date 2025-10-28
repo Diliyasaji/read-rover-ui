@@ -114,7 +114,7 @@ export const Signup = () => {
                             onChange={(e) => handleFirstNameChange(e.target.value)}
                             error={!!firstNameError}
                             helperText={firstNameError}
-                            inputProps={{ maxLength: 51 }}
+                            inputProps={{ maxLength: 50 }}
                         />
                         <TextField
                             label="Last Name"
@@ -126,7 +126,7 @@ export const Signup = () => {
                             onChange={(e) => handleLastNameChange(e.target.value)}
                             error={!!lastNameError}
                             helperText={lastNameError}
-                            inputProps={{ maxLength: 51 }}
+                            inputProps={{ maxLength: 50 }}
                         />
                         <TextField
                             label="Email"

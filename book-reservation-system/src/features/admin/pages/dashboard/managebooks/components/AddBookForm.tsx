@@ -121,15 +121,6 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       showSnackbar("Please enter an ISBN number", "error");
       return;
     }
-    if (!/^\d+$/.test(isbnCode)) {
-      showSnackbar("ISBN can't have alphabets", "error");
-      return;
-    }
-
-    if (isbnCode.length !== 13) {
-      showSnackbar("ISBN must be exactly 13 digits", "error");
-      return;
-    }
 
     setLoading(true);
     try {
@@ -154,44 +145,44 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       setLoading(false);
     }
   };
-const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  if (!["image/png", "image/jpeg"].includes(file.type)) {
-    showSnackbar("Only PNG and JPG image formats are allowed.", "error");
-    e.target.value = ""; // clear invalid file
-    return;
-  }
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      showSnackbar("Only PNG and JPG image formats are allowed.", "error");
+      e.target.value = "";
+      return;
+    }
 
-  setCoverFile(file);
-  setPreviewUrl(URL.createObjectURL(file));
+    setCoverFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
 
-  const reader = new FileReader();
-  reader.onloadend = () => setCoverBase64(reader.result as string);
-  reader.readAsDataURL(file);
-};
+    const reader = new FileReader();
+    reader.onloadend = () => setCoverBase64(reader.result as string);
+    reader.readAsDataURL(file);
+  };
 
-const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-  e.preventDefault();
-  setIsDragging(false);
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
 
-  const file = e.dataTransfer.files?.[0];
-  if (!file) return;
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
 
-  if (!["image/png", "image/jpeg"].includes(file.type)) {
-    showSnackbar("Only PNG and JPG image formats are allowed.","error");
-    setSnackbarOpen(true);
-    return;
-  }
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      showSnackbar("Only PNG and JPG image formats are allowed.", "error");
+      setSnackbarOpen(true);
+      return;
+    }
 
-  setCoverFile(file);
-  setPreviewUrl(URL.createObjectURL(file));
+    setCoverFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
 
-  const reader = new FileReader();
-  reader.onloadend = () => setCoverBase64(reader.result as string);
-  reader.readAsDataURL(file);
-};
+    const reader = new FileReader();
+    reader.onloadend = () => setCoverBase64(reader.result as string);
+    reader.readAsDataURL(file);
+  };
 
 
   const onSubmit = (data: AddBookDetails) => {
@@ -259,7 +250,14 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
             <Controller
               name="isbnCode"
               control={control}
-              rules={{ required: "ISBN is required" }}
+              rules={{
+                required: "ISBN is required",
+                validate: (value) => {
+                  if (!/^\d*$/.test(value)) return "ISBN can't have alphabets";
+                  if (value.length !== 13) return "ISBN must be exactly 13 digits";
+                  return true;
+                },
+              }}
               render={({ field }) => (
                 <TextField
                   {...field}
@@ -270,6 +268,15 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                   helperText={errors.isbnCode?.message}
                   size="small"
                   inputProps={{ maxLength: 13 }}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // Allow only digits
+                    if (/^\d*$/.test(value) && value.length <= 13) {
+                      field.onChange(value);
+                    } else if (!/^\d*$/.test(value)) {
+                      field.onChange(value.replace(/\D/g, ""));
+                    }
+                  }}
                 />
               )}
             />
@@ -291,7 +298,7 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                   control={control}
                   rules={{
                     required: "Title is required",
-                    maxLength: { value: 100, message: "Title can’t exceed 100 characters" },
+                    maxLength: { value: 50, message: "Title cannot exceed 50 characters" },
                   }}
                   render={({ field }) => (
                     <TextField
@@ -302,7 +309,11 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                       error={!!errors.bookTitle}
                       helperText={errors.bookTitle?.message}
                       size="small"
-                      inputProps={{ maxLength: 100 }}
+                      inputProps={{ maxLength: 50 }}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value.length <= 50) field.onChange(value);
+                      }}
                     />
                   )}
                 />
@@ -313,7 +324,10 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                 <Controller
                   name="bookAuthor"
                   control={control}
-                  rules={{ required: "Author is required" }}
+                  rules={{
+                    required: "Author is required",
+                    maxLength: { value: 50, message: "Author cannot exceed 50 characters" },
+                  }}
                   render={({ field }) => (
                     <TextField
                       {...field}
@@ -322,8 +336,13 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                       required
                       error={!!errors.bookAuthor}
                       helperText={errors.bookAuthor?.message}
-                      inputProps={{ maxLength: 100 }}
-                      size="small" />
+                      size="small"
+                      inputProps={{ maxLength: 50 }}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value.length <= 50) field.onChange(value);
+                      }}
+                    />
                   )}
                 />
               </Grid>

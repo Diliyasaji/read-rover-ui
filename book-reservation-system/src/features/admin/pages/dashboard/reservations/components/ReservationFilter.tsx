@@ -11,9 +11,6 @@ import {
   MenuItem,
   Select,
   Button,
-  Snackbar,
-  Alert,
-  Portal
 } from "@mui/material";
 import { Reservation } from "../../../../types/reservationTypes";
 import { format } from "date-fns";
@@ -39,51 +36,14 @@ export default function ReservationFilter({
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
-    "error"
-  );
 
   const prevStatusRef = useRef(status);
   const isInitialMount = useRef(true);
 
-  const showSnackbar = (message: string, severity: "success" | "error") => {
-    setSnackbarMessage(message);
-    setSnackbarSeverity(severity);
-    setSnackbarOpen(true);
-  };
-
-  const handleIsbnChange = (value: string) => {
-    const digitsOnly = value.replace(/\D/g, "");
-    if (digitsOnly.length <= 13) {
-      setIsbn(digitsOnly);
-    } else {
-      showSnackbar("ISBN cannot be more than 13 digits.", "error");
-    }
-  };
-
-  const validateIsbn = (): boolean => {
-    if (isbn && !/^\d+$/.test(isbn)) {
-      showSnackbar("ISBN can only contain digits.", "error");
-      return false;
-    }
-    if (isbn.length > 13) {
-      showSnackbar("ISBN cannot be more than 13 digits.", "error");
-      return false;
-    }
-    return true;
-  };
-
-  const validateUsername = (): boolean => {
-    if (username.length > 100) {
-      showSnackbar("Requested By name cannot exceed 100 characters.", "error");
-      return false;
-    }
-    return true;
-  };
-
   const today = format(new Date(), "yyyy-MM-dd");
+
+  const isIsbnValid = /^\d{13}$/.test(isbn) || isbn === "";
+  const isNameValid = username.length <= 100;
 
   useEffect(() => {
     if (toDate && fromDate && toDate < fromDate) {
@@ -157,8 +117,7 @@ export default function ReservationFilter({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      if (!validateIsbn() || !validateUsername()) return;
+    if (e.key === "Enter" && isIsbnValid && isNameValid) {
       handleSearch(1);
     }
   };
@@ -178,15 +137,13 @@ export default function ReservationFilter({
           size="small"
           value={username}
           onChange={(e) => {
-            if (e.target.value.length <= 100) {
-              setUsername(e.target.value);
-            } else {
-              showSnackbar(
-                "Requested By name cannot exceed 100 characters.",
-                "error"
-              );
-            }
+            const value = e.target.value;
+            if (value.length <= 100) setUsername(value);
           }}
+          error={!isNameValid}
+          helperText={
+            !isNameValid ? "Cannot exceed 100 characters." : ""
+          }
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
@@ -194,8 +151,7 @@ export default function ReservationFilter({
                 <IconButton
                   edge="end"
                   onClick={() => {
-                    if (!validateUsername()) return;
-                    handleSearch(1);
+                    if (isNameValid && isIsbnValid) handleSearch(1);
                   }}
                 >
                   <SearchSharpIcon />
@@ -204,13 +160,27 @@ export default function ReservationFilter({
             ),
           }}
         />
-
         <TextField
           label="ISBN"
           placeholder="Enter ISBN"
           size="small"
           value={isbn}
-          onChange={(e) => handleIsbnChange(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (/^\d*$/.test(value) && value.length <= 13) setIsbn(value);
+          }}
+          error={
+            (!/^\d*$/.test(isbn) && isbn !== "") ||
+            (isbn.length > 0 && isbn.length < 13)
+          }
+          helperText={
+            !/^\d*$/.test(isbn) && isbn !== ""
+              ? "ISBN can't contain alphabets."
+              : isbn.length > 0 && isbn.length < 13
+              ? "ISBN must be exactly 13 digits."
+              : ""
+          }
+          inputProps={{ maxLength: 13 }}
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
@@ -218,8 +188,7 @@ export default function ReservationFilter({
                 <IconButton
                   edge="end"
                   onClick={() => {
-                    if (!validateIsbn() || !validateUsername()) return;
-                    handleSearch(1);
+                    if (isIsbnValid && isNameValid) handleSearch(1);
                   }}
                 >
                   <SearchSharpIcon />
@@ -228,7 +197,6 @@ export default function ReservationFilter({
             ),
           }}
         />
-
         <LocalizationProvider dateAdapter={AdapterDateFns}>
           <DatePicker
             label="Date From"
@@ -242,10 +210,7 @@ export default function ReservationFilter({
             }}
             maxDate={toDate ? new Date(toDate) : new Date(today)}
             slotProps={{
-              textField: {
-                size: "small",
-                className: "custom-date-Picker",
-              },
+              textField: { size: "small", className: "custom-date-Picker" },
             }}
           />
 
@@ -264,56 +229,38 @@ export default function ReservationFilter({
             minDate={fromDate ? new Date(fromDate) : undefined}
             maxDate={new Date(today)}
             slotProps={{
-              textField: {
-                size: "small",
-                className: "custom-date-Picker",
-              },
+              textField: { size: "small", className: "custom-date-Picker" },
             }}
           />
         </LocalizationProvider>
-
         <FormControl className="dropDownComponent" size="small">
-          <InputLabel id="sort-order" shrink>Sort by order</InputLabel>
+          <InputLabel id="sort-order" shrink>
+            Sort by order
+          </InputLabel>
           <Select
             labelId="sort-order"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
             label="Sort by order"
             MenuProps={{
-              PaperProps: {
-                sx: { backgroundColor: "white" },
-              },
+              PaperProps: { sx: { backgroundColor: "white" } },
             }}
           >
             <MenuItem value="newest">Newest to Oldest</MenuItem>
             <MenuItem value="oldestToNewest">Oldest to Newest</MenuItem>
           </Select>
         </FormControl>
-
         <Button
           variant="contained"
           color="primary"
-          onClick={() => handleSearch(1)}
+          onClick={() => {
+            if (isIsbnValid && isNameValid) handleSearch(1);
+          }}
           startIcon={<SearchSharpIcon />}
         >
           Search
         </Button>
       </Box>
-      <Portal>
-        <Snackbar
-          open={snackbarOpen}
-          autoHideDuration={4000}
-          onClose={() => setSnackbarOpen(false)}
-          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-          sx={{
-            position: "fixed",
-            zIndex: (theme) => theme.zIndex.modal + 10,
-          }}
-        >
-          <Alert severity={snackbarSeverity}>{snackbarMessage}</Alert>
-        </Snackbar>
-      </Portal>
     </Box>
   );
 }
-
