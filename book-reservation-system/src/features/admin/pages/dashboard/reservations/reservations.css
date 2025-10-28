@@ -426,3 +426,67 @@
     overflow: scroll;
   }
 }
+
+.MuiPickersPopper-root .MuiPaper-root {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+  overflow: hidden !important;
+}
+
+.MuiPickersLayout-root {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.MuiDateCalendar-root {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.MuiPickersCalendarHeader-root {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+}
+
+.MuiDayCalendar-weekDayLabel {
+  color: #555555 !important;
+  font-weight: 500 !important;
+}
+
+.MuiPickersDay-root {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border-radius: 50% !important;
+}
+
+.MuiPickersDay-root:hover {
+  background-color: rgba(242, 124, 54, 0.15) !important;
+}
+
+.MuiPickersDay-root.Mui-disabled {
+  color: #bdbdbd !important;
+  opacity: 0.6 !important;
+}
+
+.MuiPickersArrowSwitcher-button {
+  color: #000000 !important;
+}
+.MuiPickersArrowSwitcher-button:hover {
+  background-color: rgba(242, 124, 54, 0.1) !important;
+}
+
+.MuiPickersCalendarHeader-root::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background-color: #e0e0e0;
+  margin-top: 4px;
+}
+
+.MuiDialog-paper {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}

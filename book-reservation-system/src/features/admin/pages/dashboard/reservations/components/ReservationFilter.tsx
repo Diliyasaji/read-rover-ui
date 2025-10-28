@@ -13,6 +13,10 @@ import {
   Button,
 } from "@mui/material";
 import { Reservation } from "../../../../types/reservationTypes";
+import { format } from "date-fns";
+import { DatePicker } from "@mui/x-date-pickers";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 
 interface ReservationFilterProps {
   status: string;
@@ -36,6 +40,14 @@ export default function ReservationFilter({
   const prevStatusRef = useRef(status);
   const isInitialMount = useRef(true);
 
+  const today = format(new Date(), "yyyy-MM-dd");
+
+  useEffect(() => {
+    if (toDate && fromDate && toDate < fromDate) {
+      setToDate("");
+    }
+  }, [fromDate]);
+
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
@@ -55,7 +67,8 @@ export default function ReservationFilter({
 
   const handleSearch = async (currentPage = 1) => {
     try {
-      const sortParam = sortOrder === "oldestToNewest" ? "oldestToNewest" : undefined;
+      const sortParam =
+        sortOrder === "oldestToNewest" ? "oldestToNewest" : undefined;
 
       const response = await searchReservations({
         status: status.toLowerCase(),
@@ -131,40 +144,46 @@ export default function ReservationFilter({
           }}
         />
 
-        <TextField
-          label="ISBN"
-          placeholder="Enter ISBN"
-          size="small"
-          value={isbn}
-          onChange={(e) => setIsbn(e.target.value)}
-          onKeyDown={handleKeyDown}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch(1)}>
-                  <SearchSharpIcon />
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-        />
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <DatePicker
+            label="Date From"
+            value={fromDate ? new Date(fromDate) : null}
+            onChange={(newValue) => {
+              if (!newValue) return setFromDate("");
+              const formatted = newValue.toISOString().split("T")[0];
+              if (formatted > today || (toDate && formatted > toDate)) return;
+              setFromDate(formatted);
+            }}
+            maxDate={toDate ? new Date(toDate) : new Date(today)}
+            slotProps={{
+              textField: {
+                size: "small",
+                className: "custom-date-Picker",
+              },
+            }}
+          />
 
-        <TextField
-          label="Date From"
-          type="date"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          value={fromDate}
-          onChange={(e) => setFromDate(e.target.value)}
-        />
-        <TextField
-          label="Date To"
-          type="date"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          value={toDate}
-          onChange={(e) => setToDate(e.target.value)}
-        />
+          <DatePicker
+            label="Date To"
+            value={toDate ? new Date(toDate) : null}
+            onChange={(newValue) => {
+              if (!newValue) return setToDate("");
+              const formatted = newValue.toISOString().split("T")[0];
+              if (formatted > today || (fromDate && formatted < fromDate))
+                return;
+              setToDate(formatted);
+            }}
+            disabled={fromDate === today}
+            minDate={fromDate ? new Date(fromDate) : undefined}
+            maxDate={new Date(today)}
+            slotProps={{
+              textField: {
+                size: "small",
+                className: "custom-date-Picker",
+              },
+            }}
+          />
+        </LocalizationProvider>
 
         <FormControl className="dropDownComponent" size="small">
           <InputLabel>Sort by order</InputLabel>
