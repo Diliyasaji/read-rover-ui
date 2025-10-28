@@ -19,6 +19,7 @@ import Signup from "./features/auth/components/signUp";
 import ProtectedRoute from "./components/ProtectedRoutes";
 import LoadingRoutes from "./components/common/LoadingRoutes";
 import SnackbarContainer from "./components/common/snackbarContainer";
+import { UserRole } from "./constants/role";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -92,7 +93,7 @@ export default function App() {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={[UserRole.Admin]}>
               <AdminDashboardPage />
             </ProtectedRoute>
           }
@@ -119,7 +120,7 @@ export default function App() {
         <Route
           path="/ManageBooks"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={[UserRole.Admin]}>
               <ManageBooks
                 sidebarOpen={sidebarOpen}
                 drawerWidth={drawerWidth}
@@ -132,7 +133,7 @@ export default function App() {
         <Route
           path="/Reservations"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <Reservations
                 sidebarOpen={sidebarOpen}
                 drawerWidth={drawerWidth}
@@ -142,18 +143,6 @@ export default function App() {
           }
         />
 
-        <Route
-          path="/Reports"
-          element={
-            <ProtectedRoute>
-              <Reports
-                sidebarOpen={sidebarOpen}
-                drawerWidth={drawerWidth}
-                setSidebarOpen={setSidebarOpen}
-              />
-            </ProtectedRoute>
-          }
-        />
 
       </Routes>
       <SnackbarContainer />
