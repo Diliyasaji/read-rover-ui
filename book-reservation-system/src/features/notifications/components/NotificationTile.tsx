@@ -1,29 +1,27 @@
 import { Box, Typography } from "@mui/material";
 import {  Notification } from "../types";
 import "../../../components/layout/navbar/Navbar.css";
+import { formatUTCToLocalTime } from "../../../utils/dateUtils";
 interface Props {
   notification: Notification;
   onClick: (id: number) => void;
 }
 
 const NotificationTile = ({ notification, onClick }: Props) => {
-  const createdDate = new Date(notification.createdDate + "Z");
+  const createdDate = notification.createdDate;
 
-  const formattedDate = createdDate.toLocaleDateString(undefined, {
+  const formattedDate = formatUTCToLocalTime(createdDate, {
+    year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    year: "numeric",
   });
 
-  const formattedTime = createdDate.toLocaleTimeString("en-IN", {
-    timeZone: "Asia/Kolkata",
+  const formattedTime = formatUTCToLocalTime(createdDate, {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
   });
-
-
-
+  
 
   return (
     <Box

@@ -30,6 +30,7 @@ import {
 } from "../../../../types/adminTypes";
 import "./DeleteCopiesDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
+import { formatUTCToLocalTime } from "../../../../../../utils/dateUtils";
 
 const DeleteCopiesDialog = ({
   open,
@@ -308,7 +309,7 @@ const DeleteCopiesDialog = ({
                           primary={item.bookCopyId}
                           secondary={
                             item.createdDate
-                              ? new Date(item.createdDate).toLocaleString()
+                              ? formatUTCToLocalTime(item.createdDate)
                               : undefined
                           }
                         />
