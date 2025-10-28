@@ -322,7 +322,7 @@ const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
                       required
                       error={!!errors.bookAuthor}
                       helperText={errors.bookAuthor?.message}
-                      inputProps={{ maxlength: 100 }}
+                      inputProps={{ maxLength: 100 }}
                       size="small" />
                   )}
                 />
