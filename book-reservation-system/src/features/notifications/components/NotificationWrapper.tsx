@@ -30,7 +30,12 @@ const NotificationWrapper = () => {
 
   if (loading)
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="100px">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="100px"
+      >
         <CircularProgress />
       </Box>
     );
@@ -61,12 +66,18 @@ const NotificationWrapper = () => {
   return (
     <Box className="notificationPopover">
       <Box className="notification-header">
-        <Typography className="notification-header-title">Notifications</Typography>
+        <Typography className="notification-header-title">
+          Notifications
+        </Typography>
       </Box>
 
       <Box p={0} pt={1}>
         {notifications.map((n: Notification) => (
-          <NotificationTile key={n.id} notification={n} onClick={() => handleMarked(n.id)} />
+          <NotificationTile
+            key={n.id}
+            notification={n}
+            onClick={() => handleMarked(n.id)}
+          />
         ))}
       </Box>
     </Box>

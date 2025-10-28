@@ -1,7 +1,4 @@
-export function formatUTCToLocalTime(
-  utcDateString: string,
-  options?: Intl.DateTimeFormatOptions
-): string {
+export function formatToLocalTime(utcDateString: string): string {
   if (!utcDateString) return "";
 
   const utcString = utcDateString.endsWith("Z")
@@ -10,8 +7,7 @@ export function formatUTCToLocalTime(
 
   const date = new Date(utcString);
 
-  const defaultOptions: Intl.DateTimeFormatOptions = {
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, 
+  const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -20,5 +16,5 @@ export function formatUTCToLocalTime(
     hour12: true,
   };
 
-  return date.toLocaleString("en-IN", { ...defaultOptions, ...options });
+  return date.toLocaleString("en-IN", options);
 }
