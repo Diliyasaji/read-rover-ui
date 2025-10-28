@@ -19,6 +19,7 @@ import Signup from "./features/auth/components/signUp";
 import ProtectedRoute from "./components/ProtectedRoutes";
 import LoadingRoutes from "./components/common/LoadingRoutes";
 import SnackbarContainer from "./components/common/snackbarContainer";
+import { UserRole } from "./constants/role";
 
 export default function App() {
   const dispatch = useDispatch();

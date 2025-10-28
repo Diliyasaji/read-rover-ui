@@ -171,13 +171,14 @@ div.MuiPopover-root .MuiPaper-root.notificationPopover::-webkit-scrollbar-thumb:
 
 .notification-card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-center;
   gap: 8px;
 }
 
 .notification-dot {
   width: 10px;
   height: 10px;
+  margin-top: 5px;
   border-radius: 50%;
   background-color: orange;
   flex-shrink: 0;

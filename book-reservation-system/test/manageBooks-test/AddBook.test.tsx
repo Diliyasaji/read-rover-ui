@@ -44,11 +44,24 @@ describe("AddBookForm Component", () => {
     jest.clearAllMocks();
   });
 
-
-  it("shows an error when searching ISBN without input", async () => {
+  it("shows snackbar error when ISBN is empty", async () => {
     render(<AddBookForm onClose={mockOnClose} />);
     fireEvent.click(screen.getByRole("button", { name: /Search/i }));
     expect(await screen.findByText(/Please enter an ISBN number/i)).toBeInTheDocument();
+  });
+
+  it("shows snackbar error when ISBN contains alphabets", async () => {
+    render(<AddBookForm onClose={mockOnClose} />);
+    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "abcd123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Search/i }));
+    expect(await screen.findByText(/ISBN can't have alphabets/i)).toBeInTheDocument();
+  });
+
+  it("shows snackbar error when ISBN length is not 13", async () => {
+    render(<AddBookForm onClose={mockOnClose} />);
+    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
+    fireEvent.click(screen.getByRole("button", { name: /Search/i }));
+    expect(await screen.findByText(/ISBN must be exactly 13 digits/i)).toBeInTheDocument();
   });
 
   it("opens confirmation modal on Cancel click", async () => {
@@ -63,7 +76,7 @@ describe("AddBookForm Component", () => {
     } as any);
 
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
+    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "1234567890123" } });
     fireEvent.click(screen.getByText(/Search/i));
 
     expect(await screen.findByText(/Book Already exist/i)).toBeInTheDocument();
@@ -94,7 +107,7 @@ describe("AddBookForm Component", () => {
     } as any);
 
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
+    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "1234567890123" } });
     fireEvent.click(screen.getByText(/Search/i));
 
     await waitFor(() => {
