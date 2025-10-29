@@ -20,8 +20,29 @@ export const Signup = () => {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | string[]>("");
+    const [firstNameError, setFirstNameError] = useState("");
+    const [lastNameError, setLastNameError] = useState("");
 
     const dispatch = useDispatch();
+
+    const handleFirstNameChange = (value: string) => {
+        if (value.length > 50) {
+            setFirstNameError("First name cannot exceed 50 characters.");
+            return; 
+        } else {
+            setFirstNameError("");
+            setFirstName(value);
+        }
+    };
+    const handleLastNameChange = (value: string) => {
+        if (value.length > 50) {
+            setLastNameError("Last name cannot exceed 50 characters.");
+            return;
+        } else {
+            setLastNameError("");
+            setLastName(value);
+        }
+    };
 
     const handleSignUp = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -47,6 +68,7 @@ export const Signup = () => {
                 email: data.user.email,
                 token,
                 role: data.user.role,
+                id: data.user.id,
             }));
 
             navigate("/home");
@@ -89,7 +111,10 @@ export const Signup = () => {
                             fullWidth
                             margin="normal"
                             value={firstName}
-                            onChange={(e) => setFirstName(e.target.value)}
+                            onChange={(e) => handleFirstNameChange(e.target.value)}
+                            error={!!firstNameError}
+                            helperText={firstNameError}
+                            inputProps={{ maxLength: 50 }}
                         />
                         <TextField
                             label="Last Name"
@@ -98,7 +123,10 @@ export const Signup = () => {
                             fullWidth
                             margin="normal"
                             value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
+                            onChange={(e) => handleLastNameChange(e.target.value)}
+                            error={!!lastNameError}
+                            helperText={lastNameError}
+                            inputProps={{ maxLength: 50 }}
                         />
                         <TextField
                             label="Email"

@@ -42,6 +42,9 @@ export default function ReservationFilter({
 
   const today = format(new Date(), "yyyy-MM-dd");
 
+  const isIsbnValid = /^\d{13}$/.test(isbn) || isbn === "";
+  const isNameValid = username.length <= 100;
+
   useEffect(() => {
     if (toDate && fromDate && toDate < fromDate) {
       setToDate("");
@@ -114,7 +117,9 @@ export default function ReservationFilter({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSearch(1);
+    if (e.key === "Enter" && isIsbnValid && isNameValid) {
+      handleSearch(1);
+    }
   };
 
   return (
@@ -131,37 +136,67 @@ export default function ReservationFilter({
           placeholder="Enter name"
           size="small"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (value.length <= 100) setUsername(value);
+          }}
+          error={!isNameValid}
+          helperText={
+            !isNameValid ? "Cannot exceed 100 characters." : ""
+          }
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                <IconButton
+                  edge="end"
+                  onClick={() => {
+                    if (isNameValid && isIsbnValid) handleSearch(1);
+                  }}
+                >
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
             ),
           }}
         />
-
         <TextField
           label="ISBN"
           placeholder="Enter ISBN"
           size="small"
           value={isbn}
-          onChange={(e) => setIsbn(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (/^\d*$/.test(value) && value.length <= 13) setIsbn(value);
+          }}
+          error={
+            (!/^\d*$/.test(isbn) && isbn !== "") ||
+            (isbn.length > 0 && isbn.length < 13)
+          }
+          helperText={
+            !/^\d*$/.test(isbn) && isbn !== ""
+              ? "ISBN can't contain alphabets."
+              : isbn.length > 0 && isbn.length < 13
+              ? "ISBN must be exactly 13 digits."
+              : ""
+          }
+          inputProps={{ maxLength: 13 }}
           onKeyDown={handleKeyDown}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={() => handleSearch(1)}>
+                <IconButton
+                  edge="end"
+                  onClick={() => {
+                    if (isIsbnValid && isNameValid) handleSearch(1);
+                  }}
+                >
                   <SearchSharpIcon />
                 </IconButton>
               </InputAdornment>
             ),
           }}
         />
-
         <LocalizationProvider dateAdapter={AdapterDateFns}>
           <DatePicker
             label="Date From"
@@ -175,10 +210,7 @@ export default function ReservationFilter({
             }}
             maxDate={toDate ? new Date(toDate) : new Date(today)}
             slotProps={{
-              textField: {
-                size: "small",
-                className: "custom-date-Picker",
-              },
+              textField: { size: "small", className: "custom-date-Picker" },
             }}
           />
 
@@ -197,36 +229,33 @@ export default function ReservationFilter({
             minDate={fromDate ? new Date(fromDate) : undefined}
             maxDate={new Date(today)}
             slotProps={{
-              textField: {
-                size: "small",
-                className: "custom-date-Picker",
-              },
+              textField: { size: "small", className: "custom-date-Picker" },
             }}
           />
         </LocalizationProvider>
-
         <FormControl className="dropDownComponent" size="small">
-          <InputLabel id="sort-order">Sort by order</InputLabel>
+          <InputLabel id="sort-order" shrink>
+            Sort by order
+          </InputLabel>
           <Select
             labelId="sort-order"
-            label="Sort by order"
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value)}
+            label="Sort by order"
             MenuProps={{
-              PaperProps: {
-                sx: { backgroundColor: "white" },
-              },
+              PaperProps: { sx: { backgroundColor: "white" } },
             }}
           >
             <MenuItem value="newest">Newest to Oldest</MenuItem>
             <MenuItem value="oldestToNewest">Oldest to Newest</MenuItem>
           </Select>
         </FormControl>
-
         <Button
           variant="contained"
           color="primary"
-          onClick={() => handleSearch(1)}
+          onClick={() => {
+            if (isIsbnValid && isNameValid) handleSearch(1);
+          }}
           startIcon={<SearchSharpIcon />}
         >
           Search

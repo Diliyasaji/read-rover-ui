@@ -69,13 +69,15 @@ const UpdateBookDialog = ({
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<{
     title?: string;
-    author?: string ;
+    author?: string;
     category?: string;
     description?: string;
+    isbn?: string;
   }>({});
 
   const MAX_TITLE = 150;
   const MAX_AUTHOR = 100;
+  const Max_Desc = 255
 
   const categoryOptions = Object.entries(categoryToLabel).map(
     ([id, label]) => ({
@@ -145,13 +147,23 @@ const UpdateBookDialog = ({
     const author = String(form.author ?? "").trim();
     const category = form.category;
     const description = String(form.description ?? "");
-    if (!title) error.title = "Title is required";
-    else if (title.length > MAX_TITLE)
-      error.title = `Title must be ≤ ${MAX_TITLE} characters`;
+    const isbn = String(form.Isbn ?? "").trim();
+    if (!isbn) {
+      error.isbn = "ISBN is required";
+    } else if (!/^\d{13}$/.test(isbn)) {
+      error.isbn = "ISBN must be exactly 13 digits";
+    }
 
-    if (!author) error.author = "Author is required";
-    else if (author.length > MAX_AUTHOR)
+    else if (!title) {
+      error.title = "Title is required";
+    } else if (title.length > MAX_TITLE) {
+      error.title = `Title must be ≤ ${MAX_TITLE} characters`;
+    }
+    else if (!author) {
+      error.author = "Author is required";
+    } else if (author.length > MAX_AUTHOR) {
       error.author = `Author must be ≤ ${MAX_AUTHOR} characters`;
+    }
 
     if (
       category === null ||
@@ -176,7 +188,7 @@ const UpdateBookDialog = ({
   };
 
   const MAX_DESC = 255;
-  const {atLimit } = useCharacterCounter(
+  const { atLimit } = useCharacterCounter(
     form.description,
     MAX_DESC
   );
