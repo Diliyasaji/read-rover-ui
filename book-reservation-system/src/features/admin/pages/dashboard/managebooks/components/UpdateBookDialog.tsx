@@ -27,6 +27,7 @@ import ConfirmDialog from "../../../../../../components/common/ConfirmationModel
 import CharacterCounter from "../../../../../../components/common/characterCount";
 import { useCharacterCounter } from "../../../../../../components/common/useCharacterCounter";
 import { enforeceCharLimit } from "../../../../../../utils/text";
+import LoadingState from "../../../../../../components/common/LoadingState";
 
 const UpdateBookDialog = ({
   open,
@@ -447,6 +448,7 @@ const UpdateBookDialog = ({
         onConfirm={reallySubmit}
         onCancel={() => setConfirmOpen(false)}
       />
+      <LoadingState loading={submitting} />
     </>
   );
 };

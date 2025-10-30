@@ -1,9 +1,9 @@
 import { Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { RootState } from "../redux/store";
 import { JSX } from "react";
-import { UserRole } from "../constants/role";
-import { mapRoleToEnum } from "../utils/roleMapper";
+import { RootState } from "../../redux/store";
+import { mapRoleToEnum } from "../../utils/roleMapper";
+import { UserRole } from "../../constants/role";
  
 interface ProtectedRouteProps {
   children: JSX.Element;

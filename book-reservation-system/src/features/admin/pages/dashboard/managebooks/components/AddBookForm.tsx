@@ -26,6 +26,8 @@ import {
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import { MAX_DESCRIPTION_LENGTH, MIN_TRUNCATE_LENGTH } from "../../../../../../shared/constants/constant";
+import LoadingState from "../../../../../../components/common/LoadingState";
+
 interface AddBookFormProps {
   onClose: () => void;
 }
@@ -57,7 +59,9 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
   const [snackbarSeverity, setSnackbarSeverity] = useState<
     "success" | "error"
   >("success");
+  const [loadingMessage, setLoadingMessage] = useState("Please wait...");
   const [loading, setLoading] = useState(false);
+  const [lodingComponent, setLoadingComponent] = useState(false);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -214,23 +218,28 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
 
   const handleConfirmAction = async () => {
     setConfirmOpen(false);
-
-    if (confirmType === "cancel") {
-      onClose();
-      return;
-    }
-
-    if (confirmType === "save" && formDataState) {
-      try {
+    try {
+      if (confirmType === "cancel") {
+        onClose();
+        return;
+      }
+      if (confirmType === "save" && formDataState) {
+        setLoadingMessage("Saving new book...");
+        setLoadingComponent(true);
         const formData = createBookFormData(formDataState);
         await addBookByAdmin(formData);
         showSnackbar("Book added successfully!", "success");
-        setTimeout(() => onClose(), 1500);
-      } catch (error) {
-        showSnackbar("Failed to add book! Please retry.", "error");
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        onClose();
       }
+    } catch (error) {
+      showSnackbar("Failed to process your request! Please retry.", "error");
+      console.error(error);
+    } finally {
+      setLoadingComponent(false);
     }
   };
+
 
   return (
     <ClickAwayListener
@@ -270,7 +279,6 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   inputProps={{ maxLength: 13 }}
                   onChange={(e) => {
                     const value = e.target.value;
-                    // Allow only digits
                     if (/^\d*$/.test(value) && value.length <= 13) {
                       field.onChange(value);
                     } else if (!/^\d*$/.test(value)) {
@@ -509,6 +517,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
           onConfirm={handleConfirmAction}
           onCancel={() => setConfirmOpen(false)}
         />
+        <LoadingState loading={lodingComponent} message="Saving new book...." />
 
         <Snackbar
           open={snackbarOpen}

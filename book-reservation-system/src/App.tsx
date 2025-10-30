@@ -5,10 +5,8 @@ import { onAuthStateChanged } from "firebase/auth";
 import { Auth } from "./shared/firebase/config";
 import { RootState } from "./redux/store";
 import CatalogPage from "./features/catalog/pages/CatalogPage";
-import SuperAdminDashboard from "./features/superAdmin/pages/SuperAdminDashboard";
 import Home from "./features/admin/pages/dashboard/home/Home";
 import Reservations from "./features/admin/pages/dashboard/reservations/Reservations";
-import Reports from "./features/admin/pages/dashboard/reports/Reports";
 import ManageBooks from "./features/admin/pages/dashboard/managebooks/ManageBooks";
 import AdminDashboardPage from "./features/admin/pages/dashboard/adminDashboardpage";
 import { setAuthToken } from "./service/interceptor/Interceptor";
@@ -16,9 +14,9 @@ import LoginPage from "./features/auth/pages/login/loginPage";
 import { signinAdmin } from "./features/auth/services/authService";
 import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 import Signup from "./features/auth/components/signUp";
-import ProtectedRoute from "./components/ProtectedRoutes";
 import LoadingRoutes from "./components/common/LoadingRoutes";
 import SnackbarContainer from "./components/common/snackbarContainer";
+import ProtectedRoute from "./components/common/ProtectedRoutes";
 import { UserRole } from "./constants/role";
 
 export default function App() {
@@ -107,16 +105,6 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
-        <Route
-          path="/super-admin"
-          element={
-            <ProtectedRoute>
-              <SuperAdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-
         <Route
           path="/ManageBooks"
           element={

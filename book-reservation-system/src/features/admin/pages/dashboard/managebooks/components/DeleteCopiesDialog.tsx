@@ -31,6 +31,7 @@ import {
 import "./DeleteCopiesDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 import { formatToLocalTime } from "../../../../../../utils/dateUtils";
+import LoadingState from "../../../../../../components/common/LoadingState";
 
 const DeleteCopiesDialog = ({
   open,
@@ -57,7 +58,7 @@ const DeleteCopiesDialog = ({
   const selectedIds = useMemo(() => Object.keys(selected), [selected]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
-
+  const [loadingComponent, setLoadingComponent] = useState(false);
   const [snack, setSnack] = useState<{
     open: boolean;
     msg: string;
@@ -149,18 +150,19 @@ const DeleteCopiesDialog = ({
   };
 
   const deleteSelected = async () => {
+    setConfirmOpen(false);
+    setLoadingComponent(true); 
+
     try {
-      setDeleting(true);
       if (delCount === 0) {
         setSnack({
           open: true,
           msg: "Nothing deletable was selected.",
           sev: "info",
         });
-        setDeleting(false);
-        setConfirmOpen(false);
         return;
       }
+
       const res = await deleteCopiesByAdmin(bookId, deletableSelectedIds);
 
       if (res?.isSuccess && res?.data) {
@@ -169,6 +171,7 @@ const DeleteCopiesDialog = ({
             ? "1 copy deleted"
             : `${res.data.deleted} copies deleted`;
         setSnack({ open: true, msg, sev: "success" });
+
         onDeleted?.(res.data.deleted);
         setSelected({});
         await loadCopiesPage();
@@ -194,10 +197,11 @@ const DeleteCopiesDialog = ({
         sev: "error",
       });
     } finally {
+      setLoadingComponent(false); 
       setDeleting(false);
-      setConfirmOpen(false);
     }
   };
+
   const openDeleteConfirmation = () => {
     if (selectedIds.length === 0) {
       setSnack({
@@ -389,6 +393,7 @@ const DeleteCopiesDialog = ({
         onConfirm={deleteSelected}
         onCancel={() => setConfirmOpen(false)}
       />
+      <LoadingState loading={loadingComponent} />
 
       <Snackbar
         open={snack.open}

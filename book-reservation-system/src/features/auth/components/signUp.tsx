@@ -63,12 +63,12 @@ export const Signup = () => {
             const data = await signUpAdmin({ firstName, lastName, role });
 
             dispatch(setUser({
-                firstName: data.user.firstName,
-                lastName: data.user.lastName,
-                email: data.user.email,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                email: data.email,
                 token,
-                role: data.user.role,
-                id: data.user.id,
+                role: data.role,
+                id: data.id,
             }));
 
             navigate("/home");

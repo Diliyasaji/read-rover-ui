@@ -25,6 +25,7 @@ import {
 } from "../../../../services/adminService";
 import "./AddCopiesDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
+import LoadingState from "../../../../../../components/common/LoadingState";
 
 const AddCopiesDialog = ({
   open,
@@ -51,7 +52,7 @@ const AddCopiesDialog = ({
 
   const [fetchingCount, setFetchingCount] = useState(false);
   const [availableCount, setAvailableCount] = useState<number>(0);
-
+  const [loadingComponent, setLoadingComponent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
@@ -206,13 +207,26 @@ const AddCopiesDialog = ({
     }
   };
 
-  const handleConfirmAction = () => {
-    if (confirmKind === "add") confirmAddCopies();
+  const handleConfirmAction = async () => {
+    setConfirmOpen(false);
+
     if (confirmKind === "cancel") {
-      setConfirmOpen(false);
       onClose();
+      return;
+    }
+
+    if (confirmKind === "add") {
+      try {
+        setLoadingComponent(true);
+        await confirmAddCopies();
+      } catch (error) {
+        console.error("Error while adding copies:", error);
+      } finally {
+        setLoadingComponent(false);
+      }
     }
   };
+
 
   const handleDialogClose = (
     _e: object,
@@ -333,6 +347,7 @@ const AddCopiesDialog = ({
         onConfirm={handleConfirmAction}
         onCancel={() => setConfirmOpen(false)}
       />
+      <LoadingState loading={loadingComponent} />
 
       <Snackbar
         open={snack.open}

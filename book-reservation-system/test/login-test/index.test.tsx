@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import ProtectedRoute from "../../src/components/ProtectedRoutes";
 import { renderWithProviders } from "../renderWithProviders";
+import ProtectedRoute from "../../src/components/common/ProtectedRoutes";
 
 jest.mock("react-router-dom", () => {
   const actual = jest.requireActual("react-router-dom");

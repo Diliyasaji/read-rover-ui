@@ -6,8 +6,7 @@ import MenuBookIcon from "@mui/icons-material/MenuBook";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import { styled } from "@mui/material/styles";
 import './SidebarAdmin.css';
-import { collapsedWidth } from "../../../constants/sidebar";
-import QueryStatsIcon from '@mui/icons-material/QueryStats';
+import { collapsedWidth } from "../../../Global.Helper";
 const StyledDrawer = styled(Drawer, {
   shouldForwardProp: (prop) => prop !== "open" && prop !== "drawerWidth",
 })<{ open: boolean; drawerWidth: number }>(({ theme, open, drawerWidth }) => ({

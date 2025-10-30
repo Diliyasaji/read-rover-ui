@@ -1,5 +1,4 @@
 import { catalogReducer } from "../features/catalog/redux/catalogSlice";
-import { superAdminReducer } from "../features/superAdmin/redux/superAdminSlice";
 import { adminReducer } from "../features/admin/redux/adminSlice";
 import notificationsReducer from "../../src/features/notifications/redux/notificationSlice";
 import { combineReducers } from "@reduxjs/toolkit";
@@ -13,7 +12,6 @@ const rootReducer = combineReducers({
   admin: adminReducer,
   catalog: catalogReducer,
   reservation: reservationReducer,
-  superAdmin: superAdminReducer,
   notifications: notificationsReducer,
   books: booksReducer,
   snackbar: snackbarReducer,
