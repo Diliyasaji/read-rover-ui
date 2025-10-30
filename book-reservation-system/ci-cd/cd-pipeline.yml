@@ -7,6 +7,7 @@ trigger:
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
+  - group: readrover-ui-kv
   - name: appDirectory
     value: "book-reservation-system"
   - name: distFolder
