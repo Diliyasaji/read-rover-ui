@@ -7,7 +7,6 @@ trigger:
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
-  - group: readrover-ui-kv
   - name: appDirectory
     value: "book-reservation-system"
   - name: distFolder
@@ -29,6 +28,15 @@ stages:
         steps:
           - checkout: self
 
+          
+          - task: AzureKeyVault@2
+            displayName: "Fetch secrets from kv-readerrover-dev"
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              KeyVaultName: kv-readerrover-dev
+              SecretsFilter: 'VITE-*'
+              RunAsPreJob: false
+
           - task: NodeTool@0
             displayName: Use Node.js 18.x
             inputs:
@@ -41,9 +49,9 @@ stages:
           
           - script: |
               cd $(appDirectory)
-              npx jest --ci --coverage \
-               --coverageReporters=cobertura \
-               --coverageReporters=lcov \
+              npx jest --ci --coverage ^
+               --coverageReporters=cobertura ^
+               --coverageReporters=lcov ^
                --coverageReporters=text-summary
             displayName: Run Jest tests with coverage
 
@@ -78,10 +86,9 @@ stages:
               echo "VITE_FIREBASE_MEASUREMENT_ID=$(VITE-FIREBASE-MEASUREMENT-ID)" >> .env.production
               echo "VITE_GOOGLE_API_KEY=$(VITE-GOOGLE-API-KEY)" >> .env.production
 
-              echo ".env.production"
+              echo "------ .env.production ------"
               type .env.production
             displayName: "Create Vite env file from KV secrets"
-
 
           - script: |
               cd $(appDirectory)
