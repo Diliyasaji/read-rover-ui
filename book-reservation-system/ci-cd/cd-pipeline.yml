@@ -7,6 +7,7 @@ trigger:
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
+  - group: readrover-ui-kv
   - name: appDirectory
     value: "book-reservation-system"
   - name: distFolder
@@ -28,14 +29,6 @@ stages:
         steps:
           - checkout: self
 
-          
-          - task: AzureKeyVault@2
-            displayName: "Fetch secrets from kv-readerrover-dev"
-            inputs:
-              azureSubscription: bookreservationsystem
-              KeyVaultName: kv-readerrover-dev
-              SecretsFilter: 'VITE-*'
-              RunAsPreJob: false
 
           - task: NodeTool@0
             displayName: Use Node.js 18.x
