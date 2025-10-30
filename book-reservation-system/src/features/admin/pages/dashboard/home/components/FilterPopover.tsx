@@ -35,6 +35,20 @@ const FilterPopover: React.FC<FilterPopoverProps> = ({
 }) => {
   const open = Boolean(anchorEl);
 
+  const handleAuthorChange = () => {
+    setFilters((prev) => ({
+      authors: !prev.authors,
+      category: !prev.authors ? null : prev.category,
+    }));
+  };
+
+  const handleCategoryChange = (value: BookCategory) => {
+    setFilters((prev) => ({
+      ...prev,
+      category: prev.category === value ? null : value,
+    }));
+  };
+
   return (
     <Popover
       open={open}
@@ -52,9 +66,7 @@ const FilterPopover: React.FC<FilterPopoverProps> = ({
               <Checkbox
                 className="filterCheckbox"
                 checked={filters.authors}
-                onChange={() =>
-                  setFilters((prev) => ({ ...prev, authors: !prev.authors }))
-                }
+                onChange={handleAuthorChange}
               />
             }
             label="Authors"
@@ -76,12 +88,8 @@ const FilterPopover: React.FC<FilterPopoverProps> = ({
                     icon={<RadioButtonUncheckedIcon className="filterRadioIcon" />}
                     checkedIcon={<RadioButtonCheckedIcon className="filterRadioIcon" />}
                     checked={filters.category === value}
-                    onChange={() =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        category: prev.category === value ? null : (value as BookCategory),
-                      }))
-                    }
+                    disabled={filters.authors}
+                    onChange={() => handleCategoryChange(value as BookCategory)}
                   />
                 }
                 label={key}

@@ -39,7 +39,7 @@ export const browseKeywordSearch = async ({
   author = "",
   category = null,
   page = 1,
-  size = 15,
+  size = 18,
 }: {
   keyword?: string;
   author?: string;
