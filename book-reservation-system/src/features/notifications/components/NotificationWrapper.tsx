@@ -1,31 +1,41 @@
 import { Box, Typography, CircularProgress } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../redux/store";
-import {  markAsRead } from "../redux/notificationSlice";
+import { markAsRead } from "../redux/notificationSlice";
 import NotificationTile from "./NotificationTile";
-import {  markNotificationAsRead } from "../services/notificationService";
+import { markNotificationAsRead } from "../services/notificationService";
 import { Notification } from "../types";
-
+import { showSnackbar } from "../../../redux/snackbar/snackbarSlice";
 
 const NotificationWrapper = () => {
   const dispatch = useDispatch<AppDispatch>();
+
   const { notifications, loading, error } = useSelector(
     (state: RootState) => state.notifications
   );
 
-  
   const handleMarked = async (id: number) => {
     try {
       await markNotificationAsRead(id);
       dispatch(markAsRead(id));
-    } catch (err) {
-      console.error("Failed to mark notification as read:", err);
+    } catch {
+      dispatch(
+        showSnackbar({
+          message: "Failed to mark notification as read.",
+          severity: "error",
+        })
+      );
     }
   };
 
   if (loading)
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="100px">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="100px"
+      >
         <CircularProgress />
       </Box>
     );
@@ -54,14 +64,22 @@ const NotificationWrapper = () => {
     );
 
   return (
-    <Box p={0} pt={1}>
-      {notifications.map((n: Notification) => (
-        <NotificationTile
-          key={n.id}
-          notification={n}
-          onClick={() => handleMarked(n.id)}
-        />
-      ))}
+    <Box className="notificationPopover">
+      <Box className="notification-header">
+        <Typography className="notification-header-title">
+          Notifications
+        </Typography>
+      </Box>
+
+      <Box p={0} pt={1}>
+        {notifications.map((n: Notification) => (
+          <NotificationTile
+            key={n.id}
+            notification={n}
+            onClick={() => handleMarked(n.id)}
+          />
+        ))}
+      </Box>
     </Box>
   );
 };

@@ -9,14 +9,14 @@ export interface SignupPayload {
 }
 
 export const signUpAdmin = async (payload: SignupPayload) => {
-  const response = await axiosInstance.post("/users/signup", payload);
+  const response = await axiosInstance.post("/v1/auth/signup", payload);
   const data = response.data;
 
   return normalizeUser(data);
 
 };
 export const signinAdmin = async () => {
-  const response = await axiosInstance.post("/users/signin");
+  const response = await axiosInstance.post("/v1/auth/signin");
   const data = response.data;
 
   const { token } = data;

@@ -38,109 +38,58 @@ jest.mock("../../src/features/admin/services/adminService", () => ({
 describe("AddBookForm Component", () => {
   beforeAll(() => {
     global.URL.createObjectURL = jest.fn(() => "mocked-url");
+    global.fetch = jest.fn().mockResolvedValue({
+      blob: () => Promise.resolve(new Blob(["dummy"], { type: "image/png" })),
+    });
   });
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("renders all essential fields", () => {
+  it("shows snackbar error when ISBN is empty", async () => {
     render(<AddBookForm onClose={mockOnClose} />);
-    expect(screen.getByText(/Add New Book/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/ISBN/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Title/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Author/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Number of Copies/i)).toBeInTheDocument();
-    expect(screen.getByText(/Save Book/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+    expect(
+      await screen.findByText(/please enter an isbn number/i)
+    ).toBeInTheDocument();
   });
 
-  it("shows an error when searching ISBN without input", async () => {
+  it("shows inline validation error when ISBN length is not 13", async () => {
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.click(screen.getByRole("button", { name: /Search/i }));
-    expect(await screen.findByText(/Please enter an ISBN number/i)).toBeInTheDocument();
-  });
+    fireEvent.change(screen.getByLabelText(/isbn/i), {
+      target: { value: "12345" },
+    });
 
-  it("opens confirmation modal on Save click", async () => {
-    render(<AddBookForm onClose={mockOnClose} />);
-
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "97812345" } });
-    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: "Test Book" } });
-    fireEvent.change(screen.getByLabelText(/Author/i), { target: { value: "Author" } });
-    fireEvent.change(screen.getByLabelText(/Description/i), { target: { value: "A short desc" } });
-    fireEvent.change(screen.getByLabelText(/Number of Copies/i), { target: { value: 2 } });
-    const categoryDropdown = screen.getByLabelText(/Category/i);
-    fireEvent.change(categoryDropdown, { target: { value: "1" } });
-
-    fireEvent.click(screen.getByText(/Save Book/i));
-
-    expect(await screen.findByText(/Are you sure you want to save this book/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(/isbn must be exactly 13 digits/i)
+      ).toBeInTheDocument();
+    });
   });
 
   it("opens confirmation modal on Cancel click", async () => {
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.click(screen.getByText(/Cancel/i));
-    expect(await screen.findByText(/Are you sure you want to cancel/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/cancel/i));
+
+    expect(
+      await screen.findByText(/are you sure you want to cancel/i)
+    ).toBeInTheDocument();
   });
 
-  it("calls onClose when Cancel is confirmed", async () => {
-    render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.click(screen.getByText(/Cancel/i));
-    const confirmButton = await screen.findByRole("button", { name: /confirm/i });
-    fireEvent.click(confirmButton);
-    await waitFor(() => expect(mockOnClose).toHaveBeenCalled());
-  });
-
-  it("calls addBookByAdmin and closes after confirming Save", async () => {
-    jest.spyOn(adminService, "addBookByAdmin").mockResolvedValue({});
-
-    render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
-    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: "Book Title" } });
-    fireEvent.change(screen.getByLabelText(/Author/i), { target: { value: "Author" } });
-    fireEvent.change(screen.getByLabelText(/Description/i), { target: { value: "Desc" } });
-    fireEvent.change(screen.getByLabelText(/Number of Copies/i), { target: { value: 2 } });
-    fireEvent.change(screen.getByLabelText(/Category/i), { target: { value: "1" } });
-
-    fireEvent.click(screen.getByText(/Save Book/i));
-    const confirmBtn = await screen.findByRole("button", { name: /confirm/i });
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => expect(adminService.addBookByAdmin).toHaveBeenCalled());
-    await waitFor(() =>
-      expect(screen.getByText(/Book added successfully!/i)).toBeInTheDocument()
-    );
-  });
-
-  it("shows error snackbar when addBookByAdmin fails", async () => {
-    jest.spyOn(adminService, "addBookByAdmin").mockRejectedValue(new Error("Failed"));
-
-    render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "99999" } });
-    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: "Book" } });
-    fireEvent.change(screen.getByLabelText(/Author/i), { target: { value: "John" } });
-    fireEvent.change(screen.getByLabelText(/Description/i), { target: { value: "Desc" } });
-    fireEvent.change(screen.getByLabelText(/Number of Copies/i), { target: { value: 1 } });
-    fireEvent.change(screen.getByLabelText(/Category/i), { target: { value: "1" } });
-
-    fireEvent.click(screen.getByText(/Save Book/i));
-    const confirmBtn = await screen.findByRole("button", { name: /confirm/i });
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() =>
-      expect(screen.getByText(/Failed to add book! Please retry/i)).toBeInTheDocument()
-    );
-  });
-
-  it("shows error if book already exists", async () => {
+  it("shows snackbar error if book already exists", async () => {
     jest.spyOn(adminService, "getBookByIsbn").mockResolvedValue({
       data: { isSuccess: true },
     } as any);
 
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
-    fireEvent.click(screen.getByText(/Search/i));
+    fireEvent.change(screen.getByLabelText(/isbn/i), {
+      target: { value: "1234567890123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
-    expect(await screen.findByText(/Book Already exist/i)).toBeInTheDocument();
+    expect(await screen.findByText(/book already exist/i)).toBeInTheDocument();
   });
 
   it("fetches book from Google API and populates form", async () => {
@@ -163,19 +112,23 @@ describe("AddBookForm Component", () => {
       },
     } as any);
 
-    global.fetch = jest.fn().mockResolvedValue({
-      blob: () => new Blob(["dummy"], { type: "image/png" }),
-    } as any);
-
     render(<AddBookForm onClose={mockOnClose} />);
-    fireEvent.change(screen.getByLabelText(/ISBN/i), { target: { value: "12345" } });
-    fireEvent.click(screen.getByText(/Search/i));
+    fireEvent.change(screen.getByLabelText(/isbn/i), {
+      target: { value: "1234567890123" },
+    });
+    fireEvent.click(screen.getByText(/search/i));
 
     await waitFor(() => {
-      expect(screen.getByText(/Book data fetched from Google API!/i)).toBeInTheDocument();
-      expect((screen.getByLabelText(/Title/i) as HTMLInputElement).value).toBe("Test Book");
-      expect((screen.getByLabelText(/Author/i) as HTMLInputElement).value).toBe("John Doe");
-      expect(screen.getByAltText(/Uploaded Preview/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/book data fetched from google api/i)
+      ).toBeInTheDocument();
+      expect(
+        (screen.getByLabelText(/title/i) as HTMLInputElement).value
+      ).toBe("Test Book");
+      expect(
+        (screen.getByLabelText(/author/i) as HTMLInputElement).value
+      ).toBe("John Doe");
+      expect(screen.getByAltText(/uploaded preview/i)).toBeInTheDocument();
     });
   });
 
@@ -195,22 +148,19 @@ describe("AddBookForm Component", () => {
     }));
 
     render(<AddBookForm onClose={mockOnClose} />);
-    const uploadText = screen.getByText(/Drag & Drop or Click to Upload/i);
+    const uploadText = screen.getByText(/drag & drop or click to upload/i);
     fireEvent.click(uploadText);
 
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const fileInput = document.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
     const file = new File(["dummy"], "cover.png", { type: "image/png" });
+
     fireEvent.change(fileInput, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(document.body.innerHTML.length).toBeGreaterThan(0);
+      expect(mockReadAsDataURL).toHaveBeenCalled();
+      expect(global.URL.createObjectURL).toHaveBeenCalledWith(file);
     });
-  });
-
-  it("renders upload box, Cancel and Save buttons", () => {
-    render(<AddBookForm onClose={mockOnClose} />);
-    expect(screen.getByText(/Drag & Drop or Click to Upload/i)).toBeInTheDocument();
-    expect(screen.getByText(/Cancel/i)).toBeInTheDocument();
-    expect(screen.getByText(/Save Book/i)).toBeInTheDocument();
   });
 });

@@ -1,47 +1,67 @@
-import { useState, useRef } from "react";
-import * as React from "react";
-
+import { useState, useRef, useEffect } from "react";
 import {
   Box,
   Typography,
   Button,
   Snackbar,
   Alert,
+  CircularProgress,
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import "../reservations.css";
 
-import { ReservationAction, ReservationCardProps, ReservationStatus } from "../../../../types/adminTypes";
 import {
-  changeLoanCompletedApi,
-  changeStatusCompletedApi,
-  changeStatusLoanedApi,
+  ReservationAction,
+  ReservationCardProps,
+  ReservationStatus,
+  PendingStatus,
+} from "../../../../types/reservationTypes";
+import {
+  changeStatusApproveToLoanedApi,
+  changeStatusRejectedApi,
+  changeStatusCancelApi,
+  changeStatusLoanedToCompletedApi,
+  changeStatusPendingToApproveApi,
 } from "../../../../services/reservationService";
 
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
-
+import { useDispatch } from "react-redux";
+import {
+  backupCoverImg,
+  blobUrl,
+  googleUrl,
+} from "../../../../../../shared/constants/constant";
+import { AppDispatch } from "../../../../../../redux/store";
+import { dueDateParse } from "../../../../../../Global.Helper";
 
 const ReservationCard: React.FC<ReservationCardProps> = ({
   reservationId,
   bookId,
   coverImage,
   username,
+  lastName,
   bookName,
   bookCopyId,
   isbn,
   createdDate,
   currentTab,
-  beforeImage,
-  afterImage,
+  beforeImageUrl,
+  afterImageUrl,
   onApprove,
   onLoaned,
+  decisionDate,
+  completedDate,
+  loanedDate,
   onReturn,
 }) => {
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [previewImg, setPreviewImg] = useState(afterImage || "");
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [previewImg, setPreviewImg] = useState("");
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [isCancelSuccess, setIsCancelSuccess] = useState(false);
+  const [submittingCancel, setSubmittingCancel] = useState(false);
+  const [submittingLoan, setSubmittingLoan] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ReservationAction | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -51,13 +71,29 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     sev: "success" as "success" | "error",
   });
 
-  const [isLoanedComplete, setIsLoanedComplete] = useState(!!beforeImage);
-  const [isReturnComplete, setIsReturnComplete] = useState(!!afterImage);
+  const [isApprovedComplete, setIsApprovedComplete] = useState(!!beforeImageUrl);
+  const [isLoanedComplete, setIsLoanedComplete] = useState(!!afterImageUrl);
+  const [pendingStatus, setPendingStatus] = useState<PendingStatus>(PendingStatus.None);
 
-  React.useEffect(() => {
-    setIsLoanedComplete(!!beforeImage);
-    setIsReturnComplete(!!afterImage);
-  }, [beforeImage, afterImage]);
+  const dispatch = useDispatch<AppDispatch>();
+  useEffect(() => {
+    setIsApprovedComplete(!!beforeImageUrl);
+    setIsLoanedComplete(!!afterImageUrl);
+
+    setUploadedFile(null);
+
+    if (currentTab === ReservationStatus.Approved && beforeImageUrl) {
+      setPreviewImg(beforeImageUrl);
+    } else if (currentTab === ReservationStatus.Loaned && afterImageUrl) {
+      setPreviewImg(afterImageUrl);
+    } else {
+      setPreviewImg("");
+    }
+
+    if (fileRef.current) {
+      fileRef.current.value = "";
+    }
+  }, [beforeImageUrl, afterImageUrl, currentTab]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -85,36 +121,39 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
 
     try {
       setSubmitting(true);
+      let response;
 
-      const payload =
-        confirmAction === ReservationAction.Loan
-          ? { reservationId, bookId, beforeImageUrl: uploadedFile }
-          : { reservationId, bookId, afterImageUrl: uploadedFile };
+      if (confirmAction === ReservationAction.Loan) {
+        const payload = { reservationId, bookId, beforeImage: uploadedFile };
+        response = await changeStatusApproveToLoanedApi(payload);
 
-      const apiCall =
-        confirmAction === ReservationAction.Loan
-          ? changeLoanCompletedApi
-          : changeStatusCompletedApi;
-
-      const response = await apiCall(payload);
-
-      if (response.isSuccess) {
-        setSnackBar({
-          open: true,
-          msg: `${confirmAction === ReservationAction.Loan ? "Loan" : "Return"} successful.`,
-          sev: "success",
-        });
-
-        if (confirmAction === ReservationAction.Loan) {
-          setIsLoanedComplete(true);
-          onLoaned?.();
-        } else {
-          setIsReturnComplete(true);
-          onReturn?.();
+        if (response.isSuccess) {
+          setSnackBar({
+            open: true,
+            msg: "Before image uploaded successfully.",
+            sev: "success",
+          });
+          setIsApprovedComplete(true);
+          setUploadedFile(null);
+          onApprove?.();
         }
-      } else {
-        throw new Error(response.message);
+      } else if (confirmAction === ReservationAction.Return) {
+        const payload = { reservationId, bookId, afterImage: uploadedFile };
+        response = await changeStatusLoanedToCompletedApi(payload);
+
+        if (response.isSuccess) {
+          setSnackBar({
+            open: true,
+            msg: "After image uploaded successfully.",
+            sev: "success",
+          });
+          setIsLoanedComplete(true);
+          setUploadedFile(null);
+          onLoaned?.();
+        }
       }
+
+      if (!response?.isSuccess) throw new Error(response?.message || "Action failed");
     } catch (err: any) {
       const msg = err?.response?.data || err?.message || "Action failed.";
       setSnackBar({ open: true, msg, sev: "error" });
@@ -125,23 +164,72 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     }
   };
 
-  const handleApproveClick = async () => {
+  const handleAccept = async () => {
     try {
       setSubmitting(true);
-      const response = await changeStatusLoanedApi({ reservationId, bookId });
+      const payload = { reservationId, bookId };
+      const response = await changeStatusPendingToApproveApi(payload);
 
       if (response.isSuccess) {
         setSnackBar({
           open: true,
-          msg: `Reservation for "${bookName}" approved.`,
+          msg: `"${bookName}" accepted successfully.`,
           sev: "success",
         });
+        setPendingStatus(PendingStatus.Accepted);
         onApprove?.();
       } else {
         throw new Error(response.message);
       }
     } catch (err: any) {
-      const msg = err?.response?.data || err?.message || "Approval failed.";
+      const msg = err?.response?.data || err?.message || "Accept failed.";
+      setSnackBar({ open: true, msg, sev: "error" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCancelreq = async () => {
+    try {
+      setSubmitting(true);
+      const response = await changeStatusCancelApi({ reservationId, bookId });
+
+      if (response.isSuccess) {
+        setSnackBar({
+          open: true,
+          msg: `"${bookName}" canceled successfully.`,
+          sev: "success",
+        });
+        setPendingStatus(PendingStatus.Rejected);
+        setIsCancelSuccess(true);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data || err?.message || "Cancel failed.";
+      setSnackBar({ open: true, msg, sev: "error" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReject = async () => {
+    try {
+      setSubmitting(true);
+      const response = await changeStatusRejectedApi({ reservationId, bookId });
+
+      if (response.isSuccess) {
+        setSnackBar({
+          open: true,
+          msg: `"${bookName}" rejected.`,
+          sev: "success",
+        });
+        setPendingStatus(PendingStatus.Rejected);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data || err?.message || "Reject failed.";
       setSnackBar({ open: true, msg, sev: "error" });
     } finally {
       setSubmitting(false);
@@ -154,179 +242,253 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   };
 
   const isActionEnabled =
-    currentTab === ReservationStatus.Loaned || currentTab === ReservationStatus.Returned
+    currentTab === ReservationStatus.Approved || currentTab === ReservationStatus.Loaned
       ? Boolean(uploadedFile)
       : true;
 
-  const dialogTitle = confirmAction === ReservationAction.Loan ? "Confirm Loan" : "Confirm Return";
+  const dialogTitle = "Confirm Upload";
   const dialogMessage =
     confirmAction === ReservationAction.Loan
-      ? `Are you sure you want to loan "${bookName}"?`
-      : `Are you sure you want to return "${bookName}"?`;
-
-
+      ? `Are you sure you want to upload the before image for "${bookName}"?`
+      : `Are you sure you want to upload the after image for "${bookName}"?`;
   return (
-    <>
-      <Box className="reservation-card">
-        <img src={coverImage} alt={bookName} className="reservation-card-image" />
-
-        <Box className="reservation-card-grid">
-          <Box className="reservation-info-pair">
-            <Typography className="reservation-label">Requested By:</Typography>
-            <Typography className="reservation-value">{username}</Typography>
-          </Box>
-          <Box className="reservation-info-pair">
-
-            <Typography className="reservation-label">Book:</Typography>
-            <Typography className="reservation-value">{bookName}</Typography>
-          </Box>
-          <Box className="reservation-info-pair">
-            <Typography className="reservation-label">ISBN:</Typography>
-            <Typography className="reservation-value">{isbn}</Typography>
-          </Box>
-          <Box className="reservation-info-pair">
-            <Typography className="reservation-label">Requested At:</Typography>
-            <Typography className="reservation-value">{createdDate}</Typography>
-          </Box>
-
-          {(currentTab === ReservationStatus.Loaned || currentTab === ReservationStatus.Returned) && (
-            <Box className="reservation-info-pair">
-              <Typography className="reservation-label">Book Copy ID:</Typography>
-              <Typography className="reservation-value">{bookCopyId ?? "N/A"}</Typography>
-            </Box>
-          )}
-
+    <Box>
+      <Box className="reservationCardContainer">
+        <Box className="bookCoverSection">
+          <img
+            loading="lazy"
+            src={
+              coverImage &&
+                (coverImage.startsWith(googleUrl) || coverImage.startsWith(blobUrl))
+                ? coverImage
+                : backupCoverImg
+            }
+            alt="Book Cover"
+            className="bookCoverImage"
+          />
         </Box>
+        <Box className="bookDetailsSectionMain">
+          <Box className="bookDetailsSection">
+            <Typography maxWidth={"400px"} className="bookTitle" title={bookName}>{bookName}</Typography>
+            <hr className="divider" />
+            <Box className="detailRow">
+              <Typography className="detailLabel">Borrower</Typography>
+              <Typography noWrap className="detailValue" title={`${username} ${lastName}`}>
+                {username} {lastName}
+              </Typography>
+            </Box>
 
-        {(currentTab === ReservationStatus.Loaned || currentTab === ReservationStatus.Returned) && (
-          <Box className="reservation-upload">
-            {!previewImg ? (
-              !(currentTab === ReservationStatus.Loaned && isLoanedComplete) &&
-              !(currentTab === ReservationStatus.Returned && isReturnComplete) && (
-                <Button variant="contained" component="label" className="upload-btn">
-                  Upload Image
-                  <input
-                    type="file"
-                    hidden
-                    accept="image/*"
-                    ref={fileRef}
-                    onChange={handleImageChange}
-                    disabled={
-                      (currentTab === ReservationStatus.Loaned && isLoanedComplete) ||
-                      (currentTab === ReservationStatus.Returned && isReturnComplete)
-                    }
-                  />
-                </Button>
-              )
-            ) : (
-              <Box
-                className={`preview-container ${(currentTab === ReservationStatus.Loaned && isLoanedComplete) ||
-                  (currentTab === ReservationStatus.Returned && isReturnComplete)
-                  ? "disabled-upload"
-                  : ""
-                  }`}
-                onClick={() => {
-                  const isDisabled =
-                    (currentTab === ReservationStatus.Loaned && isLoanedComplete) ||
-                    (currentTab === ReservationStatus.Returned && isReturnComplete);
-                  if (!isDisabled) fileRef.current?.click();
-                }}
-              >
-                <img
-                  src={previewImg}
-                  alt="Uploaded Preview"
-                  className="reservation-card-image preview-image"
-                />
-                {((currentTab === ReservationStatus.Loaned && !isLoanedComplete) ||
-                  (currentTab === ReservationStatus.Returned && !isReturnComplete)) && (
-                    <Box className="preview-overlay">Change Image</Box>
-                  )}
-                <input
-                  type="file"
-                  hidden
-                  accept="image/*"
-                  ref={fileRef}
-                  onChange={handleImageChange}
-                  disabled={
-                    (currentTab === ReservationStatus.Loaned && isLoanedComplete) ||
-                    (currentTab === ReservationStatus.Returned && isReturnComplete)
-                  }
-                />
+            <Box className="detailRow">
+              <Typography className="detailLabel">ISBN</Typography>
+              <Typography noWrap className="detailValue" title={isbn}>
+                {isbn}
+              </Typography>
+            </Box>
+
+            {currentTab === ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Requested Date</Typography>
+                <Typography className="detailValue" title={createdDate}>
+                  {createdDate}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Approved && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Approved Date</Typography>
+                <Typography className="detailValue" title={decisionDate}>
+                  {decisionDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
+            {currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Due Date</Typography>
+                <Typography className="detailValue" title={loanedDate}>
+                  {dueDateParse(loanedDate, 30) || "N/A"}
+                </Typography>
+              </Box>
+            )}
+            {completedDate && currentTab === ReservationStatus.Loaned && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Returned Date</Typography>
+                <Typography className="detailValue" title={completedDate}>
+                  {completedDate.slice(0, 10)}
+                </Typography>
+              </Box>
+            )}
+
+            {currentTab !== ReservationStatus.Pending && (
+              <Box className="detailRow">
+                <Typography className="detailLabel">Copy ID</Typography>
+
+                <Typography noWrap className="detailValue" title={bookCopyId ?? "N/A"}>
+                  {bookCopyId ?? "N/A"}
+                </Typography>
               </Box>
             )}
           </Box>
+        </Box>
+
+        {currentTab === ReservationStatus.Completed && (
+          <Box className="completedSection">
+            <Box className="completedImages">
+              {beforeImageUrl && (
+                <Box className="completedImageContainer">
+                  <Typography className="imageLabel">Before Image:</Typography>
+                  <img loading="lazy" src={beforeImageUrl} alt="Before condition" className="bookCoverImage" />
+                </Box>
+              )}
+              {afterImageUrl && (
+                <Box className="completedImageContainer">
+                  <Typography className="imageLabel">After Image:</Typography>
+                  <img loading="lazy" src={afterImageUrl} alt="After condition" className="bookCoverImage" />
+                </Box>
+              )}
+            </Box>
+          </Box>
         )}
+        {(currentTab === ReservationStatus.Approved ||
+          currentTab === ReservationStatus.Loaned) && (
 
+            <Box className="reservationUpload">
+              {!previewImg ? (
+                !(currentTab === ReservationStatus.Approved && isApprovedComplete) &&
+                !(currentTab === ReservationStatus.Loaned && isLoanedComplete) && (
+                  <Button
+                    variant="contained"
+                    component="label"
+                    className="uploadBtn"
+                  >
+                    <Typography title={`Upload current condition Image`} noWrap className="buttonUpload" >
+                      Upload
+                    </Typography>
+                    <input
+                      type="file"
+                      hidden
+                      accept="image/jpeg, image/png"
+                      ref={fileRef}
+                      onChange={handleImageChange}
+                      disabled={
+                        (currentTab === ReservationStatus.Approved && isApprovedComplete) ||
+                        (currentTab === ReservationStatus.Loaned && isLoanedComplete)
+                      }
+                    />
+                  </Button>
+                )
+              ) : (
+                <Box
+                  className={`previewContainer ${(currentTab === ReservationStatus.Approved && isApprovedComplete) ||
+                    (currentTab === ReservationStatus.Loaned && isLoanedComplete)
+                    ? "disabledUpload"
+                    : ""
+                    }`}
+                  onClick={() => {
+                    const isDisabled =
+                      (currentTab === ReservationStatus.Approved && isApprovedComplete) ||
+                      (currentTab === ReservationStatus.Loaned && isLoanedComplete);
+                    if (!isDisabled) fileRef.current?.click();
+                  }}
+                >
+                  <img
+                    src={previewImg}
+                    alt="Uploaded Preview"
+                    className="previewImage"
+                  />
+                  {((currentTab === ReservationStatus.Approved && !isApprovedComplete) ||
+                    (currentTab === ReservationStatus.Loaned && !isLoanedComplete)) && (
+                      <Box className="previewOverlay">Change Image</Box>
+                    )}
+                  <input
+                    type="file"
+                    hidden
+                    accept="image/jpeg, image/png"
+                    ref={fileRef}
+                    onChange={handleImageChange}
+                    disabled={
+                      (currentTab === ReservationStatus.Approved && isApprovedComplete) ||
+                      (currentTab === ReservationStatus.Loaned && isLoanedComplete)
+                    }
+                  />
+                </Box>
+              )}
+              {currentTab === ReservationStatus.Approved && (
+                isApprovedComplete ? (
+                  <Button variant="contained" disabled className="completedBtn">
+                    Before Image Uploaded
+                  </Button>
+                ) : (
+                  <Box className="actionButtonsApprove">
+                    <Button
+                      variant="contained"
+                      onClick={async () => {
+                        setSubmittingCancel(true);
+                        await handleCancelreq();
+                        setSubmittingCancel(false);
+                      }}
+                      disabled={submittingCancel || isCancelSuccess}
+                      className="approveBtn"
+                    >
+                      {submittingCancel ? (<CircularProgress size={20} color="inherit" />) : isCancelSuccess ? "Canceled" : "Cancel"}
+                    </Button>
+                    <Button
+                      variant="contained"
+                      onClick={async () => {
+                        setSubmittingLoan(true);
+                        openConfirmDialog(ReservationAction.Loan);
+                        setSubmittingLoan(false);
+                      }}
+                      className="approveBtn"
+                      disabled={!isActionEnabled || submittingLoan}
+                    >
+                      {submittingLoan ? (<CircularProgress size={20} color="inherit" />) : "Loan"}
+                    </Button>
+                  </Box>
+                )
+              )}
+              {currentTab === ReservationStatus.Loaned && (
+                isLoanedComplete ? (
+                  <Button variant="contained" disabled className="completedBtn">
+                    After Image Uploaded
+                  </Button>
+                ) : (
+                  <Button
+                    variant="contained"
+                    onClick={() => openConfirmDialog(ReservationAction.Return)}
+                    className="approveBtn"
+                    disabled={!isActionEnabled || submitting}
+                  >
+                    {submitting ? (<CircularProgress size={20} color="inherit" />) : "Return"}
+                  </Button>
+                )
+              )}
+            </Box>
+          )}
 
-        <Box className="reservation-card-actions">
-          {currentTab === ReservationStatus.Pending && (
+        {currentTab === ReservationStatus.Pending && (
+          <Box className="reservationCardActions" >
             <>
               <Button
                 variant="contained"
                 startIcon={<CheckIcon />}
-                onClick={onApprove}
-                className="approve-btn"
+                onClick={handleAccept}
+                className="approveBtn"
+                disabled={submitting || pendingStatus !== PendingStatus.None}
               >
-                Accept
+                {pendingStatus === PendingStatus.Accepted ? "Accepted" : "Accept"}
               </Button>
               <Button
                 variant="outlined"
                 startIcon={<CloseIcon />}
-                onClick={() =>
-                  setSnackBar({ open: true, msg: `${bookName} rejected!`, sev: "error" })
-                }
-                className="reject-btn"
+                onClick={handleReject}
+                className="rejectBtn"
+                disabled={submitting || pendingStatus !== PendingStatus.None}
               >
-                Reject
+                {pendingStatus === PendingStatus.Rejected ? "Rejected" : "Reject"}
               </Button>
             </>
-          )}
-
-          {currentTab === ReservationStatus.Approved && (
-            <Button
-              variant="contained"
-              onClick={handleApproveClick}
-              className="approve-btn"
-              disabled={submitting}
-            >
-              {submitting ? "Processing..." : "Approve"}
-            </Button>
-          )}
-
-          {currentTab === ReservationStatus.Loaned && (
-            isLoanedComplete ? (
-              <Button variant="contained" disabled className="completed-btn">
-                Loaned
-              </Button>
-            ) : (
-              <Button
-                variant="contained"
-                onClick={() => openConfirmDialog(ReservationAction.Loan)}
-                className="approve-btn"
-                disabled={!isActionEnabled || submitting}
-              >
-                {submitting ? "Processing..." : "Loan"}
-              </Button>
-            )
-          )}
-
-          {currentTab === ReservationStatus.Returned && (
-            isReturnComplete ? (
-              <Button variant="contained" disabled className="completed-btn">
-                Returned
-              </Button>
-            ) : (
-              <Button
-                variant="contained"
-                onClick={() => openConfirmDialog(ReservationAction.Return)}
-                className="approve-btn"
-                disabled={!isActionEnabled || submitting}
-              >
-                {submitting ? "Processing..." : "Return"}
-              </Button>
-            )
-          )}
-        </Box>
+          </Box>
+        )}
       </Box>
 
       <ConfirmDialog
@@ -344,6 +506,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         autoHideDuration={4000}
         onClose={() => setSnackBar({ ...snackBar, open: false })}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+
       >
         <Alert
           severity={snackBar.sev}
@@ -352,7 +515,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
           {snackBar.msg}
         </Alert>
       </Snackbar>
-    </>
+    </Box>
   );
 };
 

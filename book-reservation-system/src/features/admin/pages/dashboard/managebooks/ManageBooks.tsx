@@ -16,20 +16,6 @@ interface ManageBooksProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const statConfig: Record<string, { color: string; icon: React.ElementType }> = {
-  "Total Books": { color: "#1e88e5", icon: Inventory2Icon },
-  Available: { color: "#2e7d32", icon: MenuBookIcon },
-  Reserved: { color: "#f9a825", icon: TrendingUpIcon },
-  Pending: { color: "#6a1b9a", icon: PeopleAltIcon },
-};
-
-const dashboardStats = [
-  { label: "Total Books", value: 14 },
-  { label: "Available", value: 6 },
-  { label: "Reserved", value: 8 },
-  { label: "Pending", value: 2 },
-];
-
 const ManageBooks: React.FC<ManageBooksProps> = ({
   sidebarOpen,
   setSidebarOpen,
@@ -51,26 +37,6 @@ const ManageBooks: React.FC<ManageBooksProps> = ({
           sx={{ padding: "24px" }}
         >
           <Box className="statsAndButtonContainer">
-            <Grid container spacing={2}>
-              {dashboardStats.map((stat, index) => {
-                const { color, icon: Icon } = statConfig[stat.label];
-                return (
-                  <Grid size={3} key={index}>
-                    <Paper elevation={1} className="manageBookPaper">
-                      <Box>
-                        <Typography variant="body2" color="text.secondary">
-                          {stat.label}
-                        </Typography>
-                        <Typography variant="h5" fontWeight="bold">
-                          {stat.value}
-                        </Typography>
-                      </Box>
-                      <Icon fontSize="large" />
-                    </Paper>
-                  </Grid>
-                );
-              })}
-            </Grid>
             <Box className="addBtnContainer">
               <Button
                 className="addButton"

@@ -4,3 +4,6 @@ export interface Notification {
     createdDate: string;
     isRead?: boolean;
 }
+
+export const istTimeZone = 'Asia/Kolkata';
+

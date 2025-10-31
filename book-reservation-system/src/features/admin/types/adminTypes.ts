@@ -9,7 +9,7 @@ export interface AddBookDetails {
   bookTitle: string;
   bookDescription: string;
   bookAuthor: string;
-  coverImageUrl: string | File;
+  coverImage: string | File;
   noOfCopies: number;
   isbnCode: string;
   category: BookCategory;
@@ -121,17 +121,17 @@ export const toCategoryId = (v: unknown): number => {
   return Number.isFinite(n) && n >= 1 && n <= 8 ? n : 1;
 };
 export interface AddCopiesRequest {
-    addCopies: number;
+  addCopies: number;
 }export interface AddBookCopiesResponse {
-    bookId: number;
-    addedCount: number;
-    bookCopyIds: string[];
-    message: string;
+  bookId: number;
+  addedCount: number;
+  bookCopyIds: string[];
+  message: string;
 }
-export interface DeleteCopiesRequest{
+export interface DeleteCopiesRequest {
   bookCopyIds: string[];
 }
-export interface DeleteCopiesResponse{
+export interface DeleteCopiesResponse {
   bookId: number;
   requested: number;
   deleted: number;
@@ -153,18 +153,14 @@ export type GetCopiesResponse = {
   totalItems: number;
   items: BookAvailabilityItem[];
 };
-export enum ReservationStatus {
-  Pending = 0,
-  Approved = 1,
-  Loaned = 2,
-  Returned = 3,
+
+export interface ApproveBookPayload {
+  id?: number,
+  bookId?: number,
+  reservationId?: number
 }
 
-export enum ReservationAction {
-  Loan = "loan",
-  Return = "return",
-  Approve = "approve"
-}
+
 export interface ApiResponse<T> {
   data: T;
   message: string;
@@ -174,7 +170,7 @@ export interface ApiResponse<T> {
 
 
 export enum AvailabilityStatus {
-    AlreadyReserved = "Already Reserved",
+    AlreadyReserved = "Reserved",
     NotAvailable = "Not Available",
     Reserve = "Reserve",
     Error = "Error fetching availability"
@@ -203,12 +199,12 @@ export interface Reservation {
   bookName: string;
   isbn: string;
   requestedDate: string;
-  beforeImage?: string; 
-  afterImage?: string;  
+  beforeImage?: string;
+  afterImage?: string;
 }
 
 export interface ReservationListProps {
-  currentTab: number; 
+  currentTab: number;
   message?: string;
 }
 export interface ChangeBookStatusRequest {
@@ -219,13 +215,13 @@ export interface ChangeBookStatusRequest {
 export interface LoanBookStatusRequest {
   reservationId: number;
   bookId: number;
-  beforeImageUrl?: File;
+  beforeImage?: File;
 }
 
 export interface CompletedBookStatusRequest {
   reservationId: number;
   bookId: number;
-  afterImageUrl?: File;
+  afterImage?: File;
 }
 
 export interface ReservationBase {
@@ -238,8 +234,8 @@ export interface ReservationBase {
   bookTitle?: string;
   bookAuthor?: string;
   coverImage?: string;
-  beforeImageUrl?: string;
-  afterImageUrl?: string;
+  beforeImage?: string;
+  afterImage?: string;
   dueDate?: string | null;
 }
 

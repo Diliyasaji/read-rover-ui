@@ -1,95 +1,88 @@
-import * as React from "react";
-import { useEffect, useState } from "react";
+import React, { useCallback } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Pagination from "@mui/material/Pagination";
 import ReservationCard from "./ReservationCard";
-import { ReservationStatus, ReservationListProps, ReservationList as ReservationData } from "../../../../types/adminTypes";
-import { getAllLoanedBooksApi, getAllPendingBooksApi, getAllApprovedBooksApi } from "../../../../services/reservationService"; // adjust path if needed
+import { Reservation, ReservationListProps } from "../../../../types/reservationTypes";
 
-export default function ReservationList({ currentTab, message }: ReservationListProps) {
-  const [reservations, setReservations] = useState<ReservationData[]>([]);
-  const [loading, setLoading] = useState(true);
+interface Props extends ReservationListProps {
+  reservations: Reservation[];
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  currentPage: number;
+}
 
-  useEffect(() => {
-    const fetchReservations = async () => {
-      setLoading(true);
-      try {
-        let response;
-        switch (currentTab) {
-          case ReservationStatus.Pending:
-            response = await getAllPendingBooksApi();
-            break;
-          case ReservationStatus.Approved:
-            response = await getAllApprovedBooksApi();
-            break;
-          case ReservationStatus.Loaned:
-            response = await getAllLoanedBooksApi();
-            break;
-          case ReservationStatus.Returned:
-            response = await getAllLoanedBooksApi();
-            break;
-          default:
-            response = null;
-        }
+export default function ReservationList({
+  currentTab,
+  reservations = [],
+  totalPages,
+  onPageChange,
+  currentPage,
+}: Props) {
+  const handleApprove = useCallback(() => {
+  }, []);
 
-        if (response && response.isSuccess) {
-          setReservations(response.data || []);
-        } else {
-          setReservations([]);
-          console.error("Failed to fetch data:", response?.message);
-        }
-      } catch (err) {
-        console.error("Error fetching reservations:", err);
-        setReservations([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const handleLoaned = useCallback(() => {
+  }, []);
 
-    fetchReservations();
-  }, [currentTab]);
-
-  if (loading) {
-    return (
-      <Box className="list-content-box">
-        <Typography variant="h6">Loading...</Typography>
-      </Box>
-    );
-  }
+  const handleReturn = useCallback(() => {
+  }, []);
 
   if (!reservations.length) {
     return (
-      <Box className="list-content-box">
+      <Box className="listContentBox">
         <Typography variant="h6">No reservations found.</Typography>
       </Box>
     );
   }
-return (
-  <Box className="reservation-list">
-    {reservations.map((res) => {
-      console.log("Requested Date from backend:", res.createdDate);
 
-      return (
-        <ReservationCard
-          key={res.id}
-          reservationId={res.id}
-          bookId={res.bookId}
-          coverImage={res.coverImage || ""}
-          username={`${res.userFirstName || ""} ${res.userLastName || ""}`}
-          bookName={res.bookTitle || ""}
-          isbn={res.isbn || ""}
-          bookCopyId={res.bookCopyId} 
-          createdDate={new Date(res.createdDate).toLocaleDateString()}
-          currentTab={currentTab}
-          beforeImage={res.beforeImageUrl}
-          afterImage={res.afterImageUrl}
-          onApprove={() => { }}
-          onLoaned={() => { }}
-          onReturn={() => { }}
-        />
-      );
-    })}
-  </Box>
-);
-
+  return (
+    <Box className="reservationList">
+      {totalPages > 1 && (
+        <Box className="paginationBox">
+          <Pagination 
+            color="primary" 
+            count={totalPages} 
+            page={currentPage} 
+            onChange={(_, v) => onPageChange(v)} 
+          />
+        </Box>
+      )}
+      <Box>
+        {reservations.map((res) => (
+          <ReservationCard
+            key={res.id}
+            reservationId={res.id}
+            bookId={res.bookId}
+            coverImage={res.coverImage}
+            lastName={res.userLastName || ""}
+            username={`${res.userFirstName || ""}`}
+            bookName={res.bookTitle || ""}
+            isbn={res.isbn || ""}
+            bookCopyId={res.bookCopyId}
+            loanedDate={res.loanedDate || ""}
+            completedDate={res.completedDate || ""}
+            decisionDate={res.decisionDate || ""}
+            createdDate={new Date(res.createdDate).toLocaleDateString()}
+            currentTab={currentTab}
+            beforeImageUrl={res.beforeImageUrl}
+            afterImageUrl={res.afterImageUrl}
+            onApprove={handleApprove}
+            onLoaned={handleLoaned}
+            onReturn={handleReturn}
+          />
+        ))}
+      </Box>
+      {totalPages > 1 && (
+        <Box className="paginationBox">
+          <Pagination 
+            color="primary" 
+            count={totalPages} 
+            page={currentPage} 
+            onChange={(_, v) => onPageChange(v)} 
+          />
+        </Box>
+      )}
+    </Box>
+  );
 }

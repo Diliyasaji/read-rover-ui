@@ -24,6 +24,10 @@ import {
 import { toCategoryId } from "../../../../types/adminTypes";
 import "./UpdateBookDialog.css";
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
+import CharacterCounter from "../../../../../../components/common/characterCount";
+import { useCharacterCounter } from "../../../../../../components/common/useCharacterCounter";
+import { enforeceCharLimit } from "../../../../../../utils/text";
+import LoadingState from "../../../../../../components/common/LoadingState";
 
 const UpdateBookDialog = ({
   open,
@@ -64,6 +68,17 @@ const UpdateBookDialog = ({
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<{
+    title?: string;
+    author?: string;
+    category?: string;
+    description?: string;
+    isbn?: string;
+  }>({});
+
+  const MAX_TITLE = 150;
+  const MAX_AUTHOR = 100;
+  const Max_Desc = 255
 
   const categoryOptions = Object.entries(categoryToLabel).map(
     ([id, label]) => ({
@@ -128,8 +143,56 @@ const UpdateBookDialog = ({
 
   const handleSubmit: React.FormEventHandler<HTMLFormElement> = async (e) => {
     e.preventDefault();
+    const error: typeof errors = {};
+    const title = String(form.title ?? "").trim();
+    const author = String(form.author ?? "").trim();
+    const category = form.category;
+    const description = String(form.description ?? "");
+    const isbn = String(form.Isbn ?? "").trim();
+    if (!isbn) {
+      error.isbn = "ISBN is required";
+    } else if (!/^\d{13}$/.test(isbn)) {
+      error.isbn = "ISBN must be exactly 13 digits";
+    }
+
+    else if (!title) {
+      error.title = "Title is required";
+    } else if (title.length > MAX_TITLE) {
+      error.title = `Title must be ≤ ${MAX_TITLE} characters`;
+    }
+    else if (!author) {
+      error.author = "Author is required";
+    } else if (author.length > MAX_AUTHOR) {
+      error.author = `Author must be ≤ ${MAX_AUTHOR} characters`;
+    }
+
+    if (
+      category === null ||
+      String(category) === "" ||
+      Number.isNaN(Number(category))
+    ) {
+      error.category = "Category is required";
+    }
+    if (description.length > MAX_DESC) {
+      error.description = `Description must be ≤ ${MAX_DESC} characters`;
+    }
+    setErrors(error);
+    if (Object.keys(error).length > 0) {
+      setSnackBar({
+        open: true,
+        sev: "warning",
+        msg: "Please fix the highlighted fields.",
+      });
+      return;
+    }
     setConfirmOpen(true);
   };
+
+  const MAX_DESC = 255;
+  const { atLimit } = useCharacterCounter(
+    form.description,
+    MAX_DESC
+  );
 
   const reallySubmit = async () => {
     try {
@@ -140,7 +203,7 @@ const UpdateBookDialog = ({
         author: String(form.author ?? "").trim(),
         description: String(form.description ?? ""),
         category: toCategoryId(form.category),
-        coverImageUrl: form.coverImageUrl?.trim() || undefined,
+        coverImageUrl: form.coverImageUrl?.trim(),
       };
       await onSubmit(payload);
       setConfirmOpen(false);
@@ -228,8 +291,20 @@ const UpdateBookDialog = ({
                       label="Author"
                       required
                       value={form.author}
-                      onChange={(e) => setField("author", e.target.value)}
+                      onChange={(e) => {
+                        const v = e.target.value.slice(0, MAX_AUTHOR);
+                        setField("author", v);
+                        if (v.trim()) {
+                          setErrors((p) => {
+                            const { author, ...rest } = p;
+                            return rest;
+                          });
+                        }
+                      }}
+                      onBlur={(e) => setField("author", e.target.value.trim())}
                       fullWidth
+                      error={!!errors.author}
+                      helperText={errors.author || ""}
                     />
                   </Grid>
                   <Grid size={12}>
@@ -248,6 +323,8 @@ const UpdateBookDialog = ({
                           PaperProps: { className: "categoryMenuPaper" },
                         },
                       }}
+                      error={!!errors.category}
+                      helperText={errors.category}
                     >
                       {categoryOptions.map((opt) => (
                         <MenuItem
@@ -281,22 +358,48 @@ const UpdateBookDialog = ({
               <Grid size={12}>
                 <TextField
                   label="Title"
-                  size="small"
                   required
                   value={form.title}
-                  onChange={(e) => setField("title", e.target.value)}
+                  onChange={(e) => {
+                    const v = e.target.value.slice(0, MAX_TITLE);
+                    setField("title", v);
+                    if (v.trim()) {
+                      setErrors((p) => {
+                        const { title, ...rest } = p;
+                        return rest;
+                      });
+                    }
+                  }}
+                  onBlur={(e) => setField("title", e.target.value.trim())}
                   fullWidth
+                  error={!!errors.title}
+                  helperText={errors.title || ""}
                 />
               </Grid>
-              <Grid size={12}>
+
+              <Grid size={12} className="descriptionField">
                 <TextField
                   label="Description"
                   value={form.description}
-                  onChange={(e) => setField("description", e.target.value)}
+                  onChange={(e) =>
+                    setField(
+                      "description",
+                      enforeceCharLimit(e.target.value, MAX_DESC)
+                    )
+                  }
                   fullWidth
                   multiline
                   minRows={4}
+                  maxRows={5}
+                  error={!!errors.description || atLimit}
+                  helperText={errors.description}
+                  className="descHelper"
                 />
+              </Grid>
+              <Grid size={12} className="descCounterRow">
+                <div className="descCounterRight">
+                  <CharacterCounter value={form.description} max={MAX_DESC} />
+                </div>
               </Grid>
             </Grid>
 
@@ -345,6 +448,7 @@ const UpdateBookDialog = ({
         onConfirm={reallySubmit}
         onCancel={() => setConfirmOpen(false)}
       />
+      <LoadingState loading={submitting} />
     </>
   );
 };

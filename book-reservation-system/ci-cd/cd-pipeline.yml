@@ -3,16 +3,21 @@ name: Azure Static Web Apps CI
 trigger:
   branches:
     include:
-      - dev
+      - main
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
+  - group: readrover-ui
   - name: appDirectory
     value: "book-reservation-system"
   - name: distFolder
     value: "dist"
   - name: artifactName
     value: "swa-dist"
+  - name: coverageDir
+    value: "$(appDirectory)/coverage"
+  - name: coberturaXml
+    value: "$(coverageDir)/cobertura-coverage.xml"
 
 pool:
   vmImage: windows-latest
@@ -30,13 +35,36 @@ stages:
               versionSpec: "18.x"
 
           - script: |
-              echo Installing dependencies...
               cd $(appDirectory)
               npm ci
             displayName: Install Dependencies
-
+          
           - script: |
-              echo Building application...
+              cd $(appDirectory)
+              npx jest --ci --coverage \
+               --coverageReporters=cobertura \
+               --coverageReporters=lcov \
+               --coverageReporters=text-summary
+            displayName: Run Jest tests with coverage
+
+          - task: PublishCodeCoverageResults@2
+            displayName: Publish Jest coverage to summary
+            condition: succeededOrFailed()
+            inputs:
+              codeCoverageTool: Cobertura
+              summaryFileLocation: '$(coberturaXml)'
+              reportDirectory: '$(coverageDir)/lcov-report'
+              failIfCoverageEmpty: false
+
+          - task: PublishBuildArtifacts@1
+            displayName: Publish coverage artifact
+            condition: succeededOrFailed()
+            inputs:
+              pathToPublish: '$(coverageDir)'
+              artifactName: 'frontend-coverage'
+              publishLocation: 'Container'
+              
+          - script: |
               cd $(appDirectory)
               npm run build
             displayName: Build Application
@@ -48,12 +76,12 @@ stages:
                 echo ERROR: dist folder was not created!
                 exit 1
               )
-              dir dist
+              dir $(distFolder)
             displayName: Verify Build Output
 
           - publish: "$(appDirectory)/$(distFolder)"
             artifact: "$(artifactName)"
-            displayName: Publish Artifact
+            displayName: Publish  Static Artifact
 
   - stage: Deploy
     dependsOn: Build
@@ -81,3 +109,4 @@ stages:
                     output_location: ""
                     skip_app_build: true
                     skip_api_build: true
+

@@ -17,12 +17,12 @@ const Reservations: React.FC<ReservationsProps> = ({ sidebarOpen, setSidebarOpen
         setActiveTab(newValue);
     };
     return (
-        <Box className="reservation-book-container">
+        <Box className="reservationBookContainer">
             <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             <Box
                 component="main"
-                className={`reservations-main ${sidebarOpen ? 'reservations-main-open' : ''}`}
+                className={`reservationsMain ${sidebarOpen ? 'reservationsMain-open' : ''}`}
                 sx={{
                     transition: "margin-left 0.3s ease",
                 }}

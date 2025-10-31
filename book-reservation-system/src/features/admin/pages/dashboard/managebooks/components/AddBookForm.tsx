@@ -26,6 +26,7 @@ import {
 import ConfirmDialog from "../../../../../../components/common/ConfirmationModel";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
 import { MAX_DESCRIPTION_LENGTH, MIN_TRUNCATE_LENGTH } from "../../../../../../shared/constants/constant";
+import LoadingState from "../../../../../../components/common/LoadingState";
 
 interface AddBookFormProps {
   onClose: () => void;
@@ -38,11 +39,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     getValues,
     formState: { errors },
   } = useForm<AddBookDetails>({
+    mode: "onChange",
     defaultValues: {
       bookTitle: "",
       bookDescription: "",
       bookAuthor: "",
-      coverImageUrl: "",
+      coverImage: "",
       noOfCopies: 1,
       isbnCode: "",
     },
@@ -57,7 +59,9 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
   const [snackbarSeverity, setSnackbarSeverity] = useState<
     "success" | "error"
   >("success");
+  const [loadingMessage, setLoadingMessage] = useState("Please wait...");
   const [loading, setLoading] = useState(false);
+  const [lodingComponent, setLoadingComponent] = useState(false);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -121,6 +125,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
       showSnackbar("Please enter an ISBN number", "error");
       return;
     }
+
     setLoading(true);
     try {
       const existingBookResponse = await getBookByIsbn(isbnCode);
@@ -148,6 +153,12 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      showSnackbar("Only PNG and JPG image formats are allowed.", "error");
+      e.target.value = "";
+      return;
+    }
+
     setCoverFile(file);
     setPreviewUrl(URL.createObjectURL(file));
 
@@ -159,16 +170,24 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file?.type.startsWith("image/")) {
-      setPreviewUrl(URL.createObjectURL(file));
-      setCoverFile(file);
 
-      const reader = new FileReader();
-      reader.onloadend = () => setCoverBase64(reader.result as string);
-      reader.readAsDataURL(file);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      showSnackbar("Only PNG and JPG image formats are allowed.", "error");
+      setSnackbarOpen(true);
+      return;
     }
+
+    setCoverFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onloadend = () => setCoverBase64(reader.result as string);
+    reader.readAsDataURL(file);
   };
+
 
   const onSubmit = (data: AddBookDetails) => {
     setFormDataState(data);
@@ -184,7 +203,9 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
     formData.append("Isbn", data.isbnCode);
 
     if (coverBase64) {
-      formData.append("CoverImageUrl", coverBase64);
+      formData.append("CoverImage", coverFile as Blob);
+    } else if (data.coverImage) {
+      formData.append("CoverImage", data.coverImage);
     }
 
     return formData;
@@ -197,23 +218,28 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
 
   const handleConfirmAction = async () => {
     setConfirmOpen(false);
-
-    if (confirmType === "cancel") {
-      onClose();
-      return;
-    }
-
-    if (confirmType === "save" && formDataState) {
-      try {
+    try {
+      if (confirmType === "cancel") {
+        onClose();
+        return;
+      }
+      if (confirmType === "save" && formDataState) {
+        setLoadingMessage("Saving new book...");
+        setLoadingComponent(true);
         const formData = createBookFormData(formDataState);
         await addBookByAdmin(formData);
         showSnackbar("Book added successfully!", "success");
-        setTimeout(() => onClose(), 1500);
-      } catch (error) {
-        showSnackbar("Failed to add book! Please retry.", "error");
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        onClose();
       }
+    } catch (error) {
+      showSnackbar("Failed to process your request! Please retry.", "error");
+      console.error(error);
+    } finally {
+      setLoadingComponent(false);
     }
   };
+
 
   return (
     <ClickAwayListener
@@ -233,7 +259,14 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
             <Controller
               name="isbnCode"
               control={control}
-              rules={{ required: "ISBN is required" }}
+              rules={{
+                required: "ISBN is required",
+                validate: (value) => {
+                  if (!/^\d*$/.test(value)) return "ISBN can't have alphabets";
+                  if (value.length !== 13) return "ISBN must be exactly 13 digits";
+                  return true;
+                },
+              }}
               render={({ field }) => (
                 <TextField
                   {...field}
@@ -243,6 +276,15 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   error={!!errors.isbnCode}
                   helperText={errors.isbnCode?.message}
                   size="small"
+                  inputProps={{ maxLength: 13 }}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (/^\d*$/.test(value) && value.length <= 13) {
+                      field.onChange(value);
+                    } else if (!/^\d*$/.test(value)) {
+                      field.onChange(value.replace(/\D/g, ""));
+                    }
+                  }}
                 />
               )}
             />
@@ -250,7 +292,7 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
               variant="contained"
               color="primary"
               onClick={handleISBNSearch}
-              disabled={loading}
+              disabled={loading} className="addBookFormBtns"
             >
               {loading ? "Searching..." : "Search"}
             </Button>
@@ -262,38 +304,52 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                 <Controller
                   name="bookTitle"
                   control={control}
-                  rules={{ required: "Title is required" }}
+                  rules={{
+                    required: "Title is required",
+                    maxLength: { value: 50, message: "Title cannot exceed 50 characters" },
+                  }}
                   render={({ field }) => (
-                    <TextField {...field} fullWidth label="Title" required size="small" />
+                    <TextField
+                      {...field}
+                      fullWidth
+                      label="Title"
+                      required
+                      error={!!errors.bookTitle}
+                      helperText={errors.bookTitle?.message}
+                      size="small"
+                      inputProps={{ maxLength: 50 }}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value.length <= 50) field.onChange(value);
+                      }}
+                    />
                   )}
                 />
               </Grid>
+
 
               <Grid size={6}>
                 <Controller
                   name="bookAuthor"
                   control={control}
-                  rules={{ required: "Author is required" }}
-                  render={({ field }) => (
-                    <TextField {...field} fullWidth label="Author" required size="small" />
-                  )}
-                />
-              </Grid>
-
-              <Grid size={6}>
-                <Controller
-                  name="noOfCopies"
-                  control={control}
-                  rules={{ required: true, min: 1 }}
+                  rules={{
+                    required: "Author is required",
+                    maxLength: { value: 50, message: "Author cannot exceed 50 characters" },
+                  }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Number of Copies"
-                      type="number"
-                      inputProps={{ min: 1 }}
+                      label="Author"
                       required
+                      error={!!errors.bookAuthor}
+                      helperText={errors.bookAuthor?.message}
                       size="small"
+                      inputProps={{ maxLength: 50 }}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value.length <= 50) field.onChange(value);
+                      }}
                     />
                   )}
                 />
@@ -333,22 +389,60 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                 <Controller
                   name="bookDescription"
                   control={control}
-                  rules={{ required: "Description is required" }}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
-                      label="Description"
-                      multiline
-                      minRows={3}
-                      required
-                      size="small"
-                    />
+                  rules={{
+                    required: "Description is required",
+                    maxLength: {
+                      value: 255,
+                      message: "Description cannot exceed 255 characters",
+                    },
+                  }}
+                  render={({ field, fieldState: { error } }) => (
+                    <Box position="relative">
+                      <TextField
+                        {...field}
+                        fullWidth
+                        label="Description"
+                        multiline
+                        minRows={3}
+                        required
+                        size="small"
+                        error={!!error}
+                        helperText={
+                          error ? (
+                            error.message
+                          ) : (
+                            <span
+                              style={{
+                                color: (field.value?.length || 0) >= 255 ? "red" : "gray",
+                              }}
+                            >
+                              {field.value?.length || 0}/255
+                            </span>
+                          )
+                        }
+                        inputProps={{
+                          maxLength: 255,
+                        }}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value.length <= 255) {
+                            field.onChange(value);
+                          }
+                        }}
+                      />
+                    </Box>
+
                   )}
                 />
               </Grid>
 
-              <Grid size={6}>
+
+              <Grid
+                size={12}
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+              >
                 <Box
                   className="uploadImagePreview"
                   onClick={() => fileRef.current?.click()}
@@ -359,15 +453,28 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   sx={{
-                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`, backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent", width: 180,
+                    border: `2px dashed ${isDragging ? "#1976d2" : "#bdbdbd"}`,
+                    backgroundColor: isDragging ? "rgba(25,118,210,0.05)" : "transparent",
+                    width: 180,
+                    height: 210,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    borderRadius: 2,
+                    cursor: "pointer",
                   }}
                 >
                   {previewUrl ? (
                     <Box className="imagePreviewBox">
-                      <img className="previewImage" src={previewUrl} alt="Uploaded Preview" />
+                      <img
+                        style={{ width: "100%", maxHeight: "220px", objectFit: "cover", borderRadius: "8px" }}
+                        className="previewImage"
+                        src={previewUrl}
+                        alt="Uploaded Preview"
+                      />
                     </Box>
                   ) : (
-                    <Box className="plusIcon">
+                    <Box className="plusIcon" textAlign="center">
                       <IconButton>
                         <AddIcon fontSize="large" color="primary" />
                       </IconButton>
@@ -379,20 +486,21 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/png, image/jpeg"
                     style={{ display: "none" }}
                     onChange={handleImageChange}
                   />
                 </Box>
               </Grid>
+
             </Grid>
 
             <Box className="addBookBtn">
-              <Button onClick={handleCancel} variant="outlined" color="inherit">
+              <Button onClick={handleCancel} variant="outlined" color="inherit" className="addBookFormBtns">
                 Cancel
               </Button>
-              <Button type="submit" variant="contained" color="primary">
-                Save Book
+              <Button type="submit" variant="contained" color="primary" className="addBookFormBtns">
+                Save
               </Button>
             </Box>
           </form>
@@ -409,12 +517,14 @@ const AddBookForm: React.FC<AddBookFormProps> = ({ onClose }) => {
           onConfirm={handleConfirmAction}
           onCancel={() => setConfirmOpen(false)}
         />
+        <LoadingState loading={lodingComponent} message="Saving new book...." />
 
         <Snackbar
           open={snackbarOpen}
+          className="snackbar"
           autoHideDuration={3000}
           onClose={() => setSnackbarOpen(false)}
-          anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         >
           <Alert onClose={() => setSnackbarOpen(false)} severity={snackbarSeverity}>
             {snackbarMessage}

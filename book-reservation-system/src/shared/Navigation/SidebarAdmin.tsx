@@ -45,7 +45,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
                         <ListItemText primary="Home" />
                     </ListItemButton>
 
-                    <ListItemButton onClick={() => navigate("/ManageBooks")}>
+                    <ListItemButton onClick={() => navigate("/manage-books")}>
                         <MenuBookIcon sx={{ mr: 3 }} />
                         <ListItemText primary="Manage Books" />
                     </ListItemButton>
@@ -55,7 +55,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
                         <ListItemText primary="Reports & Analytics" />
                     </ListItemButton>
 
-                    <ListItemButton onClick={() => navigate("/Reservations")}>
+                    <ListItemButton onClick={() => navigate("/reservation-overview")}>
                         <AssignmentIcon sx={{ mr: 3 }} />
                         <ListItemText primary="Reservation Overview" />
                     </ListItemButton>
