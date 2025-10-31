@@ -4,7 +4,7 @@ import {ChangedBookStatusReject, ChangedBookStatusLoaned, ChangeStatusResponse, 
 
 export const getBookAvailability = async (bookId: number): Promise<ApiResponse<number> | null> => {
   try {
-    const response = await axiosInstanceReservation.get<ApiResponse<number>>(`/api/Availability/BookAvailability/${bookId}`);
+    const response = await axiosInstanceReservation.get<ApiResponse<number>>(`/v1/book-availability/${bookId}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching availability:", error);
