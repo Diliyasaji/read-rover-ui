@@ -33,8 +33,8 @@ const mapReservationData = (data: any[]): Reservation[] =>
     requestedDate: item.createdDate
       ? new Date(item.createdDate).toLocaleDateString()
       : "N/A",
-    beforeImage: item.BeforeImageUrl || "",
-    afterImage: item.AfterImageUrl || "",
+    beforeImage: item.BeforeImage || "",
+    afterImage: item.AfterImage || "",
     coverImageUrl: item.coverImageUrl || "",
     createdDate: item.createdDate,
     bookCopyId: item.bookCopyId,

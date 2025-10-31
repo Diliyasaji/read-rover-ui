@@ -215,13 +215,13 @@ export interface ChangeBookStatusRequest {
 export interface LoanBookStatusRequest {
   reservationId: number;
   bookId: number;
-  beforeImageUrl?: File;
+  beforeImage?: File;
 }
 
 export interface CompletedBookStatusRequest {
   reservationId: number;
   bookId: number;
-  afterImageUrl?: File;
+  afterImage?: File;
 }
 
 export interface ReservationBase {
@@ -234,8 +234,8 @@ export interface ReservationBase {
   bookTitle?: string;
   bookAuthor?: string;
   coverImage?: string;
-  beforeImageUrl?: string;
-  afterImageUrl?: string;
+  beforeImage?: string;
+  afterImage?: string;
   dueDate?: string | null;
 }
 

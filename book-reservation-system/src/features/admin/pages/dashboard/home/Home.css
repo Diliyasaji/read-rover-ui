@@ -41,7 +41,17 @@
   background-color: #ffebdb;
 }
 
+.searchButton {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: margin-left 0.3s;
+}
 
+.searchField {
+  width: 60%;
+  background-color: white;
+}
 @media (max-width: 568px) {
 
   .homeMain{

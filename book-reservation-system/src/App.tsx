@@ -106,7 +106,7 @@ export default function App() {
           }
         />
         <Route
-          path="/ManageBooks"
+          path="/manage-books"
           element={
             <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <ManageBooks
@@ -119,7 +119,7 @@ export default function App() {
         />
 
         <Route
-          path="/Reservations"
+          path="/reservation-overview"
           element={
             <ProtectedRoute  allowedRoles={[UserRole.Admin]}>
               <Reservations

@@ -51,14 +51,17 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
   return (
     <Box className={`homeContainerBox ${user.role === "Admin" && isMobile ? 'marginAdminMobile' : 'marginUserMobile'}`} >
       <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <Box
-        className="searchButton"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          transition: "margin-left 0.3s",
-          marginLeft: user.role === "Admin" && !isMobile ? `${getSidebarWidth(sidebarOpen)}px` : "0px",
+            <Box
+        className={`searchButton ${
+          user.role === "Admin" && !isMobile
+            ? "adminSidebarOpen"
+            : ""
+        }`}
+        style={{
+          marginLeft:
+            user.role === "Admin" && !isMobile
+              ? `${getSidebarWidth(sidebarOpen)}px`
+              : "0px",
         }}
       >
         <TextField
@@ -66,10 +69,14 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
           onChange={(e) => setSearchQuery(e.target.value)}
           onBlur={() => setFinalQuery(searchQuery.trim())}
           onKeyDown={(e) => e.key === "Enter" && setFinalQuery(searchQuery.trim())}
-          placeholder="Search books by title... "
+          placeholder={
+            filters.authors
+              ? "Search books by author..."
+              : "Search books by title..."
+          }
           variant="outlined"
           size="small"
-          sx={{ width: "60%", backgroundColor: "white" }}
+          className="searchField"
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
@@ -92,6 +99,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
           setFilters={setFilters}
         />
       </Box>
+
 
       <BrowseCatalog
         sidebarOpen={sidebarOpen}

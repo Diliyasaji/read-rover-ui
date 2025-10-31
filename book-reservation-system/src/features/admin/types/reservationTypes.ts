@@ -11,9 +11,9 @@ export interface ReservationCardProps {
   loanedDate: string;
   decisionDate: string;
   currentTab: number;
-  beforeImage?: string;
+  beforeImageUrl?: string;
   completedDate?: string;
-  afterImage?: string;
+  afterImageUrl?: string;
   onApprove?: () => void;
   onLoaned?: () => void;
   onReturn?: () => void;
@@ -29,8 +29,8 @@ export interface ReservationBase {
   bookTitle?: string;
   bookAuthor?: string;
   coverImageUrl: string;
-  beforeImageUrl?: string;
-  afterImageUrl?: string;
+  beforeImage?: string;
+  afterImage?: string;
   dueDate?: string | null;
   username: string;
   createdDate: string;
@@ -45,6 +45,8 @@ export interface ReservationList extends ReservationBase {
 }
 
 export interface Reservation {
+  beforeImageUrl: string | undefined;
+  afterImageUrl: any;
   reservationId?: number;
   id: number;
   createdDate: string | number | Date;
@@ -98,13 +100,13 @@ export interface ChangedBookStatusReject {
 export interface ChangedBookStatusLoaned {
   reservationId: number;
   bookId: number;
-  beforeImageUrl?: File;
+  beforeImage?: File;
 }
 
 export interface ChangedBookStatusCompleted {
   reservationId: number;
   bookId: number;
-  afterImageUrl?: File;
+  afterImage?: File;
 }
 
 export interface ChangeStatusResponse extends ReservationBase {

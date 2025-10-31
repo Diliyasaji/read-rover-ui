@@ -3,11 +3,11 @@ name: Azure Static Web Apps CI
 trigger:
   branches:
     include:
-      - dev
+      - main
 
 variables:
   - group: azure-static-web-apps-thankful-smoke-0af398800-variable-group
-  - group: readrover-ui-kv
+  - group: readrover-ui
   - name: appDirectory
     value: "book-reservation-system"
   - name: distFolder
@@ -63,26 +63,7 @@ stages:
               pathToPublish: '$(coverageDir)'
               artifactName: 'frontend-coverage'
               publishLocation: 'Container'
-
-          - script: |
-              cd $(appDirectory)
-
-              echo "VITE_API_BASE_URL=$(VITE-API-BASE-URL)" >> .env.production
-              echo "VITE_RESERVATION_API_BASE_URL=$(VITE-RESERVATION-API-BASE-URL)" >> .env.production
-              echo "VITE_FIREBASE_API_KEY=$(VITE-FIREBASE-API-KEY)" >> .env.production
-              echo "VITE_FIREBASE_AUTH_DOMAIN=$(VITE-FIREBASE-AUTH-DOMAIN)" >> .env.production
-              echo "VITE_FIREBASE_PROJECT_ID=$(VITE-FIREBASE-PROJECT-ID)" >> .env.production
-              echo "VITE_FIREBASE_STORAGE_BUCKET=$(VITE-FIREBASE-STORAGE-BUCKET)" >> .env.production
-              echo "VITE_FIREBASE_MESSAGING_SENDER_ID=$(VITE-FIREBASE-MESSAGING-SENDER-ID)" >> .env.production
-              echo "VITE_FIREBASE_APP_ID=$(VITE-FIREBASE-APP-ID)" >> .env.production
-              echo "VITE_FIREBASE_MEASUREMENT_ID=$(VITE-FIREBASE-MEASUREMENT-ID)" >> .env.production
-              echo "VITE_GOOGLE_API_KEY=$(VITE-GOOGLE-API-KEY)" >> .env.production
-
-              echo ".env.production"
-              type .env.production
-            displayName: "Create Vite env file from KV secrets"
-
-
+              
           - script: |
               cd $(appDirectory)
               npm run build
@@ -128,3 +109,4 @@ stages:
                     output_location: ""
                     skip_app_build: true
                     skip_api_build: true
+

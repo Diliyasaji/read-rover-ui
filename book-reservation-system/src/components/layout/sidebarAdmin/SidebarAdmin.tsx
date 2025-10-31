@@ -52,8 +52,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ open }) => {
 
   const items = [
     { text: "Home", icon: <DashboardIcon />, path: "/home" },
-    { text: "Manage Books", icon: <MenuBookIcon />, path: "/ManageBooks" },
-    { text: "Reservation Overview", icon: <AssignmentIcon />, path: "/Reservations" },
+    { text: "Manage Books", icon: <MenuBookIcon />, path: "/manage-books" },
+    { text: "Reservation Overview", icon: <AssignmentIcon />, path: "/reservation-overview" },
   ];
 
   return (

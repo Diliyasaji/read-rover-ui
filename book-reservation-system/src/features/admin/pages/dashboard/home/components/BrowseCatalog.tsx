@@ -63,12 +63,19 @@ const BrowseCatalog: React.FC<BrowseCatalogProps> = ({
 
       try {
         let data;
-        if (authors) {
-          data = await browseKeywordSearch({ author: searchQuery, page });
+        const commonParams = { page, size: 18, category };
+        if (authors && searchQuery.trim()) {
+          data = await browseKeywordSearch({
+            author: searchQuery.trim(),
+            ...commonParams,
+          });
+        } else if (searchQuery.trim()) {
+          data = await browseKeywordSearch({
+            keyword: searchQuery.trim(),
+            ...commonParams,
+          });
         } else if (category !== null) {
-          data = await browseKeywordSearch({ category, page });
-        } else if (searchQuery && searchQuery.trim() !== "") {
-          data = await browseKeywordSearch({ keyword: searchQuery, page });
+          data = await browseKeywordSearch(commonParams);
         } else {
           data = await getAllBooks({ page, size: 18 });
         }

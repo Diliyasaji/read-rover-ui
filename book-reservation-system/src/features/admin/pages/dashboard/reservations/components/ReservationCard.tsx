@@ -46,8 +46,8 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
   isbn,
   createdDate,
   currentTab,
-  beforeImage,
-  afterImage,
+  beforeImageUrl,
+  afterImageUrl,
   onApprove,
   onLoaned,
   decisionDate,
@@ -71,22 +71,21 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     sev: "success" as "success" | "error",
   });
 
-  const [isApprovedComplete, setIsApprovedComplete] = useState(!!beforeImage);
-  const [isLoanedComplete, setIsLoanedComplete] = useState(!!afterImage);
+  const [isApprovedComplete, setIsApprovedComplete] = useState(!!beforeImageUrl);
+  const [isLoanedComplete, setIsLoanedComplete] = useState(!!afterImageUrl);
   const [pendingStatus, setPendingStatus] = useState<PendingStatus>(PendingStatus.None);
 
   const dispatch = useDispatch<AppDispatch>();
-  console.log(decisionDate, 'decisionDate');
   useEffect(() => {
-    setIsApprovedComplete(!!beforeImage);
-    setIsLoanedComplete(!!afterImage);
+    setIsApprovedComplete(!!beforeImageUrl);
+    setIsLoanedComplete(!!afterImageUrl);
 
     setUploadedFile(null);
 
-    if (currentTab === ReservationStatus.Approved && beforeImage) {
-      setPreviewImg(beforeImage);
-    } else if (currentTab === ReservationStatus.Loaned && afterImage) {
-      setPreviewImg(afterImage);
+    if (currentTab === ReservationStatus.Approved && beforeImageUrl) {
+      setPreviewImg(beforeImageUrl);
+    } else if (currentTab === ReservationStatus.Loaned && afterImageUrl) {
+      setPreviewImg(afterImageUrl);
     } else {
       setPreviewImg("");
     }
@@ -94,7 +93,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
     if (fileRef.current) {
       fileRef.current.value = "";
     }
-  }, [beforeImage, afterImage, currentTab]);
+  }, [beforeImageUrl, afterImageUrl, currentTab]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -125,7 +124,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
       let response;
 
       if (confirmAction === ReservationAction.Loan) {
-        const payload = { reservationId, bookId, beforeImageUrl: uploadedFile };
+        const payload = { reservationId, bookId, beforeImage: uploadedFile };
         response = await changeStatusApproveToLoanedApi(payload);
 
         if (response.isSuccess) {
@@ -139,7 +138,7 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
           onApprove?.();
         }
       } else if (confirmAction === ReservationAction.Return) {
-        const payload = { reservationId, bookId, afterImageUrl: uploadedFile };
+        const payload = { reservationId, bookId, afterImage: uploadedFile };
         response = await changeStatusLoanedToCompletedApi(payload);
 
         if (response.isSuccess) {
@@ -334,16 +333,16 @@ const ReservationCard: React.FC<ReservationCardProps> = ({
         {currentTab === ReservationStatus.Completed && (
           <Box className="completedSection">
             <Box className="completedImages">
-              {beforeImage && (
+              {beforeImageUrl && (
                 <Box className="completedImageContainer">
                   <Typography className="imageLabel">Before Image:</Typography>
-                  <img loading="lazy" src={beforeImage} alt="Before condition" className="bookCoverImage" />
+                  <img loading="lazy" src={beforeImageUrl} alt="Before condition" className="bookCoverImage" />
                 </Box>
               )}
-              {afterImage && (
+              {afterImageUrl && (
                 <Box className="completedImageContainer">
                   <Typography className="imageLabel">After Image:</Typography>
-                  <img loading="lazy" src={afterImage} alt="After condition" className="bookCoverImage" />
+                  <img loading="lazy" src={afterImageUrl} alt="After condition" className="bookCoverImage" />
                 </Box>
               )}
             </Box>

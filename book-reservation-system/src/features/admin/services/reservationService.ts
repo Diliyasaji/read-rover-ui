@@ -4,7 +4,7 @@ import {ChangedBookStatusReject, ChangedBookStatusLoaned, ChangeStatusResponse, 
 
 export const getBookAvailability = async (bookId: number): Promise<ApiResponse<number> | null> => {
   try {
-    const response = await axiosInstanceReservation.get<ApiResponse<number>>(`/Availability/BookAvailability/${bookId}`);
+    const response = await axiosInstanceReservation.get<ApiResponse<number>>(`/api/Availability/BookAvailability/${bookId}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching availability:", error);
@@ -14,7 +14,7 @@ export const getBookAvailability = async (bookId: number): Promise<ApiResponse<n
 
 export const reserveBook = async (bookId: number): Promise<string> => {
   try {
-    const response = await axiosInstanceReservation.post<ApiResponse<null>>(`/Reservation/reserve`, { bookId });
+    const response = await axiosInstanceReservation.post<ApiResponse<null>>(`/v1/reservations`, { bookId });
     const result = response.data;
 
     if (response.status === 200 && result.isSuccess) {
@@ -40,7 +40,7 @@ export const getReservationsApi = async (
     size
   };
   const response = await axiosInstanceReservation.get<ApiResponse<ReservationList[]>>(
-    `/Reservation/reservations`,
+    `/v1/reservations`,
     { params }
   );
   return response.data;
@@ -49,9 +49,12 @@ export const getReservationsApi = async (
 export const changeStatusPendingToApproveApi = async (
   payload: ChangedBookStatusApprove
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
-  const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
-    `/Reservation/approved`,
-    payload
+  const { reservationId, bookId } = payload;
+  const response = await axiosInstanceReservation.patch<ApiResponse<ChangeStatusResponse>>(
+    `/v1/reservations/${reservationId}`, {
+      status: "approved",
+      bookId,
+    }
   );
   return response.data;
 };
@@ -61,14 +64,13 @@ export const changeStatusApproveToLoanedApi = async (
   payload: ChangedBookStatusLoaned
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
   const formData = new FormData();
-  formData.append("reservationId", payload.reservationId.toString());
   formData.append("bookId", payload.bookId.toString());
-  if (payload.beforeImageUrl) {
-    formData.append("BeforeImageUrl", payload.beforeImageUrl);
+  if (payload.beforeImage) {
+    formData.append("BeforeImage", payload.beforeImage);
   }
 
   const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
-    `/Reservation/loaned`,
+    `/v1/reservations/${payload.reservationId}/loan`,
     formData,
     {
       headers: {
@@ -83,14 +85,13 @@ export const changeStatusLoanedToCompletedApi = async (
   payload: ChangedBookStatusCompleted
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
   const formData = new FormData();
-  formData.append("reservationId", payload.reservationId.toString());
   formData.append("bookId", payload.bookId.toString());
-  if (payload.afterImageUrl) {
-    formData.append("AfterImageUrl", payload.afterImageUrl);
+  if (payload.afterImage) {
+    formData.append("AfterImage", payload.afterImage);
   }
 
   const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
-    `/Reservation/completed`,
+    `/v1/reservations/${payload.reservationId}/completed`,
     formData,
     {
       headers: {
@@ -103,9 +104,11 @@ export const changeStatusLoanedToCompletedApi = async (
 export const changeStatusRejectedApi = async (
   payload: ChangedBookStatusReject
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
-  const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
-    `/Reservation/reject`,
-    payload
+  const response = await axiosInstanceReservation.patch<ApiResponse<ChangeStatusResponse>>(
+    `/v1/reservations/${payload.reservationId}/`, {
+      status: "rejected",
+      bookId: payload.bookId,
+    }
   );
   return response.data;
 };
@@ -113,20 +116,28 @@ export const changeStatusRejectedApi = async (
 export const changeStatusCancelApi = async (
   payload: ChangedBookStatusReject
 ): Promise<ApiResponse<ChangeStatusResponse>> => {
-  const response = await axiosInstanceReservation.put<ApiResponse<ChangeStatusResponse>>(
-    `/Reservation/canceled`,
-    payload
+  const response = await axiosInstanceReservation.patch<ApiResponse<ChangeStatusResponse>>(
+    `/v1/reservations/${payload.reservationId}`, {
+      status: "canceled",
+      bookId: payload.bookId,
+    }
   );
   return response.data;
 };
 
 export const changeStatusToApprove = async (payload: ApproveBookPayload) => {
-  const response = await axiosInstanceReservation.put("/Reservation/approved", payload);
+  const response = await axiosInstanceReservation.patch(`/v1/reservations/${payload.reservationId}`, {
+    status: "approved",
+    bookId: payload.bookId,
+  });
   return response.data;
 };
 
 export const changeStatusToReject = async (payload: ApproveBookPayload) => {
-  const response = await axiosInstanceReservation.put("/Reservation/reject", payload);
+  const response = await axiosInstanceReservation.patch(`/v1/reservations/${payload.reservationId}`, {
+    status: "rejected",
+    bookId: payload.bookId,
+  });
   return response.data;
 };
 export const getAllPendingBooks = async () => {
@@ -158,7 +169,7 @@ export const searchReservations = async ({
     if (toDate) params.ToDate = toDate;
     if (sortOrder) params.SortOrder = sortOrder;
 
-    const response = await axiosInstanceReservation.get("/Reservation/reservations", { params });
+    const response = await axiosInstanceReservation.get("/v1/reservations", { params });
     return response.data;
   } catch (error) {
     console.error("Error searching reservations:", error);

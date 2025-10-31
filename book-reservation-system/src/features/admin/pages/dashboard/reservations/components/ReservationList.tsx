@@ -65,8 +65,8 @@ export default function ReservationList({
             decisionDate={res.decisionDate || ""}
             createdDate={new Date(res.createdDate).toLocaleDateString()}
             currentTab={currentTab}
-            beforeImage={res.beforeImage}
-            afterImage={res.afterImage}
+            beforeImageUrl={res.beforeImageUrl}
+            afterImageUrl={res.afterImageUrl}
             onApprove={handleApprove}
             onLoaned={handleLoaned}
             onReturn={handleReturn}
