@@ -15,6 +15,7 @@ import BrowseCatalog from "./components/BrowseCatalog";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../../../redux/store";
 import { getSidebarWidth } from "../../../../../Global.Helper";
+import ChatBot from "../../../../../components/chatbot/ChatBot";
 
 const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
   const user = useSelector((state: RootState) => state.auth.user);
@@ -107,6 +108,7 @@ const HomePage: React.FC<HomePageProps> = ({ sidebarOpen, setSidebarOpen }) => {
         searchQuery={finalQuery}
         filters={filters}
       />
+      <ChatBot />
     </Box>
   );
 };
