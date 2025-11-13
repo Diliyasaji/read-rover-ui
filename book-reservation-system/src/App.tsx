@@ -16,6 +16,7 @@ import { clearUser, setUser } from "./features/auth/redux/slice/authSlice";
 import Signup from "./features/auth/components/signUp";
 import LoadingRoutes from "./components/common/LoadingRoutes";
 import SnackbarContainer from "./components/common/snackbarContainer";
+import ChatBot from "./components/chatbot/ChatBot";
 import ProtectedRoute from "./components/common/ProtectedRoutes";
 import { UserRole } from "./constants/role";
 
@@ -131,6 +132,7 @@ export default function App() {
           }
         />
       </Routes>
+      <ChatBot />
       <SnackbarContainer />
     </>
   );
