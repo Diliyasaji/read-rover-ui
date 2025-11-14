@@ -9,6 +9,7 @@ import {
   Button,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import SendIcon from '@mui/icons-material/Send';
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import "../chatbot/ChatBot.css";
 import ChatBotLoading from "./components/chatBotLoading";
@@ -137,7 +138,7 @@ const ChatBot = () => {
             <Stack direction="row" alignItems="center" spacing={1}>
               <AutoStoriesIcon />
               <Typography variant="subtitle1" fontWeight={600}>
-                Library Assistant
+                Lexi
               </Typography>
             </Stack>
             <IconButton
@@ -224,7 +225,7 @@ const ChatBot = () => {
               }}
               disabled={loading}
             >
-              Send
+              <SendIcon />
             </Button>
           </Box>
         </Paper>
