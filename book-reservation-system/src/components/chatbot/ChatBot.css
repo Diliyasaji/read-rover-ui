@@ -55,7 +55,7 @@
 }
 
 .bot-message {
-  background-color: #f0f2f5;
+  /* background-color: #f0f2f5; */
   color: #000;
   margin-right: auto;
   border-top-left-radius: 4px;
@@ -119,4 +119,9 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.3; }
 }
