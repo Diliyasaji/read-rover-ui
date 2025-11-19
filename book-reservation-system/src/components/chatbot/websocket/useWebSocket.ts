@@ -7,36 +7,28 @@ export const useWebSocket = (): UseWebSocketReturn => {
   const [sessionId, setSessionId] = useState<string | null>(null);  // Store session ID
   const socketRef = useRef<WebSocket | null>(null);  // Store socket reference
 
-  // Initialize WebSocket connection on mount and cleanup on unmount
   useEffect(() => {
     socketRef.current = initSocket((msg: ChatMessage) => {
       setMessages((prev) => [...prev, msg]);  // Update messages state on receiving new message
     });
 
-    // Clean up WebSocket connection when the component is unmounted
     return () => {
       socketRef.current?.close();
     };
   }, []);
-
-  // Set the session ID when the WebSocket connection is established
   useEffect(() => {
     const socket = socketRef.current;
 
     if (socket) {
       const handleMessage = (event: MessageEvent) => {
         const data = JSON.parse(event.data);
-
-        // Handle session start and set session ID
         if (data.type === "session_started" && data.session_id) {
           setSessionId(data.session_id);
         }
       };
 
-      // Set the `onmessage` handler
       socket.addEventListener("message", handleMessage);
 
-      // Cleanup the event listener when the component unmounts
       return () => {
         socket.removeEventListener("message", handleMessage);
       };
@@ -44,7 +36,6 @@ export const useWebSocket = (): UseWebSocketReturn => {
   }, []);
 
   const send = (text: string) => {
-    // Ensure the message contains a session ID and the WebSocket connection is ready
     if (sessionId) {
       sendMessage({
         sender: "user",         // Message sender is always the user

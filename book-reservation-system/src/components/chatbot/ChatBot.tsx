@@ -9,7 +9,7 @@ import {
   Button,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from '@mui/icons-material/Send';
+import SendIcon from "@mui/icons-material/Send";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import "../chatbot/ChatBot.css";
 import ChatBotLoading from "./components/chatBotLoading";
@@ -22,7 +22,8 @@ const ChatBot = () => {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [currentStreamingMessage, setCurrentStreamingMessage] = useState<string>("");
+  const [currentStreamingMessage, setCurrentStreamingMessage] =
+    useState<string>("");
   const [isStreaming, setIsStreaming] = useState(false);
   const timersRef = useRef<number[]>([]);
   const socketRef = useRef<WebSocket | null>(null);
@@ -31,24 +32,27 @@ const ChatBot = () => {
     setLoading(true);
     const loadTimer = window.setTimeout(() => setLoading(false), 1200);
     timersRef.current.push(loadTimer);
-
-    // Initialize WebSocket connection
     socketRef.current = initSocket((msg: ChatMessage) => {
-
       if (msg.type === "session_started") {
         setSessionId(msg.session_id || `session_${Date.now()}`);
-        setMessages((prev) => [...prev, msg]); // <-- This adds the welcome message
-
+        setMessages((prev) => [...prev, msg]);
       } else if (msg.type === "streaming") {
-        // Handle streaming messages
         if (msg.streaming && msg.content) {
           setIsStreaming(true);
           setMessages((prev) => {
             const lastMessageIndex = prev.length - 1;
             const lastMessage = prev[lastMessageIndex];
-            
-            if (lastMessage && lastMessage.sender === "bot" && lastMessage.type === "streaming" && !lastMessage.complete) {
-              return [...prev.slice(0, -1), { ...lastMessage, content: msg.content }];
+
+            if (
+              lastMessage &&
+              lastMessage.sender === "bot" &&
+              lastMessage.type === "streaming" &&
+              !lastMessage.complete
+            ) {
+              return [
+                ...prev.slice(0, -1),
+                { ...lastMessage, content: msg.content },
+              ];
             } else {
               return [...prev, { ...msg, content: msg.content, sender: "bot" }];
             }
@@ -59,19 +63,22 @@ const ChatBot = () => {
           setIsStreaming(false);
           setCurrentStreamingMessage("");
           setLoading(false);
-          
+
           setMessages((prev) => {
             const lastMessage = prev[prev.length - 1];
-            if (lastMessage && lastMessage.sender === "bot" && lastMessage.type === "streaming") {
-                return [...prev.slice(0, -1), { ...lastMessage, complete: true }];
+            if (
+              lastMessage &&
+              lastMessage.sender === "bot" &&
+              lastMessage.type === "streaming"
+            ) {
+              return [...prev.slice(0, -1), { ...lastMessage, complete: true }];
             }
             return prev;
           });
-          
+
           timersRef.current.forEach((t) => clearTimeout(t));
           timersRef.current = [];
         }
-
       } else {
         setMessages((prev) => [...prev, msg]);
         if (msg.sender !== "user") {
@@ -93,12 +100,11 @@ const ChatBot = () => {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-  
+
   const toggleChat = () => setOpen((v) => !v);
 
   const handleSend = () => {
     if (input.trim() && !loading) {
-      // Use the existing session ID or create a temporary one if none exists (for the first message)
       const currentSessionId = sessionId || `session_${Date.now()}`;
       if (!sessionId) {
         setSessionId(currentSessionId);
@@ -116,7 +122,7 @@ const ChatBot = () => {
       setLoading(true);
       const replyTimeout = window.setTimeout(() => {
         setLoading(false);
-      }, 15000); 
+      }, 15000);
       timersRef.current.push(replyTimeout);
     }
   };
@@ -143,63 +149,71 @@ const ChatBot = () => {
             </Stack>
             <IconButton
               onClick={toggleChat}
+              className="chatbotIcon"
               size="small"
-              sx={{ color: "#fff" }}
             >
               <CloseIcon />
             </IconButton>
           </Box>
-
-          {/* Message area */}
-          <Box
-            className="messagesContainer"
-            sx={{
-              flex: 1,
-              bgcolor: "#fff",
-              p: 2,
-              overflowY: "auto",
-              position: "relative",
-            }}
-          >
+          <Box className="messagesContainer">
             {messages.map((msg, index) => (
-              <Box
-                key={index}
-                className={`message-bubble ${msg.sender === "user" ? "user-message" : "bot-message"}`}
-              >
-                <Typography>{msg.content}</Typography>
-                {isStreaming && msg.sender === "bot" && index === messages.length - 1 && (
-                  <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
-                    <Box
-                      sx={{
-                        width: 4,
-                        height: 4,
-                        borderRadius: '50%',
-                        bgcolor: '#1976d2',
-                        animation: 'blink 1s infinite',
-                      }}
-                    />
+              <Box key={index}>
+                {msg.type !== "book_recommendation" ? (
+                  <Box
+                    className={`message-bubble ${msg.sender === "user" ? "user-message" : "bot-message"}`}
+                  >
+                    <Typography>{msg.content}</Typography>
                   </Box>
+                ) : (
+                  <>
+                    <Box className="messageBubble botMessage">
+                      <Typography>{msg.content}</Typography>
+                    </Box>
+                    <Box className="booksScrollContainer">
+                      {msg.books?.map((book, idx) => (
+                        <Paper key={idx} className="bookCardChatbot">
+                          <Box className="bookImageWrapper">
+                            <img
+                              src={book.image_url || "./no-cover.png"}
+                              alt={book.title}
+                              className="bookImageChatbot"
+                            />
+                          </Box>
+
+                          <Box className="bookDetails">
+                            <Typography variant="h6" className="bookTitle">
+                              {book.title}
+                            </Typography>
+
+                            <Typography
+                              variant="subtitle2"
+                              className="bookAuthor"
+                            >
+                              {book.author}
+                            </Typography>
+
+                            <Typography
+                              variant="body2"
+                              className="bookDescription"
+                            >
+                              {book.description}
+                            </Typography>
+                          </Box>
+                        </Paper>
+                      ))}
+                    </Box>
+                  </>
                 )}
               </Box>
             ))}
-            {/* Add ref for auto-scrolling */}
-            <div ref={messagesEndRef} /> 
-
-            {loading && !isStreaming && <ChatBotLoading message={"Connecting to assistant..."} />}
+            <div ref={messagesEndRef} />
+            {loading && !isStreaming && (
+              <ChatBotLoading message={"thinking..."} />
+            )}
           </Box>
-
-          {/* Input section */}
-          <Box
-            sx={{
-              bgcolor: "#fff",
-              p: 2,
-              borderTop: "1px solid #e0e0e0",
-              display: "flex",
-              gap: 1,
-            }}
-          >
+          <Box className="chatbotInputContainer">
             <TextField
-              className="chat-input"
+              className="sendInputBox"
               fullWidth
               size="small"
               placeholder="Type your message..."
@@ -208,22 +222,12 @@ const ChatBot = () => {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSend();
               }}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "20px",
-                  bgcolor: "#f0f2f5",
-                },
-              }}
               disabled={loading}
             />
             <Button
               variant="contained"
               onClick={handleSend}
-              sx={{
-                borderRadius: "20px",
-                minWidth: "40px",
-                height: "40px",
-              }}
+              className="sendIcon"
               disabled={loading || !input.trim()}
             >
               <SendIcon />

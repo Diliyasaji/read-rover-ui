@@ -1,0 +1,49 @@
+{
+  "chatBotResponse": [
+    {
+      "intent": "greet",
+      "examples": [
+        "Hello",
+        "Hi there",
+        "Good morning",
+        "Hey"
+      ],
+      "responses": [
+        {
+          "message": "Hello! How can I assist you today?"
+        }
+      ]
+    },
+    {
+      "intent": "book_recomendation",
+      "examples": [
+        "Can you recommend a book for me?",
+        "I need a good book to read",
+        "What book should I read next?"
+      ],
+      "responses": [
+        {
+          "message": "Sure! Here are some book recommendations:"
+        },
+        {
+          "title": "The Alchemist",
+          "author": "Paulo Coelho",
+          "description": "A journey of destiny.",
+          "coverimage_url": "https://example.com/alchemist.jpg"
+        },
+        {
+          "title": "Atomic Habits",
+          "author": "James Clear",
+          "description": "Small habits, big change.",
+          "coverimage_url": "https://example.com/atomic_habits.jpg"
+        },
+        {
+          "title": "1984",
+          "author": "George Orwell",
+          "description": "A dystopian world tale.",
+          "coverimage_url": "https://example.com/1984.jpg"
+        }
+      ]
+    }
+  ]
+}

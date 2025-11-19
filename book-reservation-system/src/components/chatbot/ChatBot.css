@@ -55,7 +55,7 @@
 }
 
 .bot-message {
-  /* background-color: #f0f2f5; */
+  background-color: #f1f1f3 !important;
   color: #000;
   margin-right: auto;
   border-top-left-radius: 4px;
@@ -65,6 +65,11 @@
   scrollbar-width: thin;
   scrollbar-color: #888 #f5f5f5;
   padding: 16px;
+  flex: 1;
+  padding: 2;
+  overflow-y: auto;
+  position: relative;
+  background-color: #f4f4f4 !important;
 }
 
 .messagesContainer::-webkit-scrollbar {
@@ -102,6 +107,21 @@
   gap: 8px;
 }
 
+.loading-overlay-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(240, 242, 245, 0.92);
+  z-index: 30;
+  gap: 8px;
+}
+
 .loading-gif {
   width: 140px;
   height: 140px;
@@ -123,4 +143,125 @@
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0.3; }
+}
+
+.chatbotIcon {
+  color: #f5f5f5 !important;
+}
+
+.chatbotPaper {
+  padding: 2;
+  border-radius: "12px" !important;
+  display: flex;
+  gap: 2;
+  background-color: #f8f9fa !important;
+}
+
+.chatbotInnerContainer {
+  width: 80;
+  height: 110;
+  object-fit: cover;
+  border-radius: 6px;
+  background-color: #ddd !important;
+}
+ .chatbotInputContainer {
+  background-color: #fff !important;
+  padding :2;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  gap:1,
+ }
+ .sendIcon {
+  border-radius: '20px';
+  min-width: '40px';
+  height: '40px';
+ }
+ .sendInputBox {
+  background-color: '#f0f2f5'!important;
+  padding: auto;
+ }
+ .stack {
+  margin-top: 1;
+ }
+ .chatbotLoding{
+  margin-top: 1;
+  color: #666 !important;
+ }
+ .booksScrollContainer {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  gap: 16px;
+  padding: 8px 0;
+  scrollbar-width: thin;
+  max-height: auto;
+}
+
+.booksScrollContainer::-webkit-scrollbar {
+  height: 6px;
+}
+
+.booksScrollContainer::-webkit-scrollbar-thumb {
+  background-color: #bbb;
+  border-radius: 10px;
+}
+.bookCardChatbot {
+  display: flex;
+  gap: 16px;
+  padding: 10px;
+  border-radius: 16px !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: #ffffff !important;
+  align-items: flex-start;
+  min-width: 280px;
+}
+
+.bookCardChatbot:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+}
+.bookImageWrapper {
+  width: 90px;
+  min-width: 90px;
+  height: 130px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f4 !important;
+}
+.bookImageChatbot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bookDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bookTitle {
+  font-weight: 600;
+}
+
+.bookAuthor {
+  color: #555 !important;
+  font-style: italic;
+}
+
+.bookDescription {
+  color: #444 !important;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .bookCardChatbot {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .bookImageWrapper {
+    width: 120px;
+    height: 170px;
+  }
 }

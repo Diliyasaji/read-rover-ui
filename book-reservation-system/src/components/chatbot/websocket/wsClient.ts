@@ -2,110 +2,168 @@ import { ChatMessage } from "../../types/chatBotTypes";
 
 let socket: WebSocket | null = null;
 
-export const initSocket = (onMessage: (msg: ChatMessage) => void): WebSocket => {
-  // Connect to the WebSocket server
+export const initSocket = (
+  onMessage: (msg: ChatMessage) => void
+): WebSocket => {
   const ws = new WebSocket("ws://127.0.0.1:8000/v1/chat/ws");
 
   ws.onopen = () => {
     console.log("WebSocket connected");
   };
 
-  // Handle incoming messages from the server
   ws.onmessage = (event: MessageEvent) => {
+    let data: any = null;
+
+    // -----------------------------
+    // 1. Parse safely
+    // -----------------------------
     try {
-      const data = JSON.parse(event.data);
-      
-      // Handle different message types from server
-      if (data.type === "session_started") {
-        // Session initialization message
-        const sessionMessage: ChatMessage = {
-          content: data.message || "Chat session started!",
-          sender: "bot",
-          session_id: data.session_id,
-          type: "session_started"
-        };
-        onMessage(sessionMessage);
-        
-      } else if (data.type === "message_received") {
-        return; // Skip showing this in UI
-        
-      } else if (data.type === "message" && data.role === "assistant") {
-        // Streaming bot response
-        const streamMessage: ChatMessage = {
-          type: "streaming",
-          streaming: data.streaming,
-          complete: data.complete || false,
-          content: data.content || "",
-          chunk: data.chunk || "",
-          thread_id: data.thread_id,
-          sender: "bot" as const,
-          session_id: data.thread_id
-        };
-        
-        onMessage(streamMessage);
-        
-      } else if (data.reply || data.response) {
-        // Standard reply format
-        const chatMessage: ChatMessage = {
-          content: data.reply || data.response,
-          sender: "bot",
-          session_id: data.session_id || null
-        };
-        onMessage(chatMessage);
-        
-      } else if (data.content && data.sender) {
-        // Already proper ChatMessage format
-        onMessage(data);
-        
-      } else {
-        // Fallback for any other format
-        const fallbackMessage: ChatMessage = {
-          content: data.message || data.text || data.content || JSON.stringify(data),
-          sender: "bot",
-          session_id: data.session_id || null
-        };
-        onMessage(fallbackMessage);
-      }
-    } catch (err) {
-      console.error("❌ Error parsing WebSocket message:", err);
-      console.error("Raw data that failed:", event.data);
-      
-      // Still try to show something to the user
+      data = JSON.parse(event.data);
+    } catch (error) {
+      console.error("JSON Parse Error:", event.data);
       onMessage({
-        content: `Error: Received invalid message format: ${event.data}`,
         sender: "bot",
-        session_id: null
+        type: "text",
+        content: "Received invalid message: " + event.data,
+        session_id: null,
       });
+      return;
     }
+
+    // -----------------------------
+    // 2. FULL LOGGING
+    // -----------------------------
+    console.log("🔥 FULL WEBSOCKET MESSAGE:", data);
+    console.log("📌 type:", data.type);
+    console.log("📌 answer:", data.answer);
+    console.log("📌 formatted_response:", data.formatted_response);
+    console.log("📌 title:", data.title);
+    console.log("📌 books:", data.formatted_response?.books);
+    console.log("📌 metadata:", data.formatted_response?.metadata);
+
+    // -------------------------------------------------------
+    // IGNORE SYSTEM / GUARDRAIL / PROGRESS EVENTS
+    // -------------------------------------------------------
+    if (
+      data.type === "query_received" ||
+      data.type === "progress" ||
+      data.type === "input_guardrails" ||
+      data.type === "output_guardrails" ||
+      data.type === "info"
+    ) {
+      return;
+    }
+    const intent =
+      data.intent || data.formatted_response?.intent || data.detected_intent;
+
+    // =====================================================
+    // 3. BOOK RECOMMENDATION (MUST COME FIRST!!)
+    // =====================================================
+    if (intent === "BOOK_RECOMMENDATION") {
+      console.log("📚 BOOKS RECEIVED:", data);
+
+      onMessage({
+        sender: "bot",
+        type: "book_recommendation",
+        content: data.formatted_response?.answer || "",
+        books: data.formatted_response?.books || [],
+        session_id: data.session_id || null,
+        intent: data.intent,
+      });
+      return;
+    }
+
+    // =====================================================
+    // 4. GENERIC RESPONSE (comes AFTER book recommendation)
+    // =====================================================
+    if (data.type === "response") {
+      onMessage({
+        sender: "bot",
+        type: "text",
+        content: data.formatted_response?.answer || "",
+        session_id: data.session_id || null,
+      });
+      return;
+    }
+
+    // =====================================================
+    // 5. STREAMING MESSAGE
+    // =====================================================
+    if (data.type === "message" && data.role === "assistant") {
+      onMessage({
+        sender: "bot",
+        type: "streaming",
+        content: data.content || "",
+        chunk: data.chunk || "",
+        complete: data.complete || false,
+        streaming: data.streaming,
+        thread_id: data.thread_id,
+        session_id: data.thread_id,
+      });
+      return;
+    }
+
+    // =====================================================
+    // 6. FALLBACK (formatted response)
+    // =====================================================
+    if (data.formatted_response?.answer) {
+      onMessage({
+        sender: "bot",
+        type: "text",
+        content: data.formatted_response.answer,
+        session_id: data.session_id,
+      });
+      return;
+    }
+
+    // =====================================================
+    // 7. FINAL FALLBACK (any answer or text)
+    // =====================================================
+    if (data.response || data.reply || data.answer) {
+      onMessage({
+        sender: "bot",
+        type: "text",
+        content: data.response || data.reply || data.answer,
+        session_id: data.session_id,
+      });
+      return;
+    }
+
+    // =====================================================
+    // 8. LAST RESORT
+    // =====================================================
+    onMessage({
+      sender: "bot",
+      type: "text",
+      content: data.message || data.text,
+      session_id: data.session_id || null,
+    });
   };
 
-  // Log WebSocket close event
   ws.onclose = () => {
     console.log("WebSocket connection closed");
   };
 
-  // Handle WebSocket errors
   ws.onerror = (err) => {
     console.error("WebSocket error:", err);
   };
 
-  socket = ws;  // Store socket reference
+  socket = ws;
   return ws;
 };
 
 export const sendMessage = (message: ChatMessage): void => {
-  // Ensure WebSocket is open before sending a message
   if (socket && socket.readyState === WebSocket.OPEN) {
-    
-    // Send the message with query field as the server might expect
     const payload = {
       query: message.content,
-      session_id: message.session_id || null
+      session_id: message.session_id || null,
     };
-    
+
     socket.send(JSON.stringify(payload));
   } else {
-    console.warn("⚠️ WebSocket is not open. Cannot send message. State:", socket?.readyState);
-    console.warn("WebSocket states: 0=CONNECTING, 1=OPEN, 2=CLOSING, 3=CLOSED");
+    console.warn(
+      "WebSocket is not open. Cannot send message. State:",
+      socket?.readyState
+    );
   }
 };
