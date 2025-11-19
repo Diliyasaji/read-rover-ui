@@ -155,7 +155,7 @@ const ChatBot = () => {
               <CloseIcon />
             </IconButton>
           </Box>
-          <Box className="messagesContainer">
+          <Box className={`messagesContainer ${loading ? "no-scroll" : ""}`}>
             {messages.map((msg, index) => (
               <Box key={index}>
                 {msg.type !== "book_recommendation" ? (
@@ -219,19 +219,26 @@ const ChatBot = () => {
               placeholder="Type your message..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              error={input.length > 180}
+              helperText={
+                input.length > 180
+                  ? "Maximum 180 characters allowed"
+                  : `${input.length}/180`
+              }
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleSend();
+                if (e.key === "Enter" && input.length <= 180) handleSend();
               }}
               disabled={loading}
             />
+
             <Button
               variant="contained"
               onClick={handleSend}
               className="sendIcon"
-              disabled={loading || !input.trim()}
+              disabled={loading || !input.trim() || input.length > 180}
             >
               <SendIcon />
-            </Button>
+            </Button> 
           </Box>
         </Paper>
       )}
